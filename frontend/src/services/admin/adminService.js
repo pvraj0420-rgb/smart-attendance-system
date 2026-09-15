@@ -1,0 +1,248 @@
+import api from '../api';
+
+// Dashboard
+export const getAdminDashboard = async () => {
+  const response = await api.get('/admin/dashboard');
+  return response.data;
+};
+
+// Employees
+export const getEmployees = async () => {
+  const response = await api.get('/admin/employees');
+  return response.data;
+};
+
+export const getEmployeeById = async (id) => {
+  const response = await api.get(`/admin/employees/${id}`);
+  return response.data;
+};
+
+export const createEmployee = async (data) => {
+  const response = await api.post('/admin/employees', data);
+  return response.data;
+};
+
+export const bulkImportEmployees = async (records) => {
+  const response = await api.post('/admin/employees/import', { records });
+  return response.data;
+};
+
+export const updateEmployee = async (id, data) => {
+  const response = await api.put(`/admin/employees/${id}`, data);
+  return response.data;
+};
+
+export const deleteEmployee = async (id) => {
+  const response = await api.delete(`/admin/employees/${id}`);
+  return response.data;
+};
+
+// Departments
+export const getDepartments = async () => {
+  const response = await api.get('/admin/departments');
+  return response.data;
+};
+
+export const createDepartment = async (data) => {
+  const response = await api.post('/admin/departments', data);
+  return response.data;
+};
+
+export const updateDepartment = async (id, data) => {
+  const response = await api.put(`/admin/departments/${id}`, data);
+  return response.data;
+};
+
+export const deleteDepartment = async (id) => {
+  const response = await api.delete(`/admin/departments/${id}`);
+  return response.data;
+};
+
+// Designations
+export const getDesignations = async () => {
+  const response = await api.get('/admin/designations');
+  return response.data;
+};
+
+export const createDesignation = async (data) => {
+  const response = await api.post('/admin/designations', data);
+  return response.data;
+};
+
+export const updateDesignation = async (id, data) => {
+  const response = await api.put(`/admin/designations/${id}`, data);
+  return response.data;
+};
+
+export const deleteDesignation = async (id) => {
+  const response = await api.delete(`/admin/designations/${id}`);
+  return response.data;
+};
+
+// Branches
+export const getBranches = async () => {
+  const response = await api.get('/admin/branches');
+  return response.data;
+};
+
+export const createBranch = async (data) => {
+  const response = await api.post('/admin/branches', data);
+  return response.data;
+};
+
+export const updateBranch = async (id, data) => {
+  const response = await api.put(`/admin/branches/${id}`, data);
+  return response.data;
+};
+
+export const deleteBranch = async (id) => {
+  const response = await api.delete(`/admin/branches/${id}`);
+  return response.data;
+};
+
+// Shifts
+export const getShifts = async () => {
+  const response = await api.get('/admin/shifts');
+  return response.data;
+};
+
+export const createShift = async (data) => {
+  const response = await api.post('/admin/shifts', data);
+  return response.data;
+};
+
+export const updateShift = async (id, data) => {
+  const response = await api.put(`/admin/shifts/${id}`, data);
+  return response.data;
+};
+
+export const deleteShift = async (id) => {
+  const response = await api.delete(`/admin/shifts/${id}`);
+  return response.data;
+};
+
+// Attendance
+export const getAttendance = async (params = {}) => {
+  const response = await api.get('/admin/attendance', { params });
+  return response.data;
+};
+
+export const manualPunchOverride = async (data) => {
+  const response = await api.post('/admin/attendance/manual', data);
+  return response.data;
+};
+
+export const getQRCodeToken = async (branchId = 1) => {
+  const response = await api.get(`/admin/attendance/qr-token?branch_id=${branchId}`);
+  return response.data;
+};
+
+export const getAttendanceLogs = async () => {
+  const response = await api.get('/admin/attendance/logs');
+  return response.data;
+};
+
+// Leaves
+export const getLeaves = async () => {
+  const response = await api.get('/admin/leaves');
+  return response.data;
+};
+
+export const updateLeaveStatus = async (id, status, rejection_reason = '') => {
+  const response = await api.put(`/admin/leaves/${id}`, { status, rejection_reason });
+  return response.data;
+};
+
+export const getLeaveTypes = async () => {
+  const response = await api.get('/admin/leaves/types');
+  return response.data;
+};
+
+// Holidays
+export const getHolidays = async (year) => {
+  const url = year ? `/holidays?year=${year}` : '/holidays';
+  const response = await api.get(url);
+  return response.data;
+};
+
+export const createHoliday = async (data) => {
+  const response = await api.post('/admin/holidays', data);
+  return response.data;
+};
+
+export const deleteHoliday = async (id) => {
+  const response = await api.delete(`/admin/holidays/${id}`);
+  return response.data;
+};
+
+// Payroll
+export const getPayroll = async (params = {}) => {
+  const response = await api.get('/admin/payroll', { params });
+  return response.data;
+};
+
+export const generatePayroll = async (data) => {
+  const response = await api.post('/admin/payroll/generate', data);
+  return response.data;
+};
+
+export const updatePayrollStatus = async (id, status) => {
+  const response = await api.put(`/admin/payroll/${id}/status`, { status });
+  return response.data;
+};
+
+// Reports
+export const getAttendanceReport = async (params = {}) => {
+  const response = await api.get('/admin/reports/attendance', { params });
+  return response.data;
+};
+
+export const getDepartmentReport = async () => {
+  const response = await api.get('/admin/reports/departments');
+  return response.data;
+};
+
+// AI Insights & Chat
+export const getAIInsights = async () => {
+  const response = await api.get('/admin/ai/insights');
+  return response.data;
+};
+
+export const sendAIChatQuery = async (query) => {
+  const response = await api.post('/admin/ai/chat', { query });
+  return response.data;
+};
+
+// Settings
+export const getSettings = async () => {
+  const response = await api.get('/admin/settings');
+  return response.data;
+};
+
+export const updateSettings = async (settings) => {
+  const response = await api.put('/admin/settings', { settings });
+  return response.data;
+};
+
+// Logs
+export const getAuditLogs = async () => {
+  const response = await api.get('/admin/logs/audit');
+  return response.data;
+};
+
+export const getLoginLogs = async () => {
+  const response = await api.get('/admin/logs/login');
+  return response.data;
+};
+
+// Scheduler triggers
+export const triggerScheduler = async (type) => {
+  const endpoint =
+    type === 'late'
+      ? '/admin/scheduler/mark-late'
+      : type === 'cutoff'
+      ? '/admin/scheduler/cutoff-absent'
+      : '/admin/scheduler/calc-hours';
+  const response = await api.post(endpoint);
+  return response.data;
+};

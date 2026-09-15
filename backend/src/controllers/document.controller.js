@@ -1,0 +1,90 @@
+const { EmployeeDocument, Employee } = require('../models');
+const { successResponse, errorResponse } = require('../utils/response');
+
+/**
+ * Get all employee documents
+ * Endpoint: GET /api/documents
+ */
+const getAllDocuments = async (req, res, next) => {
+  try {
+    const employeeId = req.query.employee_id || (req.user?.role === 'employee' ? req.user.employee_id : null);
+    const where = {};
+    if (employeeId) where.employee_id = employeeId;
+
+    const documents = await EmployeeDocument.findAll({
+      where,
+      include: [{ model: Employee, as: 'employee', attributes: ['id', 'first_name', 'last_name', 'employee_code'] }],
+      order: [['created_at', 'DESC']]
+    });
+
+    return successResponse(res, 'Documents retrieved successfully', documents);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Upload/Create document
+ * Endpoint: POST /api/documents
+ */
+const createDocument = async (req, res, next) => {
+  try {
+    const { employee_id, document_name, document_type, file_path } = req.body;
+    const targetEmpId = employee_id || req.user?.employee_id || 2;
+
+    if (!document_name) return errorResponse(res, 'Document name is required', 400);
+
+    const doc = await EmployeeDocument.create({
+      employee_id: targetEmpId,
+      document_name,
+      document_type: document_type || 'ID_PROOF',
+      file_path: file_path || (req.file ? `/uploads/${req.file.filename}` : '/uploads/sample_doc.pdf')
+    });
+
+    return successResponse(res, 'Document uploaded successfully', doc, 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get document by ID
+ * Endpoint: GET /api/documents/:id
+ */
+const getDocumentById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const doc = await EmployeeDocument.findByPk(id, {
+      include: [{ model: Employee, as: 'employee' }]
+    });
+    if (!doc) return errorResponse(res, 'Document not found', 404);
+
+    return successResponse(res, 'Document retrieved successfully', doc);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Delete document
+ * Endpoint: DELETE /api/documents/:id
+ */
+const deleteDocument = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const doc = await EmployeeDocument.findByPk(id);
+    if (!doc) return errorResponse(res, 'Document not found', 404);
+
+    await doc.destroy();
+    return successResponse(res, 'Document deleted successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getAllDocuments,
+  createDocument,
+  getDocumentById,
+  deleteDocument
+};

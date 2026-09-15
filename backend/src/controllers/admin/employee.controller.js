@@ -1,0 +1,278 @@
+const {
+  Employee,
+  Department,
+  Designation,
+  Branch,
+  Shift,
+  EmployeeDocument,
+  AuditLog
+} = require('../../models');
+const { successResponse, errorResponse } = require('../../utils/response');
+
+const getAllEmployees = async (req, res, next) => {
+  try {
+    const employees = await Employee.findAll({
+      include: [
+        { model: Department, as: 'department', attributes: ['id', 'name', 'code'] },
+        { model: Designation, as: 'designation', attributes: ['id', 'name'] },
+        { model: Branch, as: 'branch', attributes: ['id', 'name', 'city'] },
+        { model: Shift, as: 'shift', attributes: ['id', 'name', 'start_time', 'end_time'] }
+      ],
+      order: [['id', 'ASC']]
+    });
+
+    // Format for frontend convenience
+    const formatted = employees.map(emp => ({
+      id: emp.id,
+      employee_code: emp.employee_code,
+      first_name: emp.first_name,
+      last_name: emp.last_name,
+      name: `${emp.first_name} ${emp.last_name}`,
+      email: emp.email,
+      phone: emp.phone,
+      address: emp.address,
+      date_of_birth: emp.date_of_birth,
+      joining_date: emp.joining_date,
+      department_id: emp.department_id,
+      department: emp.department?.name || 'General',
+      designation_id: emp.designation_id,
+      designation: emp.designation?.name || 'Associate',
+      branch_id: emp.branch_id,
+      branch: emp.branch?.name || 'Main HQ',
+      shift_id: emp.shift_id,
+      shift: emp.shift?.name || 'General Morning',
+      employment_type: emp.employment_type,
+      salary: emp.salary,
+      emergency_contact: emp.emergency_contact,
+      avatar: emp.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.first_name + ' ' + emp.last_name)}&background=2563eb&color=fff`,
+      rfid_card_number: emp.rfid_card_number,
+      status: emp.status
+    }));
+
+    return successResponse(res, 'Employees list retrieved', formatted);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getEmployeeById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const employee = await Employee.findByPk(id, {
+      include: [
+        { model: Department, as: 'department' },
+        { model: Designation, as: 'designation' },
+        { model: Branch, as: 'branch' },
+        { model: Shift, as: 'shift' },
+        { model: EmployeeDocument, as: 'documents' }
+      ]
+    });
+
+    if (!employee) {
+      return errorResponse(res, 'Employee not found', 404);
+    }
+
+    return successResponse(res, 'Employee retrieved successfully', employee);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createEmployee = async (req, res, next) => {
+  try {
+    const {
+      first_name,
+      last_name,
+      email,
+      phone,
+      department_id,
+      designation_id,
+      branch_id,
+      shift_id,
+      salary,
+      employment_type,
+      joining_date,
+      emergency_contact
+    } = req.body;
+
+    if (!first_name || !last_name || !email) {
+      return errorResponse(res, 'First name, last name, and email are required', 400);
+    }
+
+    // Generate unique code
+    const count = await Employee.count();
+    const employee_code = `EMP-${String(count + 1).padStart(3, '0')}`;
+
+    const newEmp = await Employee.create({
+      employee_code,
+      first_name,
+      last_name,
+      email,
+      phone: phone || '+1 555 000 0000',
+      joining_date: joining_date || new Date().toISOString().split('T')[0],
+      department_id: department_id || 1,
+      designation_id: designation_id || 1,
+      branch_id: branch_id || 1,
+      shift_id: shift_id || 1,
+      salary: salary || 50000.00,
+      employment_type: employment_type || 'Full-Time',
+      emergency_contact: emergency_contact || 'None',
+      photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(first_name + ' ' + last_name)}&background=2563eb&color=fff`,
+      rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
+      status: 'ACTIVE'
+    });
+
+    // Log action
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Super Admin',
+      action: 'CREATE_EMPLOYEE',
+      module: 'EMPLOYEES',
+      description: `Created new employee ${newEmp.first_name} ${newEmp.last_name} (${employee_code})`
+    });
+
+    return successResponse(res, 'Employee created successfully', newEmp, 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateEmployee = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const employee = await Employee.findByPk(id);
+
+    if (!employee) {
+      return errorResponse(res, 'Employee not found', 404);
+    }
+
+    await employee.update(req.body);
+
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Super Admin',
+      action: 'UPDATE_EMPLOYEE',
+      module: 'EMPLOYEES',
+      description: `Updated employee ${employee.first_name} ${employee.last_name}`
+    });
+
+    return successResponse(res, 'Employee updated successfully', employee);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteEmployee = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const employee = await Employee.findByPk(id);
+
+    if (!employee) {
+      return errorResponse(res, 'Employee not found', 404);
+    }
+
+    await employee.update({ status: 'INACTIVE' });
+
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Super Admin',
+      action: 'DELETE_EMPLOYEE',
+      module: 'EMPLOYEES',
+      description: `Deactivated employee ${employee.first_name} ${employee.last_name}`
+    });
+
+    return successResponse(res, 'Employee deactivated successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const bulkImportEmployees = async (req, res, next) => {
+  try {
+    const { records } = req.body;
+    if (!Array.isArray(records) || records.length === 0) {
+      return errorResponse(res, 'Invalid or empty records list for import', 400);
+    }
+
+    const createdList = [];
+    let baseCount = await Employee.count();
+
+    for (let i = 0; i < records.length; i++) {
+      const rec = records[i];
+      if (!rec.first_name || !rec.last_name || !rec.email) continue;
+
+      const employee_code = rec.employee_code || `EMP-${String(baseCount + 1).padStart(3, '0')}`;
+      baseCount++;
+
+      const emp = await Employee.create({
+        employee_code,
+        first_name: rec.first_name,
+        last_name: rec.last_name,
+        email: rec.email,
+        phone: rec.phone || '+1 555 010 0000',
+        joining_date: rec.joining_date || new Date().toISOString().split('T')[0],
+        department_id: rec.department_id || 1,
+        designation_id: rec.designation_id || 1,
+        branch_id: rec.branch_id || 1,
+        shift_id: rec.shift_id || 1,
+        salary: rec.salary || 50000.00,
+        employment_type: rec.employment_type || 'Full-Time',
+        emergency_contact: rec.emergency_contact || 'None',
+        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(rec.first_name + ' ' + rec.last_name)}&background=2563eb&color=fff`,
+        rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
+        status: 'ACTIVE'
+      });
+      createdList.push(emp);
+    }
+
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Super Admin',
+      action: 'BULK_IMPORT_EMPLOYEES',
+      module: 'EMPLOYEES',
+      description: `Bulk imported ${createdList.length} employee records`
+    });
+
+    return successResponse(res, `Successfully imported ${createdList.length} employees`, { count: createdList.length, createdList });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateEmployeeStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    const employee = await Employee.findByPk(id);
+
+    if (!employee) {
+      return errorResponse(res, 'Employee not found', 404);
+    }
+
+    employee.status = status || 'ACTIVE';
+    await employee.save();
+
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Super Admin',
+      action: 'UPDATE_EMPLOYEE_STATUS',
+      module: 'EMPLOYEES',
+      description: `Updated status for employee ${employee.first_name} ${employee.last_name} to ${employee.status}`
+    });
+
+    return successResponse(res, `Employee status updated to ${employee.status}`, employee);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getAllEmployees,
+  getEmployeeById,
+  createEmployee,
+  updateEmployee,
+  updateEmployeeStatus,
+  deleteEmployee,
+  bulkImportEmployees
+};
+

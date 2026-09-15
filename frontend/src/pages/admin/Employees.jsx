@@ -1,0 +1,533 @@
+import React, { useState, useEffect } from 'react';
+import { UserPlus, Search, Eye, Trash2, X, Phone, Mail, MapPin, UploadCloud, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
+import { getEmployees, createEmployee, deleteEmployee, bulkImportEmployees, getDepartments, getBranches, getShifts } from '../../services/admin/adminService';
+
+const Employees = () => {
+  const [employees, setEmployees] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [shifts, setShifts] = useState([]);
+  const [search, setSearch] = useState('');
+  const [selectedDept, setSelectedDept] = useState('ALL');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importMsg, setImportMsg] = useState(null);
+  const [viewEmployee, setViewEmployee] = useState(null);
+  const [formData, setFormData] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    department_id: '',
+    branch_id: '',
+    shift_id: '',
+    salary: 50000,
+    employment_type: 'Full-Time',
+    emergency_contact: ''
+  });
+
+  const fetchData = async () => {
+    try {
+      const [empRes, deptRes, branchRes, shiftRes] = await Promise.all([
+        getEmployees(),
+        getDepartments(),
+        getBranches(),
+        getShifts()
+      ]);
+      if (empRes?.data) setEmployees(empRes.data);
+      if (deptRes?.data) setDepartments(deptRes.data);
+      if (branchRes?.data) setBranches(branchRes.data);
+      if (shiftRes?.data) setShifts(shiftRes.data);
+    } catch (err) {
+      console.error('Error fetching employees:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    try {
+      await createEmployee(formData);
+      setModalOpen(false);
+      setFormData({
+        first_name: '',
+        last_name: '',
+        email: '',
+        phone: '',
+        department_id: '',
+        branch_id: '',
+        shift_id: '',
+        salary: 50000,
+        employment_type: 'Full-Time',
+        emergency_contact: ''
+      });
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      alert('Failed to add employee');
+    }
+  };
+
+  const handleDeactivate = async (id) => {
+    if (window.confirm('Are you sure you want to deactivate this employee?')) {
+      try {
+        await deleteEmployee(id);
+        fetchData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  const handleBulkImport = async (e) => {
+    e.preventDefault();
+    if (!importText.trim()) return;
+
+    try {
+      // Parse CSV / Line format: firstName, lastName, email, phone, salary
+      const lines = importText.trim().split('\n');
+      const records = lines.map((line) => {
+        const parts = line.split(',').map((p) => p.trim());
+        return {
+          first_name: parts[0] || 'Staff',
+          last_name: parts[1] || 'Member',
+          email: parts[2] || `user${Math.floor(Math.random() * 1000)}@example.com`,
+          phone: parts[3] || '+1 555 010 0000',
+          salary: parts[4] ? parseFloat(parts[4]) : 50000
+        };
+      });
+
+      const res = await bulkImportEmployees(records);
+      setImportMsg(res?.message || 'Bulk import successful!');
+      fetchData();
+      setTimeout(() => {
+        setImportModalOpen(false);
+        setImportText('');
+        setImportMsg(null);
+      }, 2000);
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to import employees');
+    }
+  };
+
+  const filtered = employees.filter((e) => {
+    const matchesSearch = `${e.name} ${e.employee_code} ${e.department} ${e.email}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesDept = selectedDept === 'ALL' || e.department === selectedDept;
+    return matchesSearch && matchesDept;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Employee Directory
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Manage organization staff records, assigned shifts, branches, and active accounts.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setImportModalOpen(true)}
+            className="flex items-center gap-2 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-500 rounded-xl text-xs font-bold shadow-xs transition"
+          >
+            <UploadCloud size={16} className="text-blue-600 dark:text-blue-400" />
+            <span>Bulk Import</span>
+          </button>
+          <button
+            onClick={() => setModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
+          >
+            <UserPlus size={16} /> Add Employee
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <Search size={16} />
+          </div>
+          <input
+            type="text"
+            placeholder="Search by name, code, email..."
+            className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
+            Department:
+          </span>
+          <select
+            className="w-full sm:w-48 px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white font-medium"
+            value={selectedDept}
+            onChange={(e) => setSelectedDept(e.target.value)}
+          >
+            <option value="ALL">All Departments</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.name}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead>
+            <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
+              <th className="pb-3 font-medium">Employee</th>
+              <th className="pb-3 font-medium">Code</th>
+              <th className="pb-3 font-medium">Department</th>
+              <th className="pb-3 font-medium">Designation</th>
+              <th className="pb-3 font-medium">Branch</th>
+              <th className="pb-3 font-medium">Shift</th>
+              <th className="pb-3 font-medium">Status</th>
+              <th className="pb-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            {filtered.map((emp) => (
+              <tr key={emp.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
+                <td className="py-3 flex items-center gap-3">
+                  <img
+                    src={emp.avatar}
+                    alt=""
+                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                  />
+                  <div>
+                    <div className="font-bold text-slate-900 dark:text-white leading-tight">{emp.name}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{emp.email}</div>
+                  </div>
+                </td>
+                <td className="py-3 font-extrabold text-blue-600 dark:text-blue-400">{emp.employee_code}</td>
+                <td className="py-3 text-slate-700 dark:text-slate-300 font-medium">{emp.department}</td>
+                <td className="py-3 text-slate-600 dark:text-slate-400">{emp.designation}</td>
+                <td className="py-3 text-slate-600 dark:text-slate-400">{emp.branch}</td>
+                <td className="py-3">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    {emp.shift}
+                  </span>
+                </td>
+                <td className="py-3">
+                  <span
+                    className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
+                      emp.status === 'ACTIVE'
+                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                        : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                    }`}
+                  >
+                    {emp.status}
+                  </span>
+                </td>
+                <td className="py-3 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => setViewEmployee(emp)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition"
+                      title="View Profile"
+                    >
+                      <Eye size={15} />
+                    </button>
+                    <button
+                      onClick={() => handleDeactivate(emp.id)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                      title="Deactivate"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Add Employee Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-xl shadow-2xl relative animate-pop-in max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Add New Employee</h3>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate} className="space-y-4 mt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Name</label>
+                  <input
+                    type="text"
+                    required
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.first_name}
+                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Last Name</label>
+                  <input
+                    type="text"
+                    required
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.last_name}
+                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email</label>
+                  <input
+                    type="email"
+                    required
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phone</label>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Department</label>
+                  <select
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.department_id}
+                    onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
+                  >
+                    <option value="">Select Department</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Branch</label>
+                  <select
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.branch_id}
+                    onChange={(e) => setFormData({ ...formData, branch_id: e.target.value })}
+                  >
+                    <option value="">Select Branch</option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Assigned Shift</label>
+                  <select
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.shift_id}
+                    onChange={(e) => setFormData({ ...formData, shift_id: e.target.value })}
+                  >
+                    <option value="">Select Shift</option>
+                    {shifts.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Monthly Salary ($)</label>
+                  <input
+                    type="number"
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                    value={formData.salary}
+                    onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition"
+                >
+                  Save Employee
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Details Modal */}
+      {viewEmployee && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setViewEmployee(null)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl relative animate-pop-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Employee Profile</h3>
+              <button
+                onClick={() => setViewEmployee(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="text-center mt-4">
+              <img
+                src={viewEmployee.avatar}
+                alt=""
+                className="w-16 h-16 rounded-full object-cover border-2 border-blue-500 mx-auto mb-2"
+              />
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{viewEmployee.name}</h3>
+              <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">{viewEmployee.designation}</div>
+              <span className="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200">
+                {viewEmployee.status}
+              </span>
+
+              <div className="mt-5 text-left bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Employee ID:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.employee_code}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Email:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.email}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Department:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.department}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Branch:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.branch}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Shift:</span>
+                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.shift}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Import Modal */}
+      {importModalOpen && (
+        <div
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setImportModalOpen(false)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-xl shadow-2xl relative animate-pop-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <FileSpreadsheet size={20} className="text-blue-600 dark:text-blue-400" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Bulk Import Employees</h3>
+              </div>
+              <button
+                onClick={() => setImportModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {importMsg && (
+              <div className="mt-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 size={16} />
+                <span>{importMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleBulkImport} className="space-y-4 mt-4">
+              <div>
+                <div className="flex justify-between items-center mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Paste CSV Data (First Name, Last Name, Email, Phone, Salary)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setImportText(
+                        `Sarah,Connor,sarah.c@example.com,+1 555 901 2233,65000\nDavid,Miller,david.m@example.com,+1 555 901 4455,58000\nElena,Rostova,elena.r@example.com,+1 555 901 6677,72000`
+                      )
+                    }
+                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    Insert Sample
+                  </button>
+                </div>
+                <textarea
+                  rows={6}
+                  required
+                  placeholder="e.g.&#10;John,Doe,john@example.com,+1 555 010 1122,60000&#10;Jane,Smith,jane@example.com,+1 555 010 3344,65000"
+                  className="w-full font-mono text-xs px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setImportModalOpen(false)}
+                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition flex items-center gap-1.5"
+                >
+                  <UploadCloud size={15} />
+                  <span>Execute Import</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Employees;

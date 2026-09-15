@@ -1,0 +1,109 @@
+const cron = require('node-cron');
+const { Attendance, Employee, Notification, AuditLog } = require('../models');
+
+// Scheduler tasks
+const markLateArrivals = async () => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Running Auto Late Marking for ${today}...`);
+    // Logic: Anyone with check-in after 09:15 AM
+    const attendances = await Attendance.findAll({ where: { attendance_date: today, status: 'Present' } });
+    let updated = 0;
+    for (const att of attendances) {
+      if (att.check_in && att.check_in > '09:15:00' && att.check_in <= '10:00:00') {
+        att.status = 'Late';
+        await att.save();
+        updated++;
+      }
+    }
+    console.log(`[Scheduler] Marked ${updated} employees as Late.`);
+    return { status: 'SUCCESS', updated };
+  } catch (error) {
+    console.error('[Scheduler Error] markLateArrivals:', error);
+  }
+};
+
+const markCutoffAbsents = async () => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Running Cut-Off Absent Marking for ${today}...`);
+    const allEmployees = await Employee.findAll({ where: { status: 'ACTIVE' } });
+    let markedAbsent = 0;
+
+    for (const emp of allEmployees) {
+      const existing = await Attendance.findOne({ where: { employee_id: emp.id, attendance_date: today } });
+      if (!existing) {
+        await Attendance.create({
+          employee_id: emp.id,
+          attendance_date: today,
+          status: 'Absent',
+          attendance_method: 'MANUAL',
+          remarks: 'Auto-marked absent by system cut-off scheduler at 10:00 AM'
+        });
+        markedAbsent++;
+      }
+    }
+    console.log(`[Scheduler] Marked ${markedAbsent} unpunched employees as Absent.`);
+    return { status: 'SUCCESS', markedAbsent };
+  } catch (error) {
+    console.error('[Scheduler Error] markCutoffAbsents:', error);
+  }
+};
+
+const calculateOvertimeAndHours = async () => {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Calculating Working Hours & Overtime...`);
+    const records = await Attendance.findAll({ where: { attendance_date: today } });
+    let processed = 0;
+
+    for (const att of records) {
+      if (att.check_in && att.check_out && att.check_out !== '--') {
+        // Compute hours
+        const inParts = att.check_in.split(':');
+        const outParts = att.check_out.split(':');
+        const inMins = parseInt(inParts[0]) * 60 + parseInt(inParts[1]);
+        const outMins = parseInt(outParts[0]) * 60 + parseInt(outParts[1]);
+        const diffMins = Math.max(0, outMins - inMins - 60); // minus 60 mins lunch
+        const hours = (diffMins / 60).toFixed(1);
+
+        att.working_hours = `${Math.floor(diffMins / 60)}h ${diffMins % 60}m`;
+        if (parseFloat(hours) > 8.0) {
+          att.overtime_hours = (parseFloat(hours) - 8.0).toFixed(1);
+        }
+        await att.save();
+        processed++;
+      }
+    }
+    console.log(`[Scheduler] Calculated hours for ${processed} records.`);
+    return { status: 'SUCCESS', processed };
+  } catch (error) {
+    console.error('[Scheduler Error] calculateOvertimeAndHours:', error);
+  }
+};
+
+const initScheduler = () => {
+  // 1. At 09:15 AM: Mark Late
+  cron.schedule('15 9 * * *', () => {
+    markLateArrivals();
+  });
+
+  // 2. At 10:00 AM: Cut-off Absent
+  cron.schedule('0 10 * * *', () => {
+    markCutoffAbsents();
+  });
+
+  // 3. At 06:00 PM: Overtime & Working Hours
+  cron.schedule('0 18 * * *', () => {
+    calculateOvertimeAndHours();
+  });
+
+  console.log('⏰ Attendance Scheduler Jobs initialized (Cron: 09:15 AM, 10:00 AM, 06:00 PM).');
+};
+
+module.exports = {
+  initScheduler,
+  markLateArrivals,
+  markCutoffAbsents,
+  calculateOvertimeAndHours
+};

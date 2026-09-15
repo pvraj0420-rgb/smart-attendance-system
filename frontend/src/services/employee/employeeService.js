@@ -1,0 +1,41 @@
+import api from '../api';
+
+export const getEmployeeDashboard = async () => {
+  const response = await api.get('/employee/dashboard');
+  return response.data;
+};
+
+export const clockIn = async (payload) => {
+  const response = await api.post('/employee/attendance/check-in', payload);
+  return response.data;
+};
+
+export const clockOut = async (payload) => {
+  const response = await api.post('/employee/attendance/check-out', payload);
+  return response.data;
+};
+
+export const getMyAttendanceHistory = async () => {
+  const response = await api.get('/employee/attendance/history');
+  return response.data;
+};
+
+export const getMyLeaves = async () => {
+  const response = await api.get('/employee/leaves');
+  return response.data;
+};
+
+export const applyLeave = async (data) => {
+  const response = await api.post('/employee/leaves/apply', data);
+  return response.data;
+};
+
+export const getMyPayroll = async () => {
+  const response = await api.get('/employee/payroll');
+  return response.data;
+};
+
+export const sendAIChatQuery = async (query) => {
+  const response = await api.post('/employee/ai/chat', { query });
+  return response.data;
+};

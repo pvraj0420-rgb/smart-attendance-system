@@ -1,0 +1,288 @@
+const { Attendance, AttendanceLog, Employee, Branch, Shift, AuditLog, QRToken, RFIDCard } = require('../models');
+const holidayService = require('./holidayService');
+
+// Haversine formula to compute distance in meters between two GPS coordinates
+const calculateDistanceMeters = (lat1, lon1, lat2, lon2) => {
+  const R = 6371e3; // Earth radius in meters
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return Math.round(R * c);
+};
+
+// Calculate working duration and overtime
+const calculateWorkingDuration = (checkInDate, checkOutDate) => {
+  const diffMs = Math.max(0, checkOutDate.getTime() - checkInDate.getTime());
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const hrs = Math.floor(diffMins / 60);
+  const mins = diffMins % 60;
+  const decimalHours = +(diffMins / 60).toFixed(2);
+  const overtimeHours = decimalHours > 8.0 ? +(decimalHours - 8.0).toFixed(2) : 0.00;
+
+  return {
+    formatted: hrs > 0 || mins > 0 ? `${hrs}h ${String(mins).padStart(2, '0')}m` : '< 1m',
+    decimalHours,
+    totalMinutes: diffMins,
+    overtimeHours
+  };
+};
+
+class AttendanceService {
+  /**
+   * Process Check-In
+   */
+  async checkIn({ employeeId, method = 'manual', latitude, longitude, qrToken, rfidCard, userAgent = 'Web Browser', userId = null }) {
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const attendanceMethod = String(method).toLowerCase();
+
+    // 1. Check Employee
+    const employee = await Employee.findByPk(employeeId, {
+      include: [{ model: Branch, as: 'branch' }, { model: Shift, as: 'shift' }]
+    });
+
+    if (!employee || employee.status !== 'ACTIVE') {
+      throw { status: 403, message: 'Employee account is not active or does not exist.' };
+    }
+
+    // 2. Prevent duplicate check-in
+    let existing = await Attendance.findOne({ where: { employee_id: employeeId, attendance_date: today } });
+    if (existing && existing.check_in && existing.check_in !== '--') {
+      throw { status: 400, message: `You have already checked in today at ${existing.check_in}` };
+    }
+
+    // 3. Method validations
+    let distanceMeters = null;
+
+    if (attendanceMethod === 'gps') {
+      if (!latitude || !longitude) {
+        throw { status: 400, message: 'GPS coordinates (latitude, longitude) are required for GPS attendance.' };
+      }
+      if (employee.branch && employee.branch.latitude && employee.branch.longitude) {
+        const bLat = parseFloat(employee.branch.latitude);
+        const bLng = parseFloat(employee.branch.longitude);
+        const radius = employee.branch.geofence_radius || 300;
+        distanceMeters = calculateDistanceMeters(latitude, longitude, bLat, bLng);
+
+        if (distanceMeters > radius) {
+          throw {
+            status: 403,
+            message: `GPS Geofence check failed: You are ${distanceMeters}m away from ${employee.branch.name} (Allowed radius: ${radius}m).`
+          };
+        }
+      }
+    } else if (attendanceMethod === 'qr') {
+      if (!qrToken) {
+        throw { status: 400, message: 'QR token is required for QR attendance.' };
+      }
+      const tokenRecord = await QRToken.findOne({ where: { token: qrToken, status: 'ACTIVE' } });
+      if (tokenRecord && new Date(tokenRecord.expires_at) < now) {
+        tokenRecord.status = 'EXPIRED';
+        await tokenRecord.save();
+        throw { status: 400, message: 'QR Code has expired. Please scan a refreshed QR code.' };
+      }
+    } else if (attendanceMethod === 'rfid') {
+      const cardUid = rfidCard || employee.rfid_card_number;
+      if (!cardUid) {
+        throw { status: 400, message: 'RFID Card UID is required.' };
+      }
+      const card = await RFIDCard.findOne({ where: { card_uid: cardUid, status: 'ACTIVE' } });
+      if (!card) {
+        throw { status: 403, message: 'Invalid or inactive RFID card.' };
+      }
+    }
+
+    // 4. Determine Late status based on Shift
+    const shift = employee.shift;
+    let isLate = false;
+    if (shift && shift.start_time) {
+      const [sHr, sMin] = shift.start_time.split(':').map(Number);
+      const grace = shift.grace_minutes || 15;
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+
+      const shiftTotalMins = sHr * 60 + sMin + grace;
+      const currentTotalMins = currentHour * 60 + currentMinute;
+      if (currentTotalMins > shiftTotalMins) {
+        isLate = true;
+      }
+    } else {
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+      isLate = currentHour > 9 || (currentHour === 9 && currentMinute > 15);
+    }
+
+    const isHol = await holidayService.isHoliday(today);
+    const status = isHol ? 'Holiday Work' : (isLate ? 'Late' : 'Present');
+
+    let record;
+    if (existing) {
+      existing.check_in = timeString;
+      existing.status = status;
+      existing.attendance_method = attendanceMethod;
+      existing.latitude = latitude || null;
+      existing.longitude = longitude || null;
+      existing.working_hours = 'In Progress';
+      await existing.save();
+      record = existing;
+    } else {
+      record = await Attendance.create({
+        employee_id: employeeId,
+        attendance_date: today,
+        check_in: timeString,
+        check_out: '--',
+        working_hours: 'In Progress',
+        status,
+        attendance_method: attendanceMethod,
+        latitude: latitude || null,
+        longitude: longitude || null
+      });
+    }
+
+    // Log punch
+    await AttendanceLog.create({
+      attendance_id: record.id,
+      employee_id: employeeId,
+      action: 'check_in',
+      attendance_method: attendanceMethod,
+      latitude: latitude || null,
+      longitude: longitude || null,
+      device_information: userAgent
+    });
+
+    // Audit log
+    await AuditLog.create({
+      user_id: userId || employeeId,
+      user_name: `${employee.first_name} ${employee.last_name}`,
+      action: 'MARK_ATTENDANCE',
+      module: 'ATTENDANCE',
+      description: `Checked in via ${attendanceMethod.toUpperCase()} at ${timeString} (Status: ${status})`
+    });
+
+    return {
+      attendance: record,
+      time: timeString,
+      status,
+      method: attendanceMethod,
+      distanceMeters
+    };
+  }
+
+  /**
+   * Process Check-Out
+   */
+  async checkOut({ employeeId, method = 'manual', latitude, longitude, userAgent = 'Web Browser', userId = null }) {
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const attendanceMethod = String(method).toLowerCase();
+
+    const employee = await Employee.findByPk(employeeId);
+    if (!employee || employee.status !== 'ACTIVE') {
+      throw { status: 403, message: 'Employee account is not active or does not exist.' };
+    }
+
+    const record = await Attendance.findOne({ where: { employee_id: employeeId, attendance_date: today } });
+    if (!record || !record.check_in || record.check_in === '--') {
+      throw { status: 400, message: 'No check-in record found for today. Please check in first.' };
+    }
+
+    if (record.check_out && record.check_out !== '--') {
+      throw { status: 400, message: `You have already checked out today at ${record.check_out}` };
+    }
+
+    // Calculate working duration
+    let workingHoursStr = '8h 00m';
+    let overtimeHours = 0.00;
+
+    try {
+      if (record.createdAt) {
+        const checkInDate = new Date(record.createdAt);
+        const duration = calculateWorkingDuration(checkInDate, now);
+        workingHoursStr = duration.formatted;
+        overtimeHours = duration.overtimeHours;
+      }
+    } catch (e) {
+      workingHoursStr = '8h 00m';
+    }
+
+    record.check_out = timeString;
+    record.working_hours = workingHoursStr;
+    record.overtime_hours = overtimeHours;
+    await record.save();
+
+    await AttendanceLog.create({
+      attendance_id: record.id,
+      employee_id: employeeId,
+      action: 'check_out',
+      attendance_method: attendanceMethod,
+      latitude: latitude || null,
+      longitude: longitude || null,
+      device_information: userAgent
+    });
+
+    await AuditLog.create({
+      user_id: userId || employeeId,
+      user_name: `${employee.first_name} ${employee.last_name}`,
+      action: 'CHECK_OUT',
+      module: 'ATTENDANCE',
+      description: `Checked out via ${attendanceMethod.toUpperCase()} at ${timeString} (Working Hours: ${workingHoursStr})`
+    });
+
+    return {
+      attendance: record,
+      time: timeString,
+      working_hours: workingHoursStr,
+      overtime_hours: overtimeHours
+    };
+  }
+
+  /**
+   * Get Today's attendance for employee
+   */
+  async getTodayAttendance(employeeId) {
+    const today = new Date().toISOString().split('T')[0];
+    return await Attendance.findOne({
+      where: { employee_id: employeeId, attendance_date: today }
+    });
+  }
+
+  /**
+   * Get attendance history for employee with filters
+   */
+  async getEmployeeAttendanceHistory(employeeId, { startDate, endDate, month, year, status, method, limit = 31 } = {}) {
+    const where = { employee_id: employeeId };
+
+    if (startDate && endDate) {
+      where.attendance_date = { [require('sequelize').Op.between]: [startDate, endDate] };
+    } else if (month && year) {
+      const mStr = String(month).padStart(2, '0');
+      const start = `${year}-${mStr}-01`;
+      const end = `${year}-${mStr}-31`;
+      where.attendance_date = { [require('sequelize').Op.between]: [start, end] };
+    }
+
+    if (status) where.status = status;
+    if (method) where.attendance_method = method;
+
+    return await Attendance.findAll({
+      where,
+      order: [['attendance_date', 'DESC']],
+      limit: parseInt(limit, 10)
+    });
+  }
+}
+
+module.exports = {
+  attendanceService: new AttendanceService(),
+  calculateDistanceMeters,
+  calculateWorkingDuration
+};
