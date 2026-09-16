@@ -18,6 +18,7 @@ router.use(verifyToken, requireEmployee);
 
 // Dashboard
 router.get('/dashboard', dashboardController.getEmployeeDashboard);
+router.get('/dashboard/stats', dashboardController.getEmployeeDashboard);
 
 // Attendance Punch & History
 router.post('/attendance/check-in', attendanceController.checkIn);
@@ -36,6 +37,7 @@ router.get('/attendance-corrections/my', attendanceCorrectionController.getMyCor
 // Leaves
 router.get('/leaves', leaveController.getMyLeaves);
 router.get('/leaves/my', leaveController.getMyLeaves);
+router.get('/leaves/balances', leaveController.getMyLeaves);
 router.post('/leaves', leaveController.applyLeave);
 router.post('/leaves/apply', leaveController.applyLeave);
 router.put('/leaves/:id/cancel', leaveController.cancelLeave);

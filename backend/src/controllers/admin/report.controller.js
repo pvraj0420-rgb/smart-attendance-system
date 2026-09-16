@@ -23,10 +23,13 @@ const getAttendanceReport = async (req, res, next) => {
     });
 
     const total = attendances.length || 1;
-    const presentCount = attendances.filter(a => a.status === 'Present').length;
-    const lateCount = attendances.filter(a => a.status === 'Late').length;
-    const absentCount = attendances.filter(a => a.status === 'Absent').length;
-    const wfhCount = attendances.filter(a => a.status === 'Work From Home').length;
+    const presentCount = attendances.filter(a => String(a.status || '').toLowerCase() === 'present').length;
+    const lateCount = attendances.filter(a => String(a.status || '').toLowerCase() === 'late').length;
+    const absentCount = attendances.filter(a => String(a.status || '').toLowerCase() === 'absent').length;
+    const wfhCount = attendances.filter(a => {
+      const s = String(a.status || '').toLowerCase();
+      return s.includes('home') || s === 'wfh';
+    }).length;
 
     const summary = {
       totalRecords: attendances.length,

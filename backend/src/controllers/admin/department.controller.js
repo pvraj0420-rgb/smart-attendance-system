@@ -10,11 +10,12 @@ const getAllDepartments = async (req, res, next) => {
     const formatted = depts.map(d => ({
       id: d.id,
       name: d.name,
+      code: d.code || (d.name ? d.name.substring(0, 3).toUpperCase() : 'DEP'),
       description: d.description,
       manager_id: d.manager_id,
       manager: 'Assigned Head',
       employee_count: d.employees?.length || 0,
-      status: d.status
+      status: d.status || 'ACTIVE'
     }));
 
     return successResponse(res, 'Departments retrieved', formatted);
@@ -39,10 +40,16 @@ const getDepartmentById = async (req, res, next) => {
 
 const createDepartment = async (req, res, next) => {
   try {
-    const { name, description, manager_id } = req.body;
+    const { name, code, description, manager_id } = req.body;
     if (!name) return errorResponse(res, 'Department name is required', 400);
 
-    const dept = await Department.create({ name, description, manager_id, status: 'ACTIVE' });
+    const dept = await Department.create({
+      name,
+      code: code || name.substring(0, 3).toUpperCase(),
+      description,
+      manager_id,
+      status: 'ACTIVE'
+    });
     return successResponse(res, 'Department created', dept, 201);
   } catch (error) {
     next(error);
