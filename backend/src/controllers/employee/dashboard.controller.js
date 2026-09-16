@@ -1,4 +1,4 @@
-const { Attendance, Leave, Holiday, Employee, Branch, Shift } = require('../../models');
+const { Attendance, Leave, Holiday, Employee, Branch, Shift, LeaveType } = require('../../models');
 const { successResponse, errorResponse } = require('../../utils/response');
 const { Op } = require('sequelize');
 const holidayService = require('../../services/holidayService');
@@ -6,7 +6,9 @@ const holidayService = require('../../services/holidayService');
 const getEmployeeDashboard = async (req, res, next) => {
   try {
     const employeeId = req.user?.employee_id || 2;
-    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
 
     const employee = await Employee.findByPk(employeeId, {
       include: [
@@ -27,18 +29,54 @@ const getEmployeeDashboard = async (req, res, next) => {
 
     const leaves = await Leave.findAll({
       where: { employee_id: employeeId },
+      include: [{ model: LeaveType, as: 'leaveType' }],
       order: [['id', 'DESC']]
     });
 
     // Make sure holidays for current year are fetched
-    const allHolidays = await holidayService.getHolidaysForYear(new Date().getFullYear());
+    const allHolidays = await holidayService.getHolidaysForYear(now.getFullYear());
     const upcomingHolidays = allHolidays.filter(h => (h.holiday_date || h.date) >= today).slice(0, 4);
 
+    // Calculate dynamic month statistics
+    const monthRecords = await Attendance.findAll({
+      where: {
+        employee_id: employeeId,
+        attendance_date: { [Op.gte]: startOfMonth }
+      }
+    });
+
+    const presentDaysThisMonth = monthRecords.filter(r => r.status === 'Present' || r.status === 'Work From Home').length;
+    const lateDaysThisMonth = monthRecords.filter(r => r.status === 'Late').length;
+
+    // Leave balance calculation (Total allowance across leave types - approved leaves taken this year)
+    const leaveTypes = await LeaveType.findAll({ where: { status: 'ACTIVE' } });
+    const totalAllowed = leaveTypes.reduce((sum, lt) => sum + (lt.default_days || 12), 0) || 24;
+    const usedLeaves = leaves
+      .filter(l => l.status === 'Approved')
+      .reduce((sum, l) => sum + (l.total_days || 1), 0);
+    const leaveBalance = Math.max(0, totalAllowed - usedLeaves);
+
+    // Working hours sum for this month
+    let totalMinutes = 0;
+    monthRecords.forEach(r => {
+      if (r.working_hours && typeof r.working_hours === 'string' && r.working_hours.includes('h')) {
+        const parts = r.working_hours.split('h');
+        const hours = parseInt(parts[0], 10) || 0;
+        const mins = parseInt((parts[1] || '').replace('m', '').trim(), 10) || 0;
+        totalMinutes += (hours * 60) + mins;
+      } else if (r.status === 'Present' || r.status === 'Work From Home') {
+        totalMinutes += 480; // 8 hours default per present day
+      }
+    });
+    const workedHours = Math.floor(totalMinutes / 60);
+    const workedMins = totalMinutes % 60;
+    const workingHoursThisMonth = `${workedHours}h ${String(workedMins).padStart(2, '0')}m`;
+
     const stats = {
-      presentDaysThisMonth: 21,
-      lateDaysThisMonth: 1,
-      leaveBalance: 18,
-      workingHoursThisMonth: '168h 00m',
+      presentDaysThisMonth,
+      lateDaysThisMonth,
+      leaveBalance,
+      workingHoursThisMonth,
       todayStatus: todayAttendance ? todayAttendance.status : 'Not Punched',
       checkInTime: todayAttendance?.check_in || null,
       checkOutTime: todayAttendance?.check_out || null
@@ -47,9 +85,9 @@ const getEmployeeDashboard = async (req, res, next) => {
     return successResponse(res, 'Employee dashboard retrieved', {
       employee: {
         id: employee?.id,
-        name: employee ? `${employee.first_name} ${employee.last_name}` : req.user.name,
-        code: employee?.employee_code || 'EMP-002',
-        email: employee?.email || req.user.email,
+        name: employee ? `${employee.first_name} ${employee.last_name}` : req.user?.name || 'Staff Member',
+        code: employee?.employee_code || 'EMP-001',
+        email: employee?.email || req.user?.email,
         branch: employee?.branch?.name || 'Ahmedabad Headquarters',
         branch_latitude: employee?.branch?.latitude || 23.0338,
         branch_longitude: employee?.branch?.longitude || 72.5126,

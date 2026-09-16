@@ -37,7 +37,9 @@ const AttendanceLog = sequelize.define('AttendanceLog', {
   }
 }, {
   tableName: 'attendance_logs',
-  timestamps: true
+  timestamps: true,
+  updatedAt: false,
+  underscored: true
 });
 
 module.exports = AttendanceLog;

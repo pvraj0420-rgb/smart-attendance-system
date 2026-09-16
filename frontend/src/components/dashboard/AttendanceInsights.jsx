@@ -2,6 +2,14 @@ import React from 'react';
 import { Info, Sparkles } from 'lucide-react';
 
 const AttendanceInsights = ({ data }) => {
+  const growthVal = data?.growth?.value || '0%';
+  const growthText = data?.growth?.text || 'Analyzing attendance adherence';
+  const lateVal = data?.late?.value || '0%';
+  const lateText = data?.late?.text || 'Punctuality status normal';
+  const wfhVal = data?.wfh?.value || '0%';
+  const wfhText = data?.wfh?.text || 'Remote punch records';
+  const sparkNote = data?.sparkNote || 'Live AI Attendance Engine active.';
+
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
       <div className="flex items-center justify-between mb-3">
@@ -12,23 +20,23 @@ const AttendanceInsights = ({ data }) => {
       <div className="space-y-2.5">
         <div className="grid grid-cols-2 gap-2.5">
           <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-            <div className="text-base font-extrabold text-emerald-500">{data.growth.value}</div>
+            <div className="text-base font-extrabold text-emerald-500">{growthVal}</div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight mt-1">
-              {data.growth.text}
+              {growthText}
             </div>
           </div>
           <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-            <div className="text-base font-extrabold text-rose-500">{data.late.value}</div>
+            <div className="text-base font-extrabold text-rose-500">{lateVal}</div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight mt-1">
-              {data.late.text}
+              {lateText}
             </div>
           </div>
         </div>
 
         <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-          <div className="text-base font-extrabold text-cyan-500">{data.wfh.value}</div>
+          <div className="text-base font-extrabold text-cyan-500">{wfhVal}</div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight mt-1">
-            {data.wfh.text}
+            {wfhText}
           </div>
         </div>
 
@@ -36,10 +44,10 @@ const AttendanceInsights = ({ data }) => {
           <Sparkles size={16} className="text-amber-500 shrink-0 mt-0.5" />
           <div>
             <div className="text-xs font-bold text-amber-900 dark:text-amber-300">
-              Great Progress!
+              Live AI Diagnostics
             </div>
             <div className="text-[11px] text-amber-800 dark:text-amber-400 mt-0.5 leading-snug">
-              Your team attendance is 12.5% better than last month.
+              {sparkNote}
             </div>
           </div>
         </div>

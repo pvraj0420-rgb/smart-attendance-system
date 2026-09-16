@@ -33,7 +33,9 @@ const AuditLog = sequelize.define('AuditLog', {
   }
 }, {
   tableName: 'audit_logs',
-  timestamps: true
+  timestamps: true,
+  updatedAt: false,
+  underscored: true
 });
 
 module.exports = AuditLog;

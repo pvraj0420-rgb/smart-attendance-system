@@ -174,15 +174,36 @@ const getMissingCheckoutReport = async (req, res, next) => {
 
 const getDepartmentReport = async (req, res, next) => {
   try {
-    const depts = await Department.findAll();
-    const report = depts.map(d => ({
-      id: d.id,
-      department: d.name,
-      totalStaff: 15,
-      presentToday: 13,
-      attendanceRate: 86.7,
-      lateRate: 6.7
-    }));
+    const today = new Date().toISOString().split('T')[0];
+    const depts = await Department.findAll({
+      where: { status: 'ACTIVE' },
+      include: [{ model: Employee, as: 'employees' }]
+    });
+
+    const todayAttendances = await Attendance.findAll({
+      where: { attendance_date: today }
+    });
+
+    const report = depts.map(d => {
+      const deptEmployees = d.employees || [];
+      const totalStaff = deptEmployees.length;
+      const deptEmpIds = deptEmployees.map(e => e.id);
+
+      const presentToday = todayAttendances.filter(a => deptEmpIds.includes(a.employee_id) && (a.status === 'Present' || a.status === 'Late' || a.status === 'Work From Home')).length;
+      const lateToday = todayAttendances.filter(a => deptEmpIds.includes(a.employee_id) && a.status === 'Late').length;
+
+      const attendanceRate = totalStaff > 0 ? parseFloat(((presentToday / totalStaff) * 100).toFixed(1)) : 0;
+      const lateRate = totalStaff > 0 ? parseFloat(((lateToday / totalStaff) * 100).toFixed(1)) : 0;
+
+      return {
+        id: d.id,
+        department: d.name,
+        totalStaff,
+        presentToday,
+        attendanceRate,
+        lateRate
+      };
+    });
 
     return successResponse(res, 'Department performance report', report);
   } catch (error) {

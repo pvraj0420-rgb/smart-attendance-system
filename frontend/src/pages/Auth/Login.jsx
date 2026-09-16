@@ -1,29 +1,51 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { Users, Lock, Mail, Eye, EyeOff, ShieldCheck, QrCode, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
 
+const GoogleIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
+    />
+  </svg>
+);
+
 const Login = () => {
   const [role, setRole] = useState('ADMIN_HR'); // 'ADMIN_HR' or 'EMPLOYEE'
-  const [email, setEmail] = useState('hr@example.com');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('admin@hrm.com');
+  const [password, setPassword] = useState('password123');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const { loginAsAdmin, loginAsEmployee } = useContext(AuthContext);
+  const { loginAsAdmin, loginAsEmployee, loginWithGoogle } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleRoleChange = (selectedRole) => {
     setRole(selectedRole);
     setError('');
     if (selectedRole === 'ADMIN_HR') {
-      setEmail('hr@example.com');
-      setPassword('password');
+      setEmail('admin@hrm.com');
+      setPassword('password123');
     } else {
-      setEmail('emp@example.com');
-      setPassword('password');
+      setEmail('alex@hrm.com');
+      setPassword('password123');
     }
   };
 
@@ -44,6 +66,30 @@ const Login = () => {
       setError(err?.response?.data?.message || 'Login failed. Please verify credentials.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      const mockGoogleProfile = {
+        email: email ? email.trim().toLowerCase() : (role === 'ADMIN_HR' ? 'admin@hrm.com' : 'alex@hrm.com'),
+        name: role === 'ADMIN_HR' ? 'Sarah Admin' : 'Alex Rivera',
+        googleId: `goog_${Date.now()}`,
+        role: role === 'ADMIN_HR' ? 'hr_admin' : 'employee'
+      };
+
+      const user = await loginWithGoogle(mockGoogleProfile);
+      if (role === 'ADMIN_HR' || user?.role?.includes('admin')) {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/employee/dashboard');
+      }
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Google sign-in failed.');
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -107,7 +153,7 @@ const Login = () => {
           </div>
 
           {/* Role Switcher Tabs */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-6">
+          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4">
             <button
               type="button"
               className={`py-2 text-xs font-bold rounded-lg transition-all ${
@@ -219,8 +265,33 @@ const Login = () => {
             </button>
           </form>
 
+          {/* Divider & Google Sign In Button Below */}
+          <div className="flex items-center my-3.5 text-xs text-slate-400 dark:text-slate-500">
+            <div className="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
+            <span className="px-3 font-semibold uppercase text-[10px]">Or continue with</span>
+            <div className="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={googleLoading}
+            className="w-full py-2.5 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2.5 disabled:opacity-50"
+          >
+            <GoogleIcon />
+            <span>{googleLoading ? 'Signing in with Google...' : 'Continue with Google'}</span>
+          </button>
+
+          {/* New Register Link */}
+          <div className="mt-4 pt-3 text-center text-xs text-slate-500 dark:text-slate-400">
+            Don't have an account?{' '}
+            <Link to="/register" className="font-bold text-blue-600 dark:text-blue-400 hover:underline">
+              Create an Account / Register
+            </Link>
+          </div>
+
           {/* Quick Demo Autofill Links */}
-          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>Quick Fill:</span>
             <button
               onClick={() => handleRoleChange('ADMIN_HR')}

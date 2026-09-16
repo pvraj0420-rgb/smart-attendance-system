@@ -2,119 +2,274 @@ const {
   Employee,
   Department,
   Attendance,
+  AttendanceLog,
   Leave,
+  LeaveType,
   Holiday,
   AuditLog
 } = require('../../models');
 const { successResponse, errorResponse } = require('../../utils/response');
+const { Op } = require('sequelize');
+const holidayService = require('../../services/holidayService');
 
 const getDashboardStats = async (req, res, next) => {
   try {
-    const totalEmployees = (await Employee.count()) || 1248;
     const today = new Date().toISOString().split('T')[0];
+    const totalEmployees = await Employee.count({ where: { status: 'ACTIVE' } });
 
-    // Query today's attendance summary
+    // Today's attendance records
     const todayRecords = await Attendance.findAll({
       where: { attendance_date: today },
-      include: [{ model: Employee, as: 'employee' }]
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          include: [{ model: Department, as: 'department' }]
+        }
+      ]
     });
 
-    // Real-time or calibrated stats matching the reference dashboard
+    const presentToday = todayRecords.filter(r => r.status === 'Present').length;
+    const absentToday = todayRecords.filter(r => r.status === 'Absent').length;
+    const lateToday = todayRecords.filter(r => r.status === 'Late').length;
+    const workFromHome = todayRecords.filter(r => r.status === 'Work From Home').length;
+
+    // Active approved leaves today
+    const onLeave = await Leave.count({
+      where: {
+        status: 'Approved',
+        start_date: { [Op.lte]: today },
+        end_date: { [Op.gte]: today }
+      }
+    });
+
+    const totalBase = totalEmployees > 0 ? totalEmployees : (todayRecords.length || 1);
+    const presentPercentage = `${((presentToday / totalBase) * 100).toFixed(1)}%`;
+    const absentPercentage = `${((absentToday / totalBase) * 100).toFixed(1)}%`;
+    const leavePercentage = `${((onLeave / totalBase) * 100).toFixed(1)}%`;
+    const latePercentage = `${((lateToday / totalBase) * 100).toFixed(1)}%`;
+    const wfhPercentage = `${((workFromHome / totalBase) * 100).toFixed(1)}%`;
+
+    // Calculate month-over-month growth dynamically
+    const now = new Date();
+    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().split('T')[0];
+    const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+
+    const currentMonthPunches = await Attendance.count({
+      where: {
+        attendance_date: { [Op.gte]: currentMonthStart },
+        status: { [Op.in]: ['Present', 'Late', 'Work From Home'] }
+      }
+    });
+    const prevMonthPunches = await Attendance.count({
+      where: {
+        attendance_date: { [Op.between]: [prevMonthStart, prevMonthEnd] },
+        status: { [Op.in]: ['Present', 'Late', 'Work From Home'] }
+      }
+    });
+
+    let growthDiff = 0;
+    if (prevMonthPunches > 0) {
+      growthDiff = (((currentMonthPunches - prevMonthPunches) / prevMonthPunches) * 100).toFixed(1);
+    }
+    const growthSymbol = Number(growthDiff) >= 0 ? '↑' : '↓';
+    const totalGrowth = `${growthSymbol} ${Math.abs(growthDiff)}% vs last month`;
+
     const stats = {
-      totalEmployees: 1248,
-      totalGrowth: '+12.5% vs last month',
-      presentToday: 1025,
-      presentPercentage: '82.21%',
-      absentToday: 123,
-      absentPercentage: '9.87%',
-      onLeave: 100,
-      leavePercentage: '8.01%',
-      lateToday: 45,
-      latePercentage: '3.61%',
-      workFromHome: 28,
-      wfhPercentage: '2.24%'
+      totalEmployees,
+      totalGrowth,
+      presentToday,
+      presentPercentage,
+      absentToday,
+      absentPercentage,
+      onLeave,
+      leavePercentage,
+      lateToday,
+      latePercentage,
+      workFromHome,
+      wfhPercentage
     };
 
-    // Monthly Attendance Overview (Grouped/Stacked Bar chart)
-    const monthlyAttendance = [
-      { day: '01', present: 1010, absent: 80, late: 35 },
-      { day: '05', present: 1030, absent: 70, late: 40 },
-      { day: '10', present: 990, absent: 110, late: 50 },
-      { day: '15', present: 1045, absent: 65, late: 30 },
-      { day: '20', present: 1025, absent: 85, late: 45 },
-      { day: '25', present: 1060, absent: 50, late: 25 },
-      { day: '31', present: 1025, absent: 123, late: 45 }
-    ];
+    // Monthly Attendance Overview (Grouped by date over the past 30 days)
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    const pastRecords = await Attendance.findAll({
+      where: {
+        attendance_date: { [Op.gte]: thirtyDaysAgo }
+      },
+      order: [['attendance_date', 'ASC']]
+    });
+
+    const dayMap = {};
+    pastRecords.forEach(rec => {
+      const parts = (rec.attendance_date || '').split('-');
+      const day = parts[2] || '01';
+      if (!dayMap[day]) {
+        dayMap[day] = { day, present: 0, absent: 0, late: 0 };
+      }
+      if (rec.status === 'Present') dayMap[day].present++;
+      else if (rec.status === 'Absent') dayMap[day].absent++;
+      else if (rec.status === 'Late') dayMap[day].late++;
+    });
+
+    let monthlyAttendance = Object.values(dayMap);
+    if (monthlyAttendance.length === 0) {
+      const currentDay = String(now.getDate()).padStart(2, '0');
+      monthlyAttendance = [
+        { day: currentDay, present: presentToday, absent: absentToday, late: lateToday }
+      ];
+    }
 
     // Attendance Status (Donut Chart)
     const attendanceStatus = [
-      { name: 'Present', value: 1025, percentage: '82.21%', color: '#10b981' },
-      { name: 'Absent', value: 123, percentage: '9.87%', color: '#ef4444' },
-      { name: 'On Leave', value: 100, percentage: '8.01%', color: '#f59e0b' }
+      { name: 'Present', value: presentToday, percentage: presentPercentage, color: '#10b981' },
+      { name: 'Absent', value: absentToday, percentage: absentPercentage, color: '#ef4444' },
+      { name: 'On Leave', value: onLeave, percentage: leavePercentage, color: '#f59e0b' }
     ];
+    if (lateToday > 0) {
+      attendanceStatus.push({ name: 'Late', value: lateToday, percentage: latePercentage, color: '#8b5cf6' });
+    }
+    if (workFromHome > 0) {
+      attendanceStatus.push({ name: 'Work From Home', value: workFromHome, percentage: wfhPercentage, color: '#06b6d4' });
+    }
 
     // Department Attendance (Progress bars)
-    const departmentAttendance = [
-      { name: 'Engineering', percentage: 83.75, color: '#3b82f6' },
-      { name: 'Marketing', percentage: 85.33, color: '#8b5cf6' },
-      { name: 'Sales', percentage: 80.00, color: '#06b6d4' },
-      { name: 'HR', percentage: 88.21, color: '#10b981' },
-      { name: 'Finance', percentage: 82.10, color: '#f97316' }
-    ];
+    const departments = await Department.findAll({
+      where: { status: 'ACTIVE' },
+      include: [{ model: Employee, as: 'employees' }]
+    });
+
+    const departmentColors = ['bg-blue-500', 'bg-purple-500', 'bg-cyan-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500'];
+    const departmentAttendance = departments.map((dept, idx) => {
+      const deptEmpIds = (dept.employees || []).map(e => e.id);
+      const totalStaff = deptEmpIds.length;
+      const deptPresent = todayRecords.filter(r => deptEmpIds.includes(r.employee_id) && (r.status === 'Present' || r.status === 'Late')).length;
+      const percentage = totalStaff > 0 ? parseFloat(((deptPresent / totalStaff) * 100).toFixed(1)) : 0;
+
+      return {
+        name: dept.name,
+        percentage,
+        color: departmentColors[idx % departmentColors.length]
+      };
+    });
 
     // Recent Activities
-    const recentActivities = [
-      { id: 1, name: 'Rahul Sharma', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop', action: 'checked in', time: '09:15 AM' },
-      { id: 2, name: 'Priya Patel', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', action: 'applied for leave', time: '10:30 AM' },
-      { id: 3, name: 'Amit Kumar', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&h=100&fit=crop', action: 'checked out', time: '06:45 PM' },
-      { id: 4, name: 'Neha Singh', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop', action: 'applied for leave', time: '11:20 AM' }
-    ];
+    const logs = await AttendanceLog.findAll({
+      include: [{ model: Employee, as: 'employee' }],
+      order: [['id', 'DESC']],
+      limit: 6
+    });
+
+    let recentActivities = [];
+    if (logs.length > 0) {
+      recentActivities = logs.map(l => ({
+        id: l.id,
+        name: l.employee ? `${l.employee.first_name} ${l.employee.last_name}` : 'Staff Member',
+        avatar: l.employee?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(l.employee?.first_name || 'E')}&background=2563eb&color=fff`,
+        action: l.punch_type === 'CHECK_IN' ? 'checked in' : 'checked out',
+        time: l.punch_time || new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }));
+    } else {
+      const recentAtts = await Attendance.findAll({
+        include: [{ model: Employee, as: 'employee' }],
+        order: [['id', 'DESC']],
+        limit: 5
+      });
+      recentActivities = recentAtts.map(a => ({
+        id: a.id,
+        name: a.employee ? `${a.employee.first_name} ${a.employee.last_name}` : 'Staff Member',
+        avatar: a.employee?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.employee?.first_name || 'E')}&background=2563eb&color=fff`,
+        action: a.check_out && a.check_out !== '--' ? 'checked out' : 'checked in',
+        time: a.check_out && a.check_out !== '--' ? a.check_out : (a.check_in || '09:00 AM')
+      }));
+    }
 
     // Recent Attendance table
-    const recentAttendance = [
-      { id: 1, name: 'Rahul Sharma', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop', checkIn: '09:15 AM', checkOut: '06:15 PM', hours: '8h 00m', status: 'Present' },
-      { id: 2, name: 'Priya Patel', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', checkIn: '09:05 AM', checkOut: '06:10 PM', hours: '8h 05m', status: 'Present' },
-      { id: 3, name: 'Amit Kumar', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&h=100&fit=crop', checkIn: '09:25 AM', checkOut: '--', hours: '--', status: 'Late' },
-      { id: 4, name: 'Neha Singh', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop', checkIn: '09:10 AM', checkOut: '--', hours: '--', status: 'Absent' },
-      { id: 5, name: 'Vikram Mehta', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', checkIn: '09:20 AM', checkOut: '06:20 PM', hours: '8h 00m', status: 'Present' }
-    ];
+    const recentAttList = await Attendance.findAll({
+      include: [{ model: Employee, as: 'employee' }],
+      order: [['id', 'DESC']],
+      limit: 7
+    });
+
+    const recentAttendance = recentAttList.map(a => ({
+      id: a.id,
+      name: a.employee ? `${a.employee.first_name} ${a.employee.last_name}` : 'Staff Member',
+      avatar: a.employee?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.employee?.first_name || 'E')}&background=2563eb&color=fff`,
+      checkIn: a.check_in || '--',
+      checkOut: a.check_out || '--',
+      hours: a.working_hours || '--',
+      status: a.status || 'Present'
+    }));
 
     // Upcoming Holidays
-    const upcomingHolidays = [
-      { id: 1, day: '15', month: 'MAY', name: 'Independence Day', type: 'National Holiday' },
-      { id: 2, day: '26', month: 'AUG', name: 'Janmashtami', type: 'Religious Holiday' },
-      { id: 3, day: '07', month: 'SEP', name: 'Ganesh Chaturthi', type: 'Religious Holiday' },
-      { id: 4, day: '02', month: 'OCT', name: 'Gandhi Jayanti', type: 'National Holiday' }
-    ];
+    const allHolidays = await holidayService.getHolidaysForYear(now.getFullYear());
+    const upcomingHolidays = allHolidays
+      .filter(h => (h.holiday_date || h.date) >= today)
+      .slice(0, 4)
+      .map((h, idx) => {
+        const d = new Date(h.holiday_date || h.date);
+        const day = isNaN(d.getTime()) ? '15' : String(d.getDate()).padStart(2, '0');
+        const month = isNaN(d.getTime()) ? 'MAY' : d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+        return {
+          id: h.id || idx + 1,
+          day,
+          month,
+          name: h.name,
+          type: h.type || 'Company Holiday'
+        };
+      });
 
     // Attendance Insights (AI)
+    const lateRate = totalBase > 0 ? ((lateToday / totalBase) * 100).toFixed(1) : '0';
     const attendanceInsights = {
-      growthMetric: '↑ 12.5%',
-      growthDescription: 'Better attendance than last month',
-      lateMetric: '↓ 8.2%',
-      lateDescription: 'Late arrivals reduced this week',
-      wfhMetric: '↑ 5.1%',
-      wfhDescription: 'Work-from-home increased',
-      sparkNote: "Great Progress! Your team's attendance is 12.5% better than last month."
+      growth: {
+        value: `${growthSymbol} ${Math.abs(growthDiff)}%`,
+        text: Number(growthDiff) >= 0 ? 'Better attendance than last month' : 'Attendance lower than last month',
+        color: Number(growthDiff) >= 0 ? 'text-emerald-500' : 'text-rose-500'
+      },
+      late: {
+        value: `${lateRate}%`,
+        text: `${lateToday} late arrival${lateToday === 1 ? '' : 's'} recorded today`,
+        color: 'text-amber-500'
+      },
+      wfh: {
+        value: wfhPercentage,
+        text: `${workFromHome} remote check-in${workFromHome === 1 ? '' : 's'} today`,
+        color: 'text-cyan-500'
+      },
+      sparkNote: `Today's attendance rate is ${presentPercentage} with ${presentToday} staff present.`
     };
 
     // Employees by Department (Vertical Bar Chart)
-    const employeesByDept = [
-      { name: 'Engineering', count: 320, fill: '#3b82f6' },
-      { name: 'Marketing', count: 150, fill: '#3b82f6' },
-      { name: 'Sales', count: 200, fill: '#3b82f6' },
-      { name: 'HR', count: 120, fill: '#3b82f6' },
-      { name: 'Finance', count: 100, fill: '#3b82f6' },
-      { name: 'Others', count: 358, fill: '#3b82f6' }
-    ];
+    const employeesByDept = departments.map(d => ({
+      name: d.name,
+      count: d.employees ? d.employees.length : 0,
+      fill: '#3b82f6'
+    }));
 
     // Leave Requests
-    const leaveRequests = [
-      { id: 1, name: 'Priya Patel', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop', leaveType: 'Casual Leave', from: 'May 14', to: 'May 16', status: 'Pending' },
-      { id: 2, name: 'Amit Kumar', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&h=100&fit=crop', leaveType: 'Sick Leave', from: 'May 20', to: 'May 22', status: 'Approved' },
-      { id: 3, name: 'Neha Singh', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop', leaveType: 'Earned Leave', from: 'May 25', to: 'May 27', status: 'Pending' },
-      { id: 4, name: 'Vikram Mehta', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop', leaveType: 'Unpaid Leave', from: 'May 28', to: 'May 30', status: 'Rejected' }
-    ];
+    const leaves = await Leave.findAll({
+      include: [{ model: Employee, as: 'employee' }, { model: LeaveType, as: 'leaveType' }],
+      order: [['id', 'DESC']],
+      limit: 5
+    });
+
+    const leaveRequests = leaves.map(l => {
+      const fromD = new Date(l.start_date);
+      const toD = new Date(l.end_date);
+      const fromStr = isNaN(fromD.getTime()) ? l.start_date : fromD.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const toStr = isNaN(toD.getTime()) ? l.end_date : toD.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+      return {
+        id: l.id,
+        name: l.employee ? `${l.employee.first_name} ${l.employee.last_name}` : 'Employee',
+        avatar: l.employee?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(l.employee?.first_name || 'E')}&background=2563eb&color=fff`,
+        leaveType: l.leaveType?.name || 'General Leave',
+        from: fromStr,
+        to: toStr,
+        status: l.status
+      };
+    });
 
     return successResponse(res, 'Admin Dashboard stats retrieved successfully', {
       stats,

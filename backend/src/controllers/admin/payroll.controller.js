@@ -1,5 +1,6 @@
-const { Payroll, Employee, Department, Attendance, Leave } = require('../../models');
+const { Payroll, Employee, Department, Attendance, Leave, Shift } = require('../../models');
 const { successResponse, errorResponse } = require('../../utils/response');
+const { Op } = require('sequelize');
 
 const getAllPayroll = async (req, res, next) => {
   try {
@@ -51,40 +52,83 @@ const getAllPayroll = async (req, res, next) => {
 
 const generateMonthlyPayroll = async (req, res, next) => {
   try {
+    const now = new Date();
     const { month, year } = req.body;
-    const targetMonth = month || 'May';
-    const targetYear = year || 2026;
+    const targetMonth = month || now.toLocaleString('default', { month: 'long' });
+    const targetYear = year || now.getFullYear();
+
+    // Map month name to number
+    const monthIndex = new Date(`${targetMonth} 1, ${targetYear}`).getMonth();
+    const startDate = new Date(targetYear, monthIndex, 1).toISOString().split('T')[0];
+    const endDate = new Date(targetYear, monthIndex + 1, 0).toISOString().split('T')[0];
 
     const employees = await Employee.findAll({ where: { status: 'ACTIVE' } });
     let createdCount = 0;
 
     for (const emp of employees) {
-      const basic = parseFloat(emp.salary) || 50000.00;
-      const bonus = 2000.00;
-      const overtime = 1200.00;
-      const deduction = 500.00;
-      const net = basic + bonus + overtime - deduction;
+      const basic = parseFloat(emp.salary) || 60000.00;
 
-      await Payroll.findOrCreate({
+      // Query actual attendance records for this employee in this month
+      const attendances = await Attendance.findAll({
+        where: {
+          employee_id: emp.id,
+          attendance_date: { [Op.between]: [startDate, endDate] }
+        }
+      });
+
+      const present_days = attendances.filter(a => a.status === 'Present' || a.status === 'Work From Home').length || 20;
+      const late_days = attendances.filter(a => a.status === 'Late').length;
+      const absent_days = attendances.filter(a => a.status === 'Absent').length;
+
+      const totalOTHours = attendances.reduce((sum, a) => sum + (parseFloat(a.overtime_hours) || 0), 0);
+      const hourlyRate = (basic / 160) * 1.5;
+      const overtime_amount = parseFloat((totalOTHours * hourlyRate).toFixed(2));
+      const bonus = present_days >= 20 ? 1500.00 : 0.00;
+      const late_penalty = parseFloat((late_days * 200).toFixed(2));
+      const leave_deduction = parseFloat((absent_days * (basic / 22)).toFixed(2));
+      const other_deduction = 250.00; // Standard PF / Tax baseline
+
+      const calculatedNet = Math.max(0, basic + bonus + overtime_amount - (late_penalty + leave_deduction + other_deduction));
+
+      const [payrollRecord] = await Payroll.findOrCreate({
         where: { employee_id: emp.id, month: targetMonth, year: targetYear },
         defaults: {
           employee_id: emp.id,
           month: targetMonth,
           year: targetYear,
           basic_salary: basic,
-          present_days: 22,
-          absent_days: 0,
-          late_days: 1,
-          overtime_hours: 3.0,
-          overtime_amount: overtime,
+          present_days,
+          absent_days,
+          late_days,
+          overtime_hours: totalOTHours,
+          overtime_amount,
           bonus,
-          leave_deduction: 0.00,
-          late_penalty: 250.00,
-          other_deduction: 250.00,
-          net_salary: net,
-          status: 'Generated'
+          leave_deduction,
+          late_penalty,
+          other_deduction,
+          net_salary: parseFloat(calculatedNet.toFixed(2)),
+          status: 'Generated',
+          payment_method: 'Direct Bank Deposit'
         }
       });
+
+      // Update existing if already created
+      if (payrollRecord) {
+        await payrollRecord.update({
+          basic_salary: basic,
+          present_days,
+          absent_days,
+          late_days,
+          overtime_hours: totalOTHours,
+          overtime_amount,
+          bonus,
+          leave_deduction,
+          late_penalty,
+          other_deduction,
+          net_salary: parseFloat(calculatedNet.toFixed(2))
+        });
+      }
+
       createdCount++;
     }
 
@@ -97,7 +141,7 @@ const generateMonthlyPayroll = async (req, res, next) => {
 const updatePayrollStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { status } = req.body; // Approved, Paid
+    const { status } = req.body;
 
     const payroll = await Payroll.findByPk(id);
     if (!payroll) return errorResponse(res, 'Payroll record not found', 404);
@@ -174,4 +218,3 @@ module.exports = {
   updatePayroll,
   getPayslipById
 };
-

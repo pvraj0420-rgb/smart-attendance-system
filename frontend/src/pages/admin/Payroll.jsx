@@ -3,9 +3,10 @@ import { DollarSign, Download, Zap, CheckCircle2 } from 'lucide-react';
 import { getPayroll, generatePayroll, updatePayrollStatus } from '../../services/admin/adminService';
 
 const Payroll = () => {
+  const now = new Date();
   const [payrolls, setPayrolls] = useState([]);
-  const [month, setMonth] = useState('May');
-  const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState(now.toLocaleString('default', { month: 'long' }));
+  const [year, setYear] = useState(now.getFullYear());
   const [loading, setLoading] = useState(false);
 
   const fetchPayrollData = async () => {

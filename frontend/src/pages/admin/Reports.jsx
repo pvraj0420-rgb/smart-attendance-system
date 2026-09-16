@@ -6,12 +6,12 @@ const Reports = () => {
   const [reportType, setReportType] = useState('daily');
   const [departmentData, setDepartmentData] = useState([]);
   const [summary, setSummary] = useState({
-    totalRecords: 1248,
-    presentCount: 1025,
-    lateCount: 45,
-    absentCount: 123,
-    wfhCount: 28,
-    averageAttendanceRate: '91.8%'
+    totalRecords: 0,
+    presentCount: 0,
+    lateCount: 0,
+    absentCount: 0,
+    wfhCount: 0,
+    averageAttendanceRate: '0%'
   });
 
   useEffect(() => {

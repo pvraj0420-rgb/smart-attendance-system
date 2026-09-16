@@ -7,9 +7,9 @@ let sequelize;
 
 if (dialect === 'mysql') {
   sequelize = new Sequelize(
-    process.env.DB_NAME || 'smart_attendance',
+    process.env.DB_NAME || 'attendance_system',
     process.env.DB_USER || 'root',
-    process.env.DB_PASSWORD || '',
+    process.env.DB_PASSWORD !== undefined ? process.env.DB_PASSWORD : 'root',
     {
       host: process.env.DB_HOST || 'localhost',
       port: parseInt(process.env.DB_PORT, 10) || 3306,

@@ -10,6 +10,21 @@ export const employeeLogin = async (email, password) => {
   return response.data;
 };
 
+export const registerUser = async (data) => {
+  const response = await api.post('/auth/register', data);
+  return response.data;
+};
+
+export const googleAuth = async (data) => {
+  const response = await api.post('/auth/google', data);
+  return response.data;
+};
+
+export const getAuthMeta = async () => {
+  const response = await api.get('/auth/meta');
+  return response.data;
+};
+
 export const getMe = async () => {
   const response = await api.get('/auth/me');
   return response.data;

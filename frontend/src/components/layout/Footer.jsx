@@ -3,7 +3,7 @@ import React from 'react';
 const Footer = () => {
   return (
     <footer className="mt-8 py-4 px-4 lg:px-6 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div>© 2024 Smart HRM. All rights reserved.</div>
+      <div>© {new Date().getFullYear()} Smart HRM. All rights reserved.</div>
       <div className="flex items-center gap-4">
         <a href="#privacy" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
           Privacy

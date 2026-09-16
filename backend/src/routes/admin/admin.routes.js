@@ -22,6 +22,7 @@ const logController = require('../../controllers/admin/log.controller');
 const rfidController = require('../../controllers/rfid.controller');
 const qrController = require('../../controllers/qr.controller');
 const announcementController = require('../../controllers/announcement.controller');
+const notificationController = require('../../controllers/notification.controller');
 const documentController = require('../../controllers/document.controller');
 
 // Trigger manual scheduler jobs
@@ -150,12 +151,18 @@ router.get('/qr/active', qrController.getActiveQR);
 router.post('/qr/verify', qrController.verifyQRToken);
 router.delete('/qr/:id', qrController.deleteQR);
 
-// 16. Announcements
+// 16. Announcements & Notifications
 router.get('/announcements', announcementController.getAllAnnouncements);
 router.get('/announcements/:id', announcementController.getAnnouncementById);
 router.post('/announcements', announcementController.createAnnouncement);
 router.put('/announcements/:id', announcementController.updateAnnouncement);
 router.delete('/announcements/:id', announcementController.deleteAnnouncement);
+
+router.get('/notifications', notificationController.getAllNotifications);
+router.post('/notifications', notificationController.createNotification);
+router.put('/notifications/:id/read', notificationController.markAsRead);
+router.put('/notifications/read-all', notificationController.markAllAsRead);
+router.delete('/notifications/:id', notificationController.deleteNotification);
 
 // 17. Documents
 router.get('/documents', documentController.getAllDocuments);

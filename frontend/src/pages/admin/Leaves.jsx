@@ -75,22 +75,24 @@ const Leaves = () => {
 
       {/* Quota Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Casual Leave (CL)</div>
-          <div className="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">12 Days / yr</div>
-        </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Sick Leave (SL)</div>
-          <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">10 Days / yr</div>
-        </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Earned Leave (EL)</div>
-          <div className="text-xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">18 Days / yr</div>
-        </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Unpaid Leave (UL)</div>
-          <div className="text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">30 Days Max</div>
-        </div>
+        {leaveTypes.map((lt, idx) => {
+          const colors = [
+            'text-blue-600 dark:text-blue-400',
+            'text-emerald-600 dark:text-emerald-400',
+            'text-purple-600 dark:text-purple-400',
+            'text-rose-600 dark:text-rose-400',
+            'text-amber-600 dark:text-amber-400'
+          ];
+          const colorClass = colors[idx % colors.length];
+          return (
+            <div key={lt.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{lt.name}</div>
+              <div className={`text-xl font-extrabold mt-1 ${colorClass}`}>
+                {lt.default_days} Days / yr
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Filter Bar */}

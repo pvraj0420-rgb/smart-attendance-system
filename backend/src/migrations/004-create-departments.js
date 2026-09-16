@@ -14,6 +14,10 @@ module.exports = {
         allowNull: false,
         unique: true
       },
+      code: {
+        type: Sequelize.STRING(20),
+        allowNull: true
+      },
       description: {
         type: Sequelize.TEXT,
         allowNull: true

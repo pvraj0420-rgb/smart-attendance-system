@@ -9,7 +9,11 @@ const LoginLog = sequelize.define('LoginLog', {
   },
   user_id: {
     type: DataTypes.INTEGER,
-    allowNull: false
+    allowNull: true
+  },
+  user_email: {
+    type: DataTypes.STRING(150),
+    allowNull: true
   },
   ip_address: {
     type: DataTypes.STRING(50),
@@ -25,7 +29,10 @@ const LoginLog = sequelize.define('LoginLog', {
   }
 }, {
   tableName: 'login_logs',
-  timestamps: true
+  timestamps: true,
+  updatedAt: false,
+  underscored: true
 });
 
 module.exports = LoginLog;
+

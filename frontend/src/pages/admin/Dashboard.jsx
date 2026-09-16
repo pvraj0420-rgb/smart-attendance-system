@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { CalendarDays, ChevronDown } from 'lucide-react';
+import { AuthContext } from '../../context/AuthContext';
 import { getAdminDashboard } from '../../services/admin/adminService';
 import StatCard from '../../components/dashboard/StatCard';
 import AttendanceChart from '../../components/dashboard/AttendanceChart';
@@ -27,6 +28,7 @@ import {
 } from '../../data/dashboardData';
 
 const Dashboard = () => {
+  const { user } = useContext(AuthContext);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [manualPunchOpen, setManualPunchOpen] = useState(false);
@@ -38,7 +40,7 @@ const Dashboard = () => {
         setData(res.data);
       }
     } catch (err) {
-      console.log('Using initial dashboard fallback dataset:', err?.message);
+      console.error('Failed to fetch dashboard data:', err?.message);
     } finally {
       setLoading(false);
     }
@@ -48,26 +50,50 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Map backend data if available, otherwise use standardized reference data
+  // Map dynamic backend stats
   const statsList = initialDashboardStats.map((item) => {
     if (data?.stats) {
-      if (item.id === 'total' && data.stats.totalEmployees) {
-        return { ...item, value: data.stats.totalEmployees.toLocaleString() };
+      if (item.id === 'total' && data.stats.totalEmployees !== undefined) {
+        return {
+          ...item,
+          value: data.stats.totalEmployees.toLocaleString(),
+          subtext: data.stats.totalGrowth || item.subtext
+        };
       }
-      if (item.id === 'present' && data.stats.presentToday) {
-        return { ...item, value: data.stats.presentToday.toLocaleString(), subtext: data.stats.presentPercentage || item.subtext };
+      if (item.id === 'present' && data.stats.presentToday !== undefined) {
+        return {
+          ...item,
+          value: data.stats.presentToday.toLocaleString(),
+          subtext: data.stats.presentPercentage || item.subtext
+        };
       }
-      if (item.id === 'absent' && data.stats.absentToday) {
-        return { ...item, value: data.stats.absentToday.toLocaleString(), subtext: data.stats.absentPercentage || item.subtext };
+      if (item.id === 'absent' && data.stats.absentToday !== undefined) {
+        return {
+          ...item,
+          value: data.stats.absentToday.toLocaleString(),
+          subtext: data.stats.absentPercentage || item.subtext
+        };
       }
-      if (item.id === 'leave' && data.stats.onLeave) {
-        return { ...item, value: data.stats.onLeave.toLocaleString(), subtext: data.stats.leavePercentage || item.subtext };
+      if (item.id === 'leave' && data.stats.onLeave !== undefined) {
+        return {
+          ...item,
+          value: data.stats.onLeave.toLocaleString(),
+          subtext: data.stats.leavePercentage || item.subtext
+        };
       }
-      if (item.id === 'late' && data.stats.lateToday) {
-        return { ...item, value: data.stats.lateToday.toLocaleString(), subtext: data.stats.latePercentage || item.subtext };
+      if (item.id === 'late' && data.stats.lateToday !== undefined) {
+        return {
+          ...item,
+          value: data.stats.lateToday.toLocaleString(),
+          subtext: data.stats.latePercentage || item.subtext
+        };
       }
-      if (item.id === 'wfh' && data.stats.workFromHome) {
-        return { ...item, value: data.stats.workFromHome.toLocaleString(), subtext: data.stats.wfhPercentage || item.subtext };
+      if (item.id === 'wfh' && data.stats.workFromHome !== undefined) {
+        return {
+          ...item,
+          value: data.stats.workFromHome.toLocaleString(),
+          subtext: data.stats.wfhPercentage || item.subtext
+        };
       }
     }
     return item;
@@ -81,6 +107,14 @@ const Dashboard = () => {
   const upcomingHolidays = data?.upcomingHolidays || upcomingHolidaysData;
   const employeesByDept = data?.employeesByDept || employeesByDepartmentData;
   const leaveRequests = data?.leaveRequests || leaveRequestsData;
+  const attendanceInsights = data?.attendanceInsights || attendanceInsightsData;
+
+  const adminGreetingName = user?.name ? user.name.split(' ')[0] : 'Admin';
+  const todayFormatted = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
 
   return (
     <div className="space-y-6">
@@ -88,7 +122,7 @@ const Dashboard = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Good Morning, John! 👋
+            Good Morning, {adminGreetingName}! 👋
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Here's what's happening with your organization today.
@@ -98,7 +132,7 @@ const Dashboard = () => {
         <button className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs hover:border-blue-500/50 transition">
           <CalendarDays size={16} className="text-blue-600 dark:text-blue-400" />
           <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-            Today: May 12, 2024
+            Today: {todayFormatted}
           </span>
           <ChevronDown size={14} className="text-slate-400" />
         </button>
@@ -136,7 +170,7 @@ const Dashboard = () => {
           <UpcomingHolidays data={upcomingHolidays} />
         </div>
         <div className="lg:col-span-1 xl:col-span-1">
-          <AttendanceInsights data={attendanceInsightsData} />
+          <AttendanceInsights data={attendanceInsights} />
         </div>
       </div>
 
@@ -151,7 +185,7 @@ const Dashboard = () => {
       <ManualPunchModal
         isOpen={manualPunchOpen}
         onClose={() => setManualPunchOpen(false)}
-        employees={recentActivities.map((a) => ({ id: a.id, name: a.name }))}
+        employees={recentAttendance.map((a) => ({ id: a.id, name: a.name }))}
         onSaveSuccess={fetchDashboardData}
       />
     </div>

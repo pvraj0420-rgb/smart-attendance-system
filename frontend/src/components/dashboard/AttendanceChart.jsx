@@ -15,7 +15,7 @@ const AttendanceChart = ({ data }) => {
         <h3 className="text-base font-bold text-slate-900 dark:text-white">Monthly Attendance Overview</h3>
         <div className="flex items-center gap-2">
           <button className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-slate-200 transition">
-            May 2024 <span>⌵</span>
+            {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })} <span>⌵</span>
           </button>
         </div>
       </div>

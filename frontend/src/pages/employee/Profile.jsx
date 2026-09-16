@@ -1,9 +1,19 @@
 import React, { useContext } from 'react';
-import { Mail, Phone, Radio, ShieldCheck } from 'lucide-react';
+import { Mail, Phone, Radio, ShieldCheck, Building2, MapPin, Clock } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 
 const Profile = () => {
   const { user } = useContext(AuthContext);
+  const emp = user?.employee || {};
+
+  const userAvatar = emp?.photo || user?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=2563eb&color=fff`;
+  const userPhone = emp?.phone || '+1 555 019 9000';
+  const rfidCode = emp?.rfid_card_number || 'RFID-ACTIVE-KEY';
+  const empCode = emp?.employee_code || `EMP-${user?.id || 1001}`;
+  const deptName = emp?.department?.name || 'General Department';
+  const desigName = emp?.designation?.name || (user?.role?.includes('admin') ? 'HR Administrator' : 'Staff Associate');
+  const branchName = emp?.branch?.name ? `${emp.branch.name} (Geofence: ${emp.branch.geofence_radius || 300}m)` : 'Headquarters Campus';
+  const shiftName = emp?.shift?.name || 'Standard Morning Shift (09:00 AM – 06:00 PM)';
 
   return (
     <div className="space-y-6">
@@ -21,28 +31,28 @@ const Profile = () => {
         {/* Profile Card */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm text-center">
           <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=140&h=140&fit=crop"
-            alt=""
-            className="w-20 h-20 rounded-full object-cover border-2 border-blue-500 mx-auto mb-3"
+            src={userAvatar}
+            alt={user?.name || 'Profile'}
+            className="w-20 h-20 rounded-full object-cover border-2 border-blue-500 mx-auto mb-3 shadow-sm"
           />
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{user?.name || 'Alex Johnson'}</h2>
-          <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">Senior Software Engineer</div>
-          <span className="inline-block mt-2 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-200">
-            ACTIVE EMPLOYEE
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">{user?.name || 'Employee'}</h2>
+          <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">{desigName}</div>
+          <span className="inline-block mt-2 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+            {user?.status || 'ACTIVE'} EMPLOYEE
           </span>
 
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-left space-y-2.5 text-xs">
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-              <Mail size={15} className="text-slate-400" />
-              <span>{user?.email || 'emp@example.com'}</span>
+              <Mail size={15} className="text-slate-400 shrink-0" />
+              <span className="truncate">{user?.email || 'emp@example.com'}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-              <Phone size={15} className="text-slate-400" />
-              <span>+1 (555) 019-9942</span>
+              <Phone size={15} className="text-slate-400 shrink-0" />
+              <span>{userPhone}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-              <Radio size={15} className="text-purple-500" />
-              <span>RFID: <strong className="text-slate-900 dark:text-white">RFID-1002-DEV</strong></span>
+              <Radio size={15} className="text-purple-500 shrink-0" />
+              <span>RFID: <strong className="text-slate-900 dark:text-white">{rfidCode}</strong></span>
             </div>
           </div>
         </div>
@@ -57,19 +67,19 @@ const Profile = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
                 <div className="text-[10px] font-bold text-slate-400 uppercase">EMPLOYEE ID</div>
-                <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">EMP-002</div>
+                <div className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">{empCode}</div>
               </div>
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
                 <div className="text-[10px] font-bold text-slate-400 uppercase">DEPARTMENT</div>
-                <div className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Engineering & Tech</div>
+                <div className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">{deptName}</div>
               </div>
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
                 <div className="text-[10px] font-bold text-slate-400 uppercase">ASSIGNED SHIFT</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">General Morning (09:00 AM – 06:00 PM)</div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{shiftName}</div>
               </div>
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
                 <div className="text-[10px] font-bold text-slate-400 uppercase">PRIMARY BRANCH</div>
-                <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Headquarters Campus (Geofence: 300m)</div>
+                <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{branchName}</div>
               </div>
             </div>
           </div>

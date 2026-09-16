@@ -235,6 +235,27 @@ export const getLoginLogs = async () => {
   return response.data;
 };
 
+// Notifications & Announcements
+export const getNotifications = async () => {
+  const response = await api.get('/admin/notifications');
+  return response.data;
+};
+
+export const createNotification = async (data) => {
+  const response = await api.post('/admin/notifications', data);
+  return response.data;
+};
+
+export const getAnnouncements = async () => {
+  const response = await api.get('/admin/announcements');
+  return response.data;
+};
+
+export const createAnnouncement = async (data) => {
+  const response = await api.post('/admin/announcements', data);
+  return response.data;
+};
+
 // Scheduler triggers
 export const triggerScheduler = async (type) => {
   const endpoint =
@@ -246,3 +267,4 @@ export const triggerScheduler = async (type) => {
   const response = await api.post(endpoint);
   return response.data;
 };
+

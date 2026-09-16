@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 import Login from '../pages/Auth/Login';
+import Register from '../pages/Auth/Register';
 
 // Layouts
 import AdminLayout from '../layouts/AdminLayout';
@@ -48,8 +49,16 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRole && user?.role !== allowedRole) {
-    return <Navigate to={user?.role === 'ADMIN_HR' ? '/admin/dashboard' : '/employee/dashboard'} replace />;
+  const userRole = (user?.role || '').toLowerCase();
+  const isAdmin = userRole === 'admin_hr' || userRole === 'hr_admin' || userRole === 'admin';
+  const isEmployee = userRole === 'employee';
+
+  if (allowedRole === 'ADMIN_HR' && !isAdmin) {
+    return <Navigate to="/employee/dashboard" replace />;
+  }
+
+  if (allowedRole === 'EMPLOYEE' && !isEmployee && !isAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   return children;
@@ -58,8 +67,9 @@ const ProtectedRoute = ({ children, allowedRole }) => {
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Public Login Route */}
+      {/* Public Auth Routes */}
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* Admin HR Protected Routes */}

@@ -10,12 +10,30 @@ const getMyLeaves = async (req, res, next) => {
       order: [['id', 'DESC']]
     });
 
-    const leaveBalances = {
-      casual: { total: 12, used: 2, remaining: 10 },
-      sick: { total: 10, used: 2, remaining: 8 },
-      earned: { total: 18, used: 0, remaining: 18 },
-      unpaid: { total: 30, used: 0, remaining: 30 }
-    };
+    const leaveTypes = await LeaveType.findAll({ where: { status: 'ACTIVE' } });
+    const leaveBalances = {};
+
+    leaveTypes.forEach(lt => {
+      const key = lt.name.toLowerCase().split(' ')[0] || `type_${lt.id}`;
+      const total = lt.default_days || 12;
+      const used = leaves
+        .filter(l => l.leave_type_id === lt.id && l.status === 'Approved')
+        .reduce((sum, l) => sum + (l.total_days || 1), 0);
+      const remaining = Math.max(0, total - used);
+
+      leaveBalances[key] = {
+        name: lt.name,
+        total,
+        used,
+        remaining
+      };
+    });
+
+    // Provide default keys if not present
+    if (!leaveBalances.casual) leaveBalances.casual = { name: 'Casual Leave (CL)', total: 12, used: 0, remaining: 12 };
+    if (!leaveBalances.sick) leaveBalances.sick = { name: 'Sick Leave (SL)', total: 10, used: 0, remaining: 10 };
+    if (!leaveBalances.earned) leaveBalances.earned = { name: 'Earned Leave (EL)', total: 15, used: 0, remaining: 15 };
+    if (!leaveBalances.unpaid) leaveBalances.unpaid = { name: 'Unpaid Leave (UL)', total: 30, used: 0, remaining: 30 };
 
     return successResponse(res, 'My leaves retrieved', {
       leaves,
@@ -37,7 +55,7 @@ const applyLeave = async (req, res, next) => {
 
     const newLeave = await Leave.create({
       employee_id: employeeId,
-      leave_type_id: parseInt(leave_type_id),
+      leave_type_id: parseInt(leave_type_id, 10),
       start_date,
       end_date,
       total_days: total_days || 1,
@@ -78,4 +96,3 @@ module.exports = {
   applyLeave,
   cancelLeave
 };
-
