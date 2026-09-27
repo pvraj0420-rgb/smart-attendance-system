@@ -8,7 +8,10 @@ const { successResponse, errorResponse } = require('../utils/response');
  */
 const checkIn = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || req.body.employee_id || 2;
+    const employeeId = req.user?.employee_id || req.body.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'Employee ID is required', 400);
+    }
     const method = req.body.attendance_method || req.body.method || 'manual';
     const { latitude, longitude, qr_token, rfid_card } = req.body;
 
@@ -38,7 +41,10 @@ const checkIn = async (req, res, next) => {
  */
 const checkOut = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || req.body.employee_id || 2;
+    const employeeId = req.user?.employee_id || req.body.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'Employee ID is required', 400);
+    }
     const method = req.body.attendance_method || req.body.method || 'manual';
     const { latitude, longitude } = req.body;
 
@@ -66,7 +72,10 @@ const checkOut = async (req, res, next) => {
  */
 const getMyAttendance = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'Employee record not found for this account', 404);
+    }
     const history = await attendanceService.getEmployeeAttendanceHistory(employeeId, req.query);
     return successResponse(res, 'Attendance history retrieved successfully', history);
   } catch (error) {
@@ -80,7 +89,10 @@ const getMyAttendance = async (req, res, next) => {
  */
 const getTodayAttendance = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'Employee record not found for this account', 404);
+    }
     const record = await attendanceService.getTodayAttendance(employeeId);
     return successResponse(res, "Today's attendance retrieved", record);
   } catch (error) {
@@ -127,7 +139,12 @@ const verifyGPS = async (req, res, next) => {
     const { latitude, longitude, branch_id } = req.body;
     if (!latitude || !longitude) return errorResponse(res, 'Coordinates required', 400);
 
-    const branch = await Branch.findByPk(branch_id || 1);
+    let branch = null;
+    if (branch_id) {
+      branch = await Branch.findByPk(branch_id);
+    } else {
+      branch = await Branch.findOne({ where: { status: 'ACTIVE' } });
+    }
     if (!branch) return errorResponse(res, 'Branch not found', 404);
 
     const distance = calculateDistanceMeters(

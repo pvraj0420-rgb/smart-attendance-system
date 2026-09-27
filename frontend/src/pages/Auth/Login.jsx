@@ -25,9 +25,9 @@ const GoogleIcon = () => (
 );
 
 const Login = () => {
-  const [role, setRole] = useState('ADMIN_HR'); // 'ADMIN_HR' or 'EMPLOYEE'
-  const [email, setEmail] = useState('admin@hrm.com');
-  const [password, setPassword] = useState('password123');
+  const [role, setRole] = useState('SUPER_ADMIN'); // 'SUPER_ADMIN', 'HR_MANAGER', or 'EMPLOYEE'
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
@@ -40,8 +40,16 @@ const Login = () => {
   const handleRoleChange = (selectedRole) => {
     setRole(selectedRole);
     setError('');
-    if (selectedRole === 'ADMIN_HR') {
+  };
+
+  const handleQuickFill = (demoRole) => {
+    setRole(demoRole);
+    setError('');
+    if (demoRole === 'SUPER_ADMIN') {
       setEmail('admin@hrm.com');
+      setPassword('password123');
+    } else if (demoRole === 'HR_MANAGER') {
+      setEmail('hr@example.com');
       setPassword('password123');
     } else {
       setEmail('alex@hrm.com');
@@ -55,7 +63,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      if (role === 'ADMIN_HR') {
+      if (role === 'SUPER_ADMIN' || role === 'HR_MANAGER') {
         await loginAsAdmin(email, password);
         navigate('/admin/dashboard');
       } else {
@@ -74,14 +82,14 @@ const Login = () => {
     setGoogleLoading(true);
     try {
       const mockGoogleProfile = {
-        email: email ? email.trim().toLowerCase() : (role === 'ADMIN_HR' ? 'admin@hrm.com' : 'alex@hrm.com'),
-        name: role === 'ADMIN_HR' ? 'Sarah Admin' : 'Alex Rivera',
+        email: email ? email.trim().toLowerCase() : (role === 'SUPER_ADMIN' ? 'admin@company.com' : (role === 'HR_MANAGER' ? 'hr@company.com' : 'employee@company.com')),
+        name: role === 'SUPER_ADMIN' ? 'Super Admin' : (role === 'HR_MANAGER' ? 'HR Manager' : 'Employee User'),
         googleId: `goog_${Date.now()}`,
-        role: role === 'ADMIN_HR' ? 'hr_admin' : 'employee'
+        role: role === 'SUPER_ADMIN' ? 'admin' : (role === 'HR_MANAGER' ? 'hr_admin' : 'employee')
       };
 
       const user = await loginWithGoogle(mockGoogleProfile);
-      if (role === 'ADMIN_HR' || user?.role?.includes('admin')) {
+      if (role === 'SUPER_ADMIN' || role === 'HR_MANAGER' || user?.role?.includes('admin')) {
         navigate('/admin/dashboard');
       } else {
         navigate('/employee/dashboard');
@@ -115,16 +123,16 @@ const Login = () => {
 
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 my-4 text-center">
               <div className="inline-block px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-bold mb-3">
-                ● DIGITAL KIOSK ACTIVE
+                ● ROLE-BASED ACCESS ACTIVE
               </div>
               <div className="w-16 h-16 rounded-2xl bg-white/10 mx-auto flex items-center justify-center mb-3 text-blue-300">
                 <QrCode size={34} />
               </div>
               <h3 className="font-bold text-sm text-white mb-1">
-                Digital & GPS Smart Attendance
+                Multi-Tier Role Management
               </h3>
               <p className="text-xs text-blue-100/70 leading-relaxed">
-                Dynamic QR Codes • GPS Geofencing • RFID Simulation • AI Insights
+                👑 Super Admin • 🛡️ HR Department • 👤 Employee Self-Service
               </p>
             </div>
           </div>
@@ -136,7 +144,7 @@ const Login = () => {
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 size={15} className="text-emerald-400" />
-              <span>99.9% Uptime</span>
+              <span>Granular RBAC</span>
             </div>
           </div>
         </div>
@@ -148,33 +156,44 @@ const Login = () => {
               Welcome Back!
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Sign in to your account to continue
+              Select your role and sign in to access your portal
             </p>
           </div>
 
-          {/* Role Switcher Tabs */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4">
+          {/* Role Switcher Tabs (3 Roles) */}
+          <div className="grid grid-cols-3 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-4 gap-1">
             <button
               type="button"
-              className={`py-2 text-xs font-bold rounded-lg transition-all ${
-                role === 'ADMIN_HR'
+              className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
+                role === 'SUPER_ADMIN'
                   ? 'bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
-              onClick={() => handleRoleChange('ADMIN_HR')}
+              onClick={() => handleRoleChange('SUPER_ADMIN')}
             >
-              👑 Admin / HR Login
+              👑 Admin
             </button>
             <button
               type="button"
-              className={`py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
+                role === 'HR_MANAGER'
+                  ? 'bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+              onClick={() => handleRoleChange('HR_MANAGER')}
+            >
+              🛡️ HR
+            </button>
+            <button
+              type="button"
+              className={`py-2 text-[11px] font-bold rounded-lg transition-all ${
                 role === 'EMPLOYEE'
                   ? 'bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
               }`}
               onClick={() => handleRoleChange('EMPLOYEE')}
             >
-              👤 Employee Login
+              👤 Employee
             </button>
           </div>
 
@@ -291,20 +310,30 @@ const Login = () => {
           </div>
 
           {/* Quick Demo Autofill Links */}
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-1.5 flex-wrap text-xs text-slate-500 dark:text-slate-400">
             <span>Quick Fill:</span>
             <button
-              onClick={() => handleRoleChange('ADMIN_HR')}
+              type="button"
+              onClick={() => handleQuickFill('SUPER_ADMIN')}
               className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"
             >
-              Admin Demo
+              👑 Admin
             </button>
             <span>•</span>
             <button
-              onClick={() => handleRoleChange('EMPLOYEE')}
+              type="button"
+              onClick={() => handleQuickFill('HR_MANAGER')}
+              className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 font-bold hover:bg-purple-100 dark:hover:bg-purple-900/50 transition"
+            >
+              🛡️ HR
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => handleQuickFill('EMPLOYEE')}
               className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition"
             >
-              Employee Demo
+              👤 Employee
             </button>
           </div>
         </div>

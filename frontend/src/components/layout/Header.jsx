@@ -5,13 +5,13 @@ const Header = ({
   onToggleSidebar,
   darkMode,
   onToggleTheme,
-  notificationCount = 5,
+  notificationCount = 0,
   onOpenNotifications,
   onOpenAppGrid,
   onOpenSearch,
-  userName = 'John Doe',
-  userRole = 'Super Admin',
-  userAvatar = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop'
+  userName = 'Admin User',
+  userRole = 'Administrator',
+  userAvatar = 'https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff'
 }) => {
   return (
     <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-6 py-3 transition-colors">

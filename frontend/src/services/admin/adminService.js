@@ -268,3 +268,42 @@ export const triggerScheduler = async (type) => {
   return response.data;
 };
 
+// Roles & Permissions Management
+export const getRoles = async () => {
+  const response = await api.get('/admin/roles');
+  return response.data;
+};
+
+export const createRole = async (data) => {
+  const response = await api.post('/admin/roles', data);
+  return response.data;
+};
+
+export const updateRole = async (id, data) => {
+  const response = await api.put(`/admin/roles/${id}`, data);
+  return response.data;
+};
+
+export const deleteRole = async (id) => {
+  const response = await api.delete(`/admin/roles/${id}`);
+  return response.data;
+};
+
+export const getPermissions = async () => {
+  const response = await api.get('/admin/permissions');
+  return response.data;
+};
+
+export const getRolePermissions = async (roleId) => {
+  const response = await api.get(`/admin/roles/${roleId}/permissions`);
+  return response.data;
+};
+
+export const updateRolePermissions = async (roleId, permissionIds) => {
+  const response = await api.put(`/admin/roles/${roleId}/permissions`, {
+    permission_ids: permissionIds
+  });
+  return response.data;
+};
+
+

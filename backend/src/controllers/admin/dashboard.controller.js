@@ -102,7 +102,10 @@ const getDashboardStats = async (req, res, next) => {
 
     const dayMap = {};
     pastRecords.forEach(rec => {
-      const parts = (rec.attendance_date || '').split('-');
+      const dateStr = rec.attendance_date instanceof Date
+        ? rec.attendance_date.toISOString().split('T')[0]
+        : String(rec.attendance_date || '').split('T')[0];
+      const parts = dateStr.split('-');
       const day = parts[2] || '01';
       if (!dayMap[day]) {
         dayMap[day] = { day, present: 0, absent: 0, late: 0 };
@@ -180,7 +183,7 @@ const getDashboardStats = async (req, res, next) => {
         name: a.employee ? `${a.employee.first_name} ${a.employee.last_name}` : 'Staff Member',
         avatar: a.employee?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.employee?.first_name || 'E')}&background=2563eb&color=fff`,
         action: a.check_out && a.check_out !== '--' ? 'checked out' : 'checked in',
-        time: a.check_out && a.check_out !== '--' ? a.check_out : (a.check_in || '09:00 AM')
+        time: a.check_out && a.check_out !== '--' ? a.check_out : (a.check_in || '--')
       }));
     }
 

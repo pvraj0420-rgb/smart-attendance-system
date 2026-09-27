@@ -108,15 +108,15 @@ const createEmployee = async (req, res, next) => {
       first_name,
       last_name,
       email,
-      phone: phone || '+1 555 000 0000',
+      phone: phone || null,
       joining_date: joining_date || new Date().toISOString().split('T')[0],
-      department_id: department_id || 1,
-      designation_id: designation_id || 1,
-      branch_id: branch_id || 1,
-      shift_id: shift_id || 1,
-      salary: salary || 50000.00,
+      department_id: department_id || null,
+      designation_id: designation_id || null,
+      branch_id: branch_id || null,
+      shift_id: shift_id || null,
+      salary: salary ? parseFloat(salary) : 0,
       employment_type: employment_type || 'Full-Time',
-      emergency_contact: emergency_contact || 'None',
+      emergency_contact: emergency_contact || null,
       photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(first_name + ' ' + last_name)}&background=2563eb&color=fff`,
       rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
       status: 'ACTIVE'
@@ -124,8 +124,8 @@ const createEmployee = async (req, res, next) => {
 
     // Log action
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'CREATE_EMPLOYEE',
       module: 'EMPLOYEES',
       description: `Created new employee ${newEmp.first_name} ${newEmp.last_name} (${employee_code})`
@@ -149,8 +149,8 @@ const updateEmployee = async (req, res, next) => {
     await employee.update(req.body);
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'UPDATE_EMPLOYEE',
       module: 'EMPLOYEES',
       description: `Updated employee ${employee.first_name} ${employee.last_name}`
@@ -174,8 +174,8 @@ const deleteEmployee = async (req, res, next) => {
     await employee.update({ status: 'INACTIVE' });
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'DELETE_EMPLOYEE',
       module: 'EMPLOYEES',
       description: `Deactivated employee ${employee.first_name} ${employee.last_name}`
@@ -209,15 +209,15 @@ const bulkImportEmployees = async (req, res, next) => {
         first_name: rec.first_name,
         last_name: rec.last_name,
         email: rec.email,
-        phone: rec.phone || '+1 555 010 0000',
+        phone: rec.phone || null,
         joining_date: rec.joining_date || new Date().toISOString().split('T')[0],
-        department_id: rec.department_id || 1,
-        designation_id: rec.designation_id || 1,
-        branch_id: rec.branch_id || 1,
-        shift_id: rec.shift_id || 1,
-        salary: rec.salary || 50000.00,
+        department_id: rec.department_id || null,
+        designation_id: rec.designation_id || null,
+        branch_id: rec.branch_id || null,
+        shift_id: rec.shift_id || null,
+        salary: rec.salary ? parseFloat(rec.salary) : 0,
         employment_type: rec.employment_type || 'Full-Time',
-        emergency_contact: rec.emergency_contact || 'None',
+        emergency_contact: rec.emergency_contact || null,
         photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(rec.first_name + ' ' + rec.last_name)}&background=2563eb&color=fff`,
         rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
         status: 'ACTIVE'
@@ -226,8 +226,8 @@ const bulkImportEmployees = async (req, res, next) => {
     }
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'BULK_IMPORT_EMPLOYEES',
       module: 'EMPLOYEES',
       description: `Bulk imported ${createdList.length} employee records`
@@ -253,8 +253,8 @@ const updateEmployeeStatus = async (req, res, next) => {
     await employee.save();
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'UPDATE_EMPLOYEE_STATUS',
       module: 'EMPLOYEES',
       description: `Updated status for employee ${employee.first_name} ${employee.last_name} to ${employee.status}`

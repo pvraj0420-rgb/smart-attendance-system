@@ -25,6 +25,7 @@ import AdminAIAnalytics from '../pages/admin/AIAnalytics';
 import AdminNotifications from '../pages/admin/Notifications';
 import AdminSettings from '../pages/admin/Settings';
 import AdminAuditLogs from '../pages/admin/AuditLogs';
+import AdminRolesPermissions from '../pages/admin/RolesPermissions';
 
 // Employee Pages
 import EmployeeDashboard from '../pages/employee/Dashboard';
@@ -34,8 +35,8 @@ import EmployeeHolidays from '../pages/employee/Holidays';
 import EmployeePayroll from '../pages/employee/MyPayroll';
 import EmployeeProfile from '../pages/employee/Profile';
 
-const ProtectedRoute = ({ children, allowedRole }) => {
-  const { user, token, loading } = useContext(AuthContext);
+const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
+  const { user, token, loading, isSuperAdmin, isHR, isEmployee } = useContext(AuthContext);
 
   if (loading) {
     return (
@@ -49,18 +50,27 @@ const ProtectedRoute = ({ children, allowedRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  const userRole = (user?.role || '').toLowerCase();
-  const isAdmin = userRole === 'admin_hr' || userRole === 'hr_admin' || userRole === 'admin';
-  const isEmployee = userRole === 'employee';
-
-  if (allowedRole === 'ADMIN_HR' && !isAdmin) {
-    return <Navigate to="/employee/dashboard" replace />;
-  }
-
-  if (allowedRole === 'EMPLOYEE' && !isEmployee && !isAdmin) {
+  if (superAdminOnly && !isSuperAdmin) {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
+  if (allowedRole === 'ADMIN_HR' && !isHR && !isSuperAdmin) {
+    return <Navigate to="/employee/dashboard" replace />;
+  }
+
+  if (allowedRole === 'EMPLOYEE' && !isEmployee && !isHR && !isSuperAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  return children;
+};
+
+const AdminOnlyRoute = ({ children }) => {
+  const { isSuperAdmin, loading } = useContext(AuthContext);
+  if (loading) return null;
+  if (!isSuperAdmin) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
   return children;
 };
 
@@ -72,7 +82,7 @@ const AppRoutes = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      {/* Admin HR Protected Routes */}
+      {/* Admin & HR Protected Routes */}
       <Route
         path="/admin"
         element={
@@ -95,9 +105,49 @@ const AppRoutes = () => {
         <Route path="performance" element={<AdminAIAnalytics />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="notifications" element={<AdminNotifications />} />
-        <Route path="settings" element={<AdminSettings />} />
-        <Route path="users" element={<AdminAuditLogs />} />
-        <Route path="logs" element={<AdminAuditLogs />} />
+        <Route path="profile" element={<EmployeeProfile />} />
+
+        {/* Super Admin Only Routes */}
+        <Route
+          path="settings"
+          element={
+            <AdminOnlyRoute>
+              <AdminSettings />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <AdminOnlyRoute>
+              <AdminRolesPermissions />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="roles-permissions"
+          element={
+            <AdminOnlyRoute>
+              <AdminRolesPermissions />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="roles"
+          element={
+            <AdminOnlyRoute>
+              <AdminRolesPermissions />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="logs"
+          element={
+            <AdminOnlyRoute>
+              <AdminAuditLogs />
+            </AdminOnlyRoute>
+          }
+        />
       </Route>
 
       {/* Employee Protected Routes */}

@@ -77,16 +77,31 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateUser = (updatedUserData) => {
+    setUser(updatedUserData);
+  };
+
+  const rawRole = String(user?.role || user?.role_details?.name || '').toLowerCase();
+  const isSuperAdmin = rawRole === 'admin' || rawRole === 'super_admin';
+  const isHR = isSuperAdmin || rawRole === 'hr_admin' || rawRole === 'admin_hr' || rawRole === 'hr_manager' || rawRole === 'hr';
+  const isEmployee = !isSuperAdmin && !isHR;
+  const userRole = isSuperAdmin ? 'Super Admin' : (isHR ? 'HR Manager' : 'Employee');
+
   return (
     <AuthContext.Provider
       value={{
         user,
         token,
         loading,
+        isSuperAdmin,
+        isHR,
+        isEmployee,
+        userRole,
         loginAsAdmin,
         loginAsEmployee,
         register,
         loginWithGoogle,
+        updateUser,
         logout
       }}
     >

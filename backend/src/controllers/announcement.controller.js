@@ -51,7 +51,7 @@ const createAnnouncement = async (req, res, next) => {
       start_date,
       end_date,
       status: status || 'ACTIVE',
-      created_by: req.user?.id || 1
+      created_by: req.user?.id || null
     });
 
     return successResponse(res, 'Announcement published successfully', announcement, 201);

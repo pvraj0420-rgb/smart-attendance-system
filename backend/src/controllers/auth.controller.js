@@ -479,6 +479,115 @@ const getMe = async (req, res, next) => {
 };
 
 /**
+ * Update Profile
+ * Endpoint: PUT /api/auth/profile
+ */
+const updateProfile = async (req, res, next) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return errorResponse(res, 'Unauthenticated', 401);
+
+    const { name, phone, address, emergency_contact, photo } = req.body;
+
+    const user = await User.findByPk(userId);
+    if (!user) return errorResponse(res, 'User not found', 404);
+
+    if (name) user.name = name.trim();
+    await user.save();
+
+    if (user.employee_id) {
+      const employee = await Employee.findByPk(user.employee_id);
+      if (employee) {
+        if (name) {
+          const parts = name.trim().split(' ');
+          employee.first_name = parts[0] || employee.first_name;
+          employee.last_name = parts.slice(1).join(' ') || employee.last_name;
+        }
+        if (phone !== undefined) employee.phone = phone;
+        if (address !== undefined) employee.address = address;
+        if (emergency_contact !== undefined) employee.emergency_contact = emergency_contact;
+        if (photo !== undefined) employee.photo = photo;
+        await employee.save();
+      }
+    }
+
+    const updatedUser = await User.findByPk(userId, {
+      attributes: { exclude: ['password'] },
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          include: [
+            { model: Department, as: 'department' },
+            { model: Designation, as: 'designation' },
+            { model: Branch, as: 'branch' },
+            { model: Shift, as: 'shift' }
+          ]
+        },
+        { model: Role, as: 'role_details' }
+      ]
+    });
+
+    await AuditLog.create({
+      user_id: user.id,
+      user_name: user.name,
+      action: 'UPDATE_PROFILE',
+      module: 'PROFILE',
+      description: `User '${user.name}' updated their personal profile details`,
+      ip_address: req.ip || '127.0.0.1'
+    }).catch(() => {});
+
+    return successResponse(res, 'Profile updated successfully', { user: updatedUser });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Change Password
+ * Endpoint: PUT /api/auth/change-password
+ */
+const changePassword = async (req, res, next) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) return errorResponse(res, 'Unauthenticated', 401);
+
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return errorResponse(res, 'Both current and new password are required', 400);
+    }
+
+    if (newPassword.length < 6) {
+      return errorResponse(res, 'New password must be at least 6 characters', 400);
+    }
+
+    const user = await User.findByPk(userId);
+    if (!user) return errorResponse(res, 'User not found', 404);
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return errorResponse(res, 'Current password is incorrect', 400);
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    await AuditLog.create({
+      user_id: user.id,
+      user_name: user.name,
+      action: 'CHANGE_PASSWORD',
+      module: 'SECURITY',
+      description: `User '${user.name}' changed their account password`,
+      ip_address: req.ip || '127.0.0.1'
+    }).catch(() => {});
+
+    return successResponse(res, 'Password changed successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * Logout
  * Endpoint: POST /api/auth/logout
  */
@@ -494,5 +603,7 @@ module.exports = {
   adminLogin,
   employeeLogin,
   getMe,
+  updateProfile,
+  changePassword,
   logout
 };

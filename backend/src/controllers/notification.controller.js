@@ -23,7 +23,8 @@ const getAllNotifications = async (req, res, next) => {
  */
 const getMyNotifications = async (req, res, next) => {
   try {
-    const userId = req.user?.id || 1;
+    const userId = req.user?.id;
+    if (!userId) return errorResponse(res, 'Unauthorized', 401);
     const notifications = await Notification.findAll({
       where: { user_id: userId },
       order: [['created_at', 'DESC']]
@@ -40,7 +41,8 @@ const getMyNotifications = async (req, res, next) => {
  */
 const getUnreadNotifications = async (req, res, next) => {
   try {
-    const userId = req.user?.id || 1;
+    const userId = req.user?.id;
+    if (!userId) return errorResponse(res, 'Unauthorized', 401);
     const notifications = await Notification.findAll({
       where: { user_id: userId, is_read: false },
       order: [['created_at', 'DESC']]
@@ -62,8 +64,13 @@ const createNotification = async (req, res, next) => {
       return errorResponse(res, 'Title and message are required', 400);
     }
 
+    const targetUserId = user_id || req.user?.id;
+    if (!targetUserId) {
+      return errorResponse(res, 'User ID is required', 400);
+    }
+
     const notification = await Notification.create({
-      user_id: user_id || req.user?.id || 1,
+      user_id: targetUserId,
       title,
       message,
       type: type || 'INFO',
@@ -101,7 +108,8 @@ const markAsRead = async (req, res, next) => {
  */
 const markAllAsRead = async (req, res, next) => {
   try {
-    const userId = req.user?.id || 1;
+    const userId = req.user?.id;
+    if (!userId) return errorResponse(res, 'Unauthorized', 401);
     await Notification.update({ is_read: true }, { where: { user_id: userId } });
     return successResponse(res, 'All notifications marked as read');
   } catch (error) {

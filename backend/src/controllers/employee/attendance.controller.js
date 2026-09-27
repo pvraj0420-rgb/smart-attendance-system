@@ -32,7 +32,10 @@ const calculateWorkingDuration = (checkInDate, checkOutDate) => {
 
 const checkIn = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const rawMethod = req.body.attendance_method || req.body.method || 'MANUAL';
     const attendanceMethod = String(rawMethod).toUpperCase().replace(/-/g, '_');
     const { latitude, longitude, qr_token, rfid_card } = req.body;
@@ -79,11 +82,21 @@ const checkIn = async (req, res, next) => {
       }
     }
 
-    // 4. Determine Late status: shift start time + grace period (default 09:15 AM)
+    // 4. Determine Late status dynamically based on employee assigned shift
     let graceMinutes = emp.shift?.grace_minutes || 15;
+    let shiftStartHour = 9;
+    let shiftStartMin = 0;
+    if (emp.shift?.start_time) {
+      const parts = String(emp.shift.start_time).split(':');
+      shiftStartHour = parseInt(parts[0], 10) || 9;
+      shiftStartMin = parseInt(parts[1], 10) || 0;
+    }
+
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
-    const isLate = currentHour > 9 || (currentHour === 9 && currentMinute > graceMinutes);
+    const currentTotalMins = (currentHour * 60) + currentMinute;
+    const shiftTotalMinsWithGrace = (shiftStartHour * 60) + shiftStartMin + graceMinutes;
+    const isLate = currentTotalMins > shiftTotalMinsWithGrace;
     const status = isLate ? 'Late' : 'Present';
 
     let record;
@@ -122,7 +135,7 @@ const checkIn = async (req, res, next) => {
     });
 
     await AuditLog.create({
-      user_id: req.user?.id || 2,
+      user_id: req.user?.id || null,
       user_name: req.user?.name || `${emp.first_name} ${emp.last_name}`,
       action: 'MARK_ATTENDANCE',
       module: 'ATTENDANCE',
@@ -143,7 +156,10 @@ const checkIn = async (req, res, next) => {
 
 const checkOut = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const rawMethod = req.body.attendance_method || req.body.method || 'MANUAL';
     const attendanceMethod = String(rawMethod).toUpperCase().replace(/-/g, '_');
     const { latitude, longitude } = req.body;
@@ -203,7 +219,7 @@ const checkOut = async (req, res, next) => {
     });
 
     await AuditLog.create({
-      user_id: req.user?.id || 2,
+      user_id: req.user?.id || null,
       user_name: req.user?.name || `${emp.first_name} ${emp.last_name}`,
       action: 'CHECK_OUT',
       module: 'ATTENDANCE',
@@ -223,7 +239,10 @@ const checkOut = async (req, res, next) => {
 
 const getMyAttendanceHistory = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const records = await Attendance.findAll({
       where: { employee_id: employeeId },
       order: [['attendance_date', 'DESC']],

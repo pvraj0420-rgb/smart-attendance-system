@@ -173,16 +173,16 @@ const EmployeeLayout = () => {
               {/* Profile Chip */}
               <div className="flex items-center gap-2.5 pl-2 py-1 cursor-pointer">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop"
-                  alt="User"
+                  src={user?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'Employee')}&background=2563eb&color=fff`}
+                  alt={user?.name || 'User'}
                   className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                 />
                 <div className="hidden md:block text-left">
                   <div className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                    {user?.name || 'Alex Johnson'}
+                    {user?.name || 'Employee'}
                   </div>
                   <div className="text-[10px] font-medium text-slate-500 dark:text-slate-400 leading-tight">
-                    Software Engineer
+                    {user?.designation?.name || user?.employee?.designation?.name || user?.role || 'Staff Member'}
                   </div>
                 </div>
               </div>

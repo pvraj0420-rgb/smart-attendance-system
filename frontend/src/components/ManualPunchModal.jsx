@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { Clock, UserCheck, X } from 'lucide-react';
 import { manualPunchOverride } from '../services/admin/adminService';
 
-const ManualPunchModal = ({ isOpen, onClose, employees, onSaveSuccess }) => {
-  const [employeeId, setEmployeeId] = useState(employees[0]?.id || 1);
+const ManualPunchModal = ({ isOpen, onClose, employees = [], onSaveSuccess }) => {
+  const [employeeId, setEmployeeId] = useState(employees[0]?.id || '');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [checkIn, setCheckIn] = useState('09:00 AM');
-  const [checkOut, setCheckOut] = useState('06:00 PM');
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
   const [status, setStatus] = useState('Present');
-  const [remarks, setRemarks] = useState('Manual punch authorized by Admin/HR');
+  const [remarks, setRemarks] = useState('');
   const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;

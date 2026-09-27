@@ -115,8 +115,7 @@ AuditLog.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 User.hasMany(LoginLog, { foreignKey: 'user_id', as: 'login_logs' });
 LoginLog.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
-module.exports = {
-  sequelize,
+const models = {
   Role,
   Permission,
   RolePermission,
@@ -141,4 +140,21 @@ module.exports = {
   Setting,
   AuditLog,
   LoginLog
+};
+
+// Polyfill findByPk on Sequelize models for seamless compatibility
+Object.values(models).forEach(model => {
+  if (model && !model.findByPk) {
+    model.findByPk = function(id, options) {
+      if (typeof this.findById === 'function') {
+        return this.findById(id, options);
+      }
+      return this.findOne(Object.assign({ where: { id } }, options));
+    };
+  }
+});
+
+module.exports = {
+  sequelize,
+  ...models
 };

@@ -83,22 +83,24 @@ const calculateOvertimeAndHours = async () => {
 };
 
 const initScheduler = () => {
-  // 1. At 09:15 AM: Mark Late
+  const cronOptions = { timezone: 'Asia/Kolkata' };
+
+  // 1. At 09:15 AM IST: Mark Late
   cron.schedule('15 9 * * *', () => {
     markLateArrivals();
-  });
+  }, cronOptions);
 
-  // 2. At 10:00 AM: Cut-off Absent
+  // 2. At 10:00 AM IST: Cut-off Absent
   cron.schedule('0 10 * * *', () => {
     markCutoffAbsents();
-  });
+  }, cronOptions);
 
-  // 3. At 06:00 PM: Overtime & Working Hours
+  // 3. At 06:00 PM IST: Overtime & Working Hours
   cron.schedule('0 18 * * *', () => {
     calculateOvertimeAndHours();
-  });
+  }, cronOptions);
 
-  console.log('⏰ Attendance Scheduler Jobs initialized (Cron: 09:15 AM, 10:00 AM, 06:00 PM).');
+  console.log('⏰ Attendance Scheduler Jobs initialized for IST (Asia/Kolkata) (Cron: 09:15 AM, 10:00 AM, 06:00 PM IST).');
 };
 
 module.exports = {

@@ -58,7 +58,7 @@ const updateLeaveStatus = async (req, res, next) => {
 
     leave.status = status;
     if (status === 'Approved') {
-      leave.approved_by = req.user?.id || 1;
+      leave.approved_by = req.user?.id || null;
       leave.approved_at = new Date();
     } else if (status === 'Rejected') {
       leave.rejection_reason = rejection_reason || 'Not approved by HR manager';
@@ -67,11 +67,11 @@ const updateLeaveStatus = async (req, res, next) => {
     await leave.save();
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: `${status.toUpperCase()}_LEAVE`,
       module: 'LEAVES',
-      description: `${status} leave for ${leave.employee?.first_name} ${leave.employee?.last_name} (${leave.start_date} to ${leave.end_date})`
+      description: `${status} leave for ${leave.employee?.first_name || ''} ${leave.employee?.last_name || ''} (${leave.start_date} to ${leave.end_date})`
     });
 
     return successResponse(res, `Leave request has been ${status}`, leave);

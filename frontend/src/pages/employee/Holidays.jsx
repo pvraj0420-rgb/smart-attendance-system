@@ -25,9 +25,9 @@ const Holidays = () => {
   }, [selectedYear]);
 
   const parseDayMonth = (dateStr) => {
-    if (!dateStr) return { day: '15', month: 'MAY' };
+    if (!dateStr) return { day: '--', month: '---' };
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return { day: '15', month: 'MAY' };
+    if (isNaN(d.getTime())) return { day: '--', month: '---' };
     const day = String(d.getDate()).padStart(2, '0');
     const month = d.toLocaleString('default', { month: 'short' }).toUpperCase();
     return { day, month };

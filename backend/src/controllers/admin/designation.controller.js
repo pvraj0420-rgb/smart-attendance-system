@@ -48,7 +48,7 @@ const createDesignation = async (req, res, next) => {
     const desig = await Designation.create({
       name,
       description,
-      department_id: department_id || 1,
+      department_id: department_id || null,
       status: 'ACTIVE'
     });
     return successResponse(res, 'Designation created', desig, 201);

@@ -90,16 +90,23 @@ const Employees = () => {
     try {
       // Parse CSV / Line format: firstName, lastName, email, phone, salary
       const lines = importText.trim().split('\n');
-      const records = lines.map((line) => {
-        const parts = line.split(',').map((p) => p.trim());
-        return {
-          first_name: parts[0] || 'Staff',
-          last_name: parts[1] || 'Member',
-          email: parts[2] || `user${Math.floor(Math.random() * 1000)}@example.com`,
-          phone: parts[3] || '+1 555 010 0000',
-          salary: parts[4] ? parseFloat(parts[4]) : 50000
-        };
-      });
+      const records = lines
+        .map((line) => {
+          const parts = line.split(',').map((p) => p.trim());
+          return {
+            first_name: parts[0] || '',
+            last_name: parts[1] || '',
+            email: parts[2] || '',
+            phone: parts[3] || '',
+            salary: parts[4] ? parseFloat(parts[4]) : 0
+          };
+        })
+        .filter((r) => r.first_name && r.email);
+
+      if (records.length === 0) {
+        alert('No valid employee records found. Format: FirstName, LastName, Email, Phone, Salary');
+        return;
+      }
 
       const res = await bulkImportEmployees(records);
       setImportMsg(res?.message || 'Bulk import successful!');

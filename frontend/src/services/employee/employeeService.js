@@ -35,6 +35,12 @@ export const getMyPayroll = async () => {
   return response.data;
 };
 
+export const getHolidays = async (year) => {
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.get(`/holidays?year=${targetYear}`);
+  return response.data;
+};
+
 export const sendAIChatQuery = async (query) => {
   const response = await api.post('/employee/ai/chat', { query });
   return response.data;

@@ -66,7 +66,7 @@ const generateMonthlyPayroll = async (req, res, next) => {
     let createdCount = 0;
 
     for (const emp of employees) {
-      const basic = parseFloat(emp.salary) || 60000.00;
+      const basic = parseFloat(emp.salary) || 0;
 
       // Query actual attendance records for this employee in this month
       const attendances = await Attendance.findAll({
@@ -76,17 +76,17 @@ const generateMonthlyPayroll = async (req, res, next) => {
         }
       });
 
-      const present_days = attendances.filter(a => a.status === 'Present' || a.status === 'Work From Home').length || 20;
+      const present_days = attendances.filter(a => a.status === 'Present' || a.status === 'Work From Home').length;
       const late_days = attendances.filter(a => a.status === 'Late').length;
       const absent_days = attendances.filter(a => a.status === 'Absent').length;
 
       const totalOTHours = attendances.reduce((sum, a) => sum + (parseFloat(a.overtime_hours) || 0), 0);
-      const hourlyRate = (basic / 160) * 1.5;
+      const hourlyRate = basic > 0 ? (basic / 160) * 1.5 : 0;
       const overtime_amount = parseFloat((totalOTHours * hourlyRate).toFixed(2));
       const bonus = present_days >= 20 ? 1500.00 : 0.00;
       const late_penalty = parseFloat((late_days * 200).toFixed(2));
-      const leave_deduction = parseFloat((absent_days * (basic / 22)).toFixed(2));
-      const other_deduction = 250.00; // Standard PF / Tax baseline
+      const leave_deduction = basic > 0 ? parseFloat((absent_days * (basic / 22)).toFixed(2)) : 0;
+      const other_deduction = 0.00;
 
       const calculatedNet = Math.max(0, basic + bonus + overtime_amount - (late_penalty + leave_deduction + other_deduction));
 

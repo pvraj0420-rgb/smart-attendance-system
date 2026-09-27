@@ -5,7 +5,14 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "migrate": "sequelize-cli db:migrate",
+    "migrate:undo": "sequelize-cli db:migrate:undo",
+    "migrate:status": "sequelize-cli db:migrate:status",
+    "seed": "sequelize-cli db:seed:all",
+    "seed:undo": "sequelize-cli db:seed:undo:all",
+    "migration:create": "sequelize-cli migration:generate --name",
+    "db:sync": "node -e \"require('./src/config/initDatabase')().then(() => { console.log('Database synced & seeded!'); process.exit(0); });\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,6 +24,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.12.1",
     "multer": "^2.4.0",
+    "mysql": "^2.18.1",
     "mysql2": "^3.9.8",
     "node-cron": "^4.6.0",
     "nodemailer": "^10.0.10",
@@ -25,6 +33,7 @@
     "sqlite3": "^6.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.2"
+    "nodemon": "^3.1.2",
+    "sequelize-cli": "^6.6.2"
   }
 }

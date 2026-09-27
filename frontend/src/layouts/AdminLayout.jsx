@@ -60,12 +60,13 @@ const AdminLayout = () => {
           onToggleSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
           darkMode={darkMode}
           onToggleTheme={toggleTheme}
-          notificationCount={5}
+          notificationCount={0}
           onOpenNotifications={() => navigate('/admin/notifications')}
           onOpenAppGrid={() => setAiChatOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
-          userName={user?.name || 'John Doe'}
-          userRole={user?.role === 'ADMIN_HR' ? 'Super Admin' : user?.role || 'Super Admin'}
+          userName={user?.name || 'Administrator'}
+          userRole={user?.role === 'ADMIN_HR' ? 'HR Admin' : user?.role || 'Administrator'}
+          userAvatar={user?.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'Admin')}&background=2563eb&color=fff`}
         />
 
         {/* Dynamic Page Router Outlet */}

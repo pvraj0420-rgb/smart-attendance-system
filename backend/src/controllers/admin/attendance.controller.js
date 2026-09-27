@@ -87,9 +87,9 @@ const manualPunchOverride = async (req, res, next) => {
       record = await Attendance.create({
         employee_id,
         attendance_date,
-        check_in: check_in || '09:00 AM',
-        check_out: check_out || '06:00 PM',
-        working_hours: '8h 00m',
+        check_in: check_in || null,
+        check_out: check_out || null,
+        working_hours: check_in && check_out ? 'Calculated' : '--',
         status: status || 'Present',
         attendance_method: 'MANUAL',
         remarks: remarks || 'Manual creation by Admin/HR'
@@ -98,8 +98,8 @@ const manualPunchOverride = async (req, res, next) => {
 
     // Log the override
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'MANUAL_ATTENDANCE_OVERRIDE',
       module: 'ATTENDANCE',
       description: `Manual attendance recorded for Employee #${employee_id} on ${attendance_date} (Status: ${record.status})`
@@ -113,11 +113,15 @@ const manualPunchOverride = async (req, res, next) => {
 
 const generateQRCodeToken = async (req, res, next) => {
   try {
-    const branch_id = req.query.branch_id || 1;
+    let branch_id = req.query.branch_id;
+    if (!branch_id) {
+      const b = await Branch.findOne({ where: { status: 'ACTIVE' } });
+      branch_id = b ? b.id : 1;
+    }
     const timestamp = Date.now();
     const tokenPayload = JSON.stringify({
       company: 'Smart HRM',
-      branch_id: parseInt(branch_id),
+      branch_id: parseInt(branch_id, 10),
       timestamp,
       validUntil: timestamp + 5 * 60 * 1000 // 5 minutes validity
     });

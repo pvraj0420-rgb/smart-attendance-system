@@ -7,7 +7,10 @@ const { successResponse, errorResponse } = require('../utils/response');
  */
 const requestCorrection = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || req.body.employee_id || 2;
+    const employeeId = req.user?.employee_id || req.body.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'Employee ID is required', 400);
+    }
     const { attendance_date, requested_check_in, requested_check_out, reason, attendance_id } = req.body;
 
     if (!attendance_date || !reason) {
@@ -36,7 +39,10 @@ const requestCorrection = async (req, res, next) => {
  */
 const getMyCorrections = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const corrections = await AttendanceCorrection.findAll({
       where: { employee_id: employeeId },
       order: [['created_at', 'DESC']]
@@ -86,7 +92,7 @@ const approveCorrection = async (req, res, next) => {
     if (correction.status !== 'PENDING') return errorResponse(res, 'Correction has already been reviewed', 400);
 
     correction.status = 'APPROVED';
-    correction.reviewed_by = req.user?.id || 1;
+    correction.reviewed_by = req.user?.id || null;
     correction.reviewed_at = new Date();
     correction.admin_remarks = admin_remarks || 'Approved by HR';
     await correction.save();
@@ -111,8 +117,8 @@ const approveCorrection = async (req, res, next) => {
       await Attendance.create({
         employee_id: correction.employee_id,
         attendance_date: correction.attendance_date,
-        check_in: correction.requested_check_in || '09:00:00 AM',
-        check_out: correction.requested_check_out || '06:00:00 PM',
+        check_in: correction.requested_check_in || null,
+        check_out: correction.requested_check_out || null,
         working_hours: '8h 00m',
         status: 'Present',
         attendance_method: 'manual',
@@ -140,7 +146,7 @@ const rejectCorrection = async (req, res, next) => {
     if (correction.status !== 'PENDING') return errorResponse(res, 'Correction has already been reviewed', 400);
 
     correction.status = 'REJECTED';
-    correction.reviewed_by = req.user?.id || 1;
+    correction.reviewed_by = req.user?.id || null;
     correction.reviewed_at = new Date();
     correction.admin_remarks = admin_remarks || 'Rejected by HR';
     await correction.save();

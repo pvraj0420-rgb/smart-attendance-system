@@ -1,5 +1,6 @@
-import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { NavLink } from 'react-router-dom';
+import { AuthContext } from '../../context/AuthContext';
 import {
   Users,
   LayoutDashboard,
@@ -19,7 +20,8 @@ import {
   TerminalSquare,
   ArrowRight,
   LogOut,
-  X
+  X,
+  ShieldCheck
 } from 'lucide-react';
 
 const mainNavItems = [
@@ -37,14 +39,21 @@ const mainNavItems = [
   { name: 'Reports', path: '/admin/reports', icon: FileBarChart2 },
 ];
 
-const othersNavItems = [
-  { name: 'Notifications', path: '/admin/notifications', icon: Bell, badge: 5 },
-  { name: 'Settings', path: '/admin/settings', icon: Settings },
-  { name: 'Users & Roles', path: '/admin/users', icon: ShieldAlert },
-  { name: 'System Logs', path: '/admin/logs', icon: TerminalSquare },
-];
-
 const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
+  const { user, isSuperAdmin, userRole } = useContext(AuthContext);
+
+  // Dynamic secondary navigation based on role rights
+  const othersNavItems = [
+    { name: 'Notifications', path: '/admin/notifications', icon: Bell },
+    ...(isSuperAdmin
+      ? [
+          { name: 'System Settings', path: '/admin/settings', icon: Settings },
+          { name: 'Roles & Permissions', path: '/admin/roles-permissions', icon: ShieldAlert },
+          { name: 'System Logs', path: '/admin/logs', icon: TerminalSquare }
+        ]
+      : [])
+  ];
+
   return (
     <>
       {/* Mobile Backdrop */}
@@ -63,12 +72,17 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
       >
         <div className="flex flex-col h-full overflow-y-auto pr-1">
           {/* Brand Header */}
-          <div className="flex items-center justify-between px-2 py-2 mb-4 border-b border-blue-800/40">
+          <div className="flex items-center justify-between px-2 py-2 mb-3 border-b border-blue-800/40">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-500/30 border border-blue-400/40 flex items-center justify-center text-white shadow-inner">
                 <Users size={18} />
               </div>
-              <span className="font-extrabold text-base tracking-tight text-white">Smart HRM</span>
+              <div>
+                <span className="font-extrabold text-base tracking-tight text-white block leading-none">Smart HRM</span>
+                <span className="text-[9px] font-bold text-blue-300 uppercase tracking-wider">
+                  {isSuperAdmin ? '👑 Super Admin' : '🛡️ HR Manager'}
+                </span>
+              </div>
             </div>
             <button
               onClick={onClose}
@@ -83,7 +97,7 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
             {/* MAIN SECTION */}
             <div>
               <div className="text-[10px] font-bold tracking-wider text-blue-300/60 uppercase px-2 mb-1.5">
-                MAIN
+                HR MANAGEMENT
               </div>
               <div className="space-y-0.5">
                 {mainNavItems.map((item) => {
@@ -109,10 +123,10 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
               </div>
             </div>
 
-            {/* OTHERS SECTION */}
+            {/* OTHERS / SYSTEM ADMIN SECTION */}
             <div>
               <div className="text-[10px] font-bold tracking-wider text-blue-300/60 uppercase px-2 mb-1.5">
-                OTHERS
+                {isSuperAdmin ? 'SYSTEM CONTROLS' : 'COMMUNICATION'}
               </div>
               <div className="space-y-0.5">
                 {othersNavItems.map((item) => {
@@ -134,11 +148,6 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
                         <Icon size={16} className="shrink-0" />
                         <span className="truncate">{item.name}</span>
                       </div>
-                      {item.badge && (
-                        <span className="px-1.5 py-0.5 text-[9px] font-extrabold bg-blue-500/80 text-white rounded-full">
-                          {item.badge}
-                        </span>
-                      )}
                     </NavLink>
                   );
                 })}

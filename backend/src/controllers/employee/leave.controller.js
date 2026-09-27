@@ -3,7 +3,10 @@ const { successResponse, errorResponse } = require('../../utils/response');
 
 const getMyLeaves = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const leaves = await Leave.findAll({
       where: { employee_id: employeeId },
       include: [{ model: LeaveType, as: 'leaveType' }],
@@ -29,12 +32,6 @@ const getMyLeaves = async (req, res, next) => {
       };
     });
 
-    // Provide default keys if not present
-    if (!leaveBalances.casual) leaveBalances.casual = { name: 'Casual Leave (CL)', total: 12, used: 0, remaining: 12 };
-    if (!leaveBalances.sick) leaveBalances.sick = { name: 'Sick Leave (SL)', total: 10, used: 0, remaining: 10 };
-    if (!leaveBalances.earned) leaveBalances.earned = { name: 'Earned Leave (EL)', total: 15, used: 0, remaining: 15 };
-    if (!leaveBalances.unpaid) leaveBalances.unpaid = { name: 'Unpaid Leave (UL)', total: 30, used: 0, remaining: 30 };
-
     return successResponse(res, 'My leaves retrieved', {
       leaves,
       balances: leaveBalances
@@ -46,7 +43,10 @@ const getMyLeaves = async (req, res, next) => {
 
 const applyLeave = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const { leave_type_id, start_date, end_date, total_days, reason } = req.body;
 
     if (!leave_type_id || !start_date || !end_date || !reason) {
@@ -72,7 +72,10 @@ const applyLeave = async (req, res, next) => {
 const cancelLeave = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
     const leave = await Leave.findOne({ where: { id, employee_id: employeeId } });
 
     if (!leave) {

@@ -93,8 +93,8 @@ const Dashboard = () => {
     }
   };
 
-  const emp = data?.employee || { name: 'Alex Johnson', branch: 'HQ Tech Campus', shift: 'General Morning Shift' };
-  const stats = data?.stats || { presentDaysThisMonth: 18, leaveBalance: 18, workingHoursThisMonth: '152h 30m', todayStatus: 'Not Punched' };
+  const emp = data?.employee || { name: user?.name || 'Employee', branch: 'Assigned Branch', shift: 'Standard Shift' };
+  const stats = data?.stats || { presentDaysThisMonth: 0, leaveBalance: 0, workingHoursThisMonth: '0h 0m', todayStatus: 'Not Punched' };
 
   return (
     <div className="space-y-6">
@@ -266,7 +266,7 @@ const Dashboard = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Late Entries</div>
           <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
-            {stats.lateDaysThisMonth || 1}
+            {stats.lateDaysThisMonth || 0}
           </div>
         </div>
       </div>
