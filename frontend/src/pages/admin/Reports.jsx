@@ -101,26 +101,34 @@ const Reports = () => {
         <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
           Department-wise Breakdown
         </h3>
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Department</th>
-              <th className="pb-3 font-medium">Total Staff</th>
-              <th className="pb-3 font-medium">Present Today</th>
-              <th className="pb-3 font-medium">Attendance Rate</th>
-              <th className="pb-3 font-medium">Late Arrival Rate</th>
+              <th className="pb-3.5 font-semibold text-left">Department</th>
+              <th className="pb-3.5 font-semibold text-center">Total Staff</th>
+              <th className="pb-3.5 font-semibold text-center">Present Today</th>
+              <th className="pb-3.5 font-semibold text-center">Attendance Rate</th>
+              <th className="pb-3.5 font-semibold text-center">Late Arrival Rate</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {departmentData.map((dept, idx) => (
-              <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 font-bold text-slate-900 dark:text-white">{dept.department}</td>
-                <td className="py-3 text-slate-700 dark:text-slate-300 font-medium">{dept.totalStaff}</td>
-                <td className="py-3 text-slate-700 dark:text-slate-300 font-medium">{dept.presentToday}</td>
-                <td className="py-3 font-bold text-emerald-600 dark:text-emerald-400">{dept.attendanceRate}%</td>
-                <td className="py-3 font-bold text-amber-600 dark:text-amber-400">{dept.lateRate}%</td>
+            {departmentData.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-slate-400 font-medium">
+                  No department breakdown records available.
+                </td>
               </tr>
-            ))}
+            ) : (
+              departmentData.map((dept, idx) => (
+                <tr key={idx} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                  <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">{dept.department}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-700 dark:text-slate-300 font-medium">{dept.totalStaff}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-700 dark:text-slate-300 font-medium">{dept.presentToday}</td>
+                  <td className="py-3.5 align-middle text-center font-bold text-emerald-600 dark:text-emerald-400">{dept.attendanceRate}%</td>
+                  <td className="py-3.5 align-middle text-center font-bold text-amber-600 dark:text-amber-400">{dept.lateRate}%</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

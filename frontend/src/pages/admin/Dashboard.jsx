@@ -27,6 +27,8 @@ import {
   leaveRequestsData
 } from '../../data/dashboardData';
 
+import { getTimeGreeting } from '../../utils/greeting';
+
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
   const [data, setData] = useState(null);
@@ -109,8 +111,9 @@ const Dashboard = () => {
   const leaveRequests = data?.leaveRequests || leaveRequestsData;
   const attendanceInsights = data?.attendanceInsights || attendanceInsightsData;
 
-  const adminGreetingName = user?.name ? user.name.split(' ')[0] : 'Admin';
+  const timeGreeting = getTimeGreeting(user?.name || 'Administrator');
   const todayFormatted = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
     month: 'short',
     day: 'numeric',
     year: 'numeric'
@@ -118,14 +121,14 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* 1. Greeting & Date Filter Header */}
+      {/* 1. Dynamic Time Greeting & Date Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Good Morning, {adminGreetingName}! 👋
+            {timeGreeting.title}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Here's what's happening with your organization today.
+            {timeGreeting.subtitle}
           </p>
         </div>
 

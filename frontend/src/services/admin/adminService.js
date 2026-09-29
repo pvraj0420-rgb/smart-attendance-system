@@ -160,18 +160,24 @@ export const getLeaveTypes = async () => {
 
 // Holidays
 export const getHolidays = async (year) => {
-  const url = year ? `/holidays?year=${year}` : '/holidays';
-  const response = await api.get(url);
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.get(`/holidays?year=${targetYear}`);
   return response.data;
 };
 
 export const createHoliday = async (data) => {
-  const response = await api.post('/admin/holidays', data);
+  const response = await api.post('/holidays/custom', data);
   return response.data;
 };
 
 export const deleteHoliday = async (id) => {
-  const response = await api.delete(`/admin/holidays/${id}`);
+  const response = await api.delete(`/holidays/${id}`);
+  return response.data;
+};
+
+export const syncHolidays = async (year) => {
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.post('/holidays/sync', { year: targetYear });
   return response.data;
 };
 
@@ -209,7 +215,7 @@ export const getAIInsights = async () => {
 };
 
 export const sendAIChatQuery = async (query) => {
-  const response = await api.post('/admin/ai/chat', { query });
+  const response = await api.post('/ai/chat', { query });
   return response.data;
 };
 

@@ -8,7 +8,7 @@ const Holiday = sequelize.define('Holiday', {
     primaryKey: true
   },
   name: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(150),
     allowNull: false
   },
   holiday_date: {
@@ -16,11 +16,15 @@ const Holiday = sequelize.define('Holiday', {
     allowNull: false
   },
   day: {
-    type: DataTypes.STRING(20), // e.g. 'Monday' or '26'
+    type: DataTypes.STRING(20), // '26'
+    allowNull: true
+  },
+  day_name: {
+    type: DataTypes.STRING(30), // 'Monday'
     allowNull: true
   },
   month: {
-    type: DataTypes.STRING(20), // e.g. 'JAN'
+    type: DataTypes.STRING(20), // 'JAN'
     allowNull: true
   },
   description: {
@@ -28,23 +32,31 @@ const Holiday = sequelize.define('Holiday', {
     allowNull: true
   },
   type: {
-    type: DataTypes.STRING(50), // Public Holiday, National Holiday, Religious Holiday, Company Holiday, Optional Holiday
+    type: DataTypes.STRING(150), // 'Public Holiday', 'Optional Holiday', 'Company Holiday', 'National Holiday'
     defaultValue: 'Public Holiday'
   },
   source: {
-    type: DataTypes.STRING(50), // calendar_api, system, company
-    defaultValue: 'calendar_api'
+    type: DataTypes.STRING(150), // 'calendar_provider', 'system', 'company'
+    defaultValue: 'calendar_provider'
+  },
+  country: {
+    type: DataTypes.STRING(150), // 'IN', 'US', etc.
+    defaultValue: 'IN'
   },
   calendar_region: {
-    type: DataTypes.STRING(20), // e.g. 'IN', 'US'
-    defaultValue: 'IN'
+    type: DataTypes.STRING(150), // 'GJ', 'MH', 'DL', etc.
+    defaultValue: 'GJ'
   },
   is_optional: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
+  is_custom: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false
+  },
   status: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(20), // 'ACTIVE', 'INACTIVE'
     defaultValue: 'ACTIVE'
   }
 }, {
@@ -52,10 +64,12 @@ const Holiday = sequelize.define('Holiday', {
   timestamps: true,
   indexes: [
     { fields: ['holiday_date'] },
+    { fields: ['country'] },
     { fields: ['calendar_region'] },
+    { fields: ['type'] },
     {
       unique: true,
-      fields: ['holiday_date', 'name', 'calendar_region']
+      fields: ['holiday_date', 'name', 'country', 'calendar_region']
     }
   ]
 });

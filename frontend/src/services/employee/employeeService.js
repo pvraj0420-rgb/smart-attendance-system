@@ -42,6 +42,6 @@ export const getHolidays = async (year) => {
 };
 
 export const sendAIChatQuery = async (query) => {
-  const response = await api.post('/employee/ai/chat', { query });
+  const response = await api.post('/ai/chat', { query });
   return response.data;
 };

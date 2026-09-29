@@ -33,8 +33,14 @@ const Leaves = () => {
         getMyLeaves(),
         getHolidays(year)
       ]);
-      if (leavesRes?.data) setData(leavesRes.data);
-      if (holidaysRes?.data) setHolidays(holidaysRes.data);
+      if (leavesRes?.data?.leaves || leavesRes?.data) {
+        setData(leavesRes.data?.leaves ? leavesRes.data : { leaves: leavesRes.data || [], balances: {} });
+      }
+      if (holidaysRes?.data?.data) {
+        setHolidays(holidaysRes.data.data);
+      } else if (Array.isArray(holidaysRes?.data)) {
+        setHolidays(holidaysRes.data);
+      }
     } catch (err) {
       console.error('Error fetching leaves/holidays:', err);
     }
@@ -329,32 +335,40 @@ const Leaves = () => {
       {/* Leave Application History Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-3">Leave Application History</h2>
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Leave Type</th>
-              <th className="pb-3 font-medium">From Date</th>
-              <th className="pb-3 font-medium">To Date</th>
-              <th className="pb-3 font-medium">Deducted Days</th>
-              <th className="pb-3 font-medium">Reason</th>
-              <th className="pb-3 font-medium">Status</th>
+              <th className="pb-3.5 font-semibold text-left">Leave Type</th>
+              <th className="pb-3.5 font-semibold text-center">From Date</th>
+              <th className="pb-3.5 font-semibold text-center">To Date</th>
+              <th className="pb-3.5 font-semibold text-center">Deducted Days</th>
+              <th className="pb-3.5 font-semibold text-left">Reason</th>
+              <th className="pb-3.5 font-semibold text-center">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {data?.leaves?.map((lv) => (
-              <tr key={lv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 font-bold text-slate-900 dark:text-white">{lv.leaveType?.name || 'Leave'}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400">{lv.start_date}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400">{lv.end_date}</td>
-                <td className="py-3 font-bold text-slate-900 dark:text-white">{lv.total_days} day(s)</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400 max-w-[240px] truncate">{lv.reason}</td>
-                <td className="py-3">
-                  <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(lv.status)}`}>
-                    {lv.status}
-                  </span>
+            {(!data?.leaves || data.leaves.length === 0) ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
+                  No leave application history records found.
                 </td>
               </tr>
-            ))}
+            ) : (
+              data.leaves.map((lv) => (
+                <tr key={lv.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                  <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">{lv.leaveType?.name || 'Leave'}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{lv.start_date}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{lv.end_date}</td>
+                  <td className="py-3.5 align-middle text-center font-bold text-slate-900 dark:text-white">{lv.total_days} day(s)</td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 max-w-[240px] truncate">{lv.reason}</td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(lv.status)}`}>
+                      {lv.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

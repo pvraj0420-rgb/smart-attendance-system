@@ -195,7 +195,7 @@ CREATE DATABASE IF NOT EXISTS attendance_system;
    ```bash
    npm start
    ```
-   *The backend will start on `http://localhost:5000` with the API base at `http://localhost:5000/api`.*
+   *The backend will start on `http://localhost:8000` with the API base at `http://localhost:8000/api`.*
 
 ---
 
@@ -213,7 +213,7 @@ CREATE DATABASE IF NOT EXISTS attendance_system;
    ```bash
    npm run dev
    ```
-   *The application will open in your browser at `http://localhost:3000`.*
+   *The application will open in your browser at `http://localhost:5173`.*
 
 ---
 

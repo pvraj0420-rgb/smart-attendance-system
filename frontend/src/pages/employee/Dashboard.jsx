@@ -16,6 +16,7 @@ import { getEmployeeDashboard, clockIn, clockOut } from '../../services/employee
 import GPSGeofenceModal from '../../components/GPSGeofenceModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import RFIDCardModal from '../../components/RFIDCardModal';
+import { getTimeGreeting } from '../../utils/greeting';
 
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
@@ -95,17 +96,18 @@ const Dashboard = () => {
 
   const emp = data?.employee || { name: user?.name || 'Employee', branch: 'Assigned Branch', shift: 'Standard Shift' };
   const stats = data?.stats || { presentDaysThisMonth: 0, leaveBalance: 0, workingHoursThisMonth: '0h 0m', todayStatus: 'Not Punched' };
+  const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Employee');
 
   return (
     <div className="space-y-6">
-      {/* Greeting Header */}
+      {/* Dynamic Time-Based Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Welcome Back, {emp.name}! 👋
+            {timeGreeting.title}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Assigned Shift: {emp.shift} • Branch: {emp.branch}
+            {timeGreeting.subtitle} • Assigned Shift: {emp.shift}
           </p>
         </div>
         <div className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs">
@@ -284,44 +286,52 @@ const Dashboard = () => {
               View Full Calendar
             </button>
           </div>
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-                <th className="pb-3 font-medium">Date</th>
-                <th className="pb-3 font-medium">Check In</th>
-                <th className="pb-3 font-medium">Check Out</th>
-                <th className="pb-3 font-medium">Working Hours</th>
-                <th className="pb-3 font-medium">Method</th>
-                <th className="pb-3 font-medium">Status</th>
+                <th className="pb-3.5 font-semibold text-left">Date</th>
+                <th className="pb-3.5 font-semibold text-left">Check In</th>
+                <th className="pb-3.5 font-semibold text-left">Check Out</th>
+                <th className="pb-3.5 font-semibold text-left">Working Hours</th>
+                <th className="pb-3.5 font-semibold text-center">Method</th>
+                <th className="pb-3.5 font-semibold text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {data?.recentAttendance?.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                  <td className="py-3 font-bold text-slate-900 dark:text-white">{r.attendance_date}</td>
-                  <td className="py-3 text-slate-700 dark:text-slate-300 font-extrabold">{r.check_in || '--'}</td>
-                  <td className="py-3 text-slate-600 dark:text-slate-400">{r.check_out || '--'}</td>
-                  <td className="py-3 text-slate-600 dark:text-slate-400 font-medium">{r.working_hours || '--'}</td>
-                  <td className="py-3">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {r.attendance_method}
-                    </span>
-                  </td>
-                  <td className="py-3">
-                    <span
-                      className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
-                        r.status === 'Present'
-                          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                          : r.status === 'Late'
-                          ? 'bg-amber-50 text-amber-600 border-amber-200'
-                          : 'bg-rose-50 text-rose-600 border-rose-200'
-                      }`}
-                    >
-                      {r.status}
-                    </span>
+              {(!data?.recentAttendance || data.recentAttendance.length === 0) ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
+                    No recent attendance logs recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                data.recentAttendance.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                    <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white whitespace-nowrap">{r.attendance_date}</td>
+                    <td className="py-3.5 align-middle text-slate-700 dark:text-slate-300 font-extrabold">{r.check_in || '--'}</td>
+                    <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400">{r.check_out || '--'}</td>
+                    <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 font-medium">{r.working_hours || '--'}</td>
+                    <td className="py-3.5 align-middle text-center">
+                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {r.attendance_method}
+                      </span>
+                    </td>
+                    <td className="py-3.5 align-middle text-center">
+                      <span
+                        className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
+                          r.status === 'Present'
+                            ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                            : r.status === 'Late'
+                            ? 'bg-amber-50 text-amber-600 border-amber-200'
+                            : 'bg-rose-50 text-rose-600 border-rose-200'
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

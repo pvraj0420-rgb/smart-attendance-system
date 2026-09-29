@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarDays, RefreshCw, PartyPopper } from 'lucide-react';
-import { getHolidays } from '../../services/admin/adminService';
+import { getHolidays } from '../../services/holidayApi';
 
 const Holidays = () => {
   const currentYear = new Date().getFullYear();
@@ -8,13 +8,27 @@ const Holidays = () => {
   const [holidays, setHolidays] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  const yearOptions = [
+    currentYear - 2,
+    currentYear - 1,
+    currentYear,
+    currentYear + 1,
+    currentYear + 2,
+    currentYear + 3,
+    currentYear + 4
+  ];
+
   const fetchHolidays = async (year = selectedYear) => {
     try {
       setLoading(true);
       const res = await getHolidays(year);
-      if (res?.data) setHolidays(res.data);
+      if (res?.data?.data) {
+        setHolidays(res.data.data);
+      } else if (Array.isArray(res?.data)) {
+        setHolidays(res.data);
+      }
     } catch (err) {
-      console.error(err);
+      console.error('Error loading employee holidays:', err);
     } finally {
       setLoading(false);
     }
@@ -56,7 +70,7 @@ const Holidays = () => {
             onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
             className="bg-transparent text-xs font-bold text-slate-800 dark:text-white outline-none cursor-pointer pr-1"
           >
-            {[currentYear - 1, currentYear, currentYear + 1, currentYear + 2].map((y) => (
+            {yearOptions.map((y) => (
               <option key={y} value={y} className="dark:bg-slate-900 text-slate-900 dark:text-white">
                 {y}
               </option>
@@ -78,10 +92,10 @@ const Holidays = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {holidays.map((h) => {
             const { day, month } = parseDayMonth(h.holiday_date || h.date);
-            const isCompany = h.source === 'company' || h.type?.includes('Company');
+            const isCompany = h.source === 'company' || h.is_custom;
             return (
               <div
-                key={h.id || h.name + h.holiday_date}
+                key={h.id || h.name + (h.holiday_date || h.date)}
                 className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
               >
                 <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 flex flex-col items-center justify-center shrink-0">
@@ -98,12 +112,12 @@ const Holidays = () => {
                   </h3>
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                      isCompany ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      isCompany ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300' : 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300'
                     }`}>
-                      {h.type}
+                      {isCompany ? 'Company Custom' : (h.type || 'Public Holiday')}
                     </span>
                     {h.day_name && <span className="text-[11px] text-slate-400">{h.day_name}</span>}
-                    <span className="text-[11px]">{h.holiday_date || h.date}</span>
+                    <span className="text-[11px] text-slate-400">{h.holiday_date || h.date}</span>
                   </div>
                 </div>
               </div>

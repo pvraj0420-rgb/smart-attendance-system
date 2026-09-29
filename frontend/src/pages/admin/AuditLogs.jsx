@@ -59,69 +59,85 @@ const AuditLogs = () => {
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
         {activeTab === 'AUDIT' ? (
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-                <th className="pb-3 font-medium">Timestamp</th>
-                <th className="pb-3 font-medium">Actor</th>
-                <th className="pb-3 font-medium">Action</th>
-                <th className="pb-3 font-medium">Module</th>
-                <th className="pb-3 font-medium">Description</th>
-                <th className="pb-3 font-medium">IP Address</th>
+                <th className="pb-3.5 font-semibold text-left">Timestamp</th>
+                <th className="pb-3.5 font-semibold text-left">Actor</th>
+                <th className="pb-3.5 font-semibold text-center">Action</th>
+                <th className="pb-3.5 font-semibold text-center">Module</th>
+                <th className="pb-3.5 font-semibold text-left">Description</th>
+                <th className="pb-3.5 font-semibold text-center">IP Address</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {auditLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                  <td className="py-3 text-slate-500 dark:text-slate-400">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
-                  </td>
-                  <td className="py-3 font-bold text-slate-900 dark:text-white">{log.user_name || 'System Admin'}</td>
-                  <td className="py-3">
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {log.action}
-                    </span>
-                  </td>
-                  <td className="py-3 font-medium text-slate-700 dark:text-slate-300">{log.module}</td>
-                  <td className="py-3 text-slate-600 dark:text-slate-400 max-w-[280px] truncate">{log.description}</td>
-                  <td className="py-3">
-                    <code className="text-blue-600 dark:text-blue-400 font-mono text-[11px]">{log.ip_address}</code>
+              {auditLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
+                    No activity audit logs recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                auditLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                    <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
+                    </td>
+                    <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">{log.user_name || 'System Admin'}</td>
+                    <td className="py-3.5 align-middle text-center">
+                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {log.action}
+                      </span>
+                    </td>
+                    <td className="py-3.5 align-middle text-center font-medium text-slate-700 dark:text-slate-300">{log.module}</td>
+                    <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 max-w-[280px] truncate">{log.description}</td>
+                    <td className="py-3.5 align-middle text-center">
+                      <code className="text-blue-600 dark:text-blue-400 font-mono text-[11px] bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded">{log.ip_address}</code>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         ) : (
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-                <th className="pb-3 font-medium">Login Time</th>
-                <th className="pb-3 font-medium">User Account</th>
-                <th className="pb-3 font-medium">IP Address</th>
-                <th className="pb-3 font-medium">Device / Browser</th>
-                <th className="pb-3 font-medium">Status</th>
+                <th className="pb-3.5 font-semibold text-left">Login Time</th>
+                <th className="pb-3.5 font-semibold text-left">User Account</th>
+                <th className="pb-3.5 font-semibold text-center">IP Address</th>
+                <th className="pb-3.5 font-semibold text-left">Device / Browser</th>
+                <th className="pb-3.5 font-semibold text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {loginLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                  <td className="py-3 text-slate-500 dark:text-slate-400">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
-                  </td>
-                  <td className="py-3 font-bold text-slate-900 dark:text-white">
-                    {log.user?.name || 'User'} ({log.user?.email || 'emp@example.com'})
-                  </td>
-                  <td className="py-3">
-                    <code className="text-blue-600 dark:text-blue-400 font-mono text-[11px]">{log.ip_address}</code>
-                  </td>
-                  <td className="py-3 text-slate-500 dark:text-slate-400">{log.device_information}</td>
-                  <td className="py-3">
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
-                      {log.login_status}
-                    </span>
+              {loginLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-slate-400 font-medium">
+                    No login logs available.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                loginLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                    <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
+                    </td>
+                    <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">
+                      {log.user?.name || 'User'} ({log.user?.email || 'emp@example.com'})
+                    </td>
+                    <td className="py-3.5 align-middle text-center">
+                      <code className="text-blue-600 dark:text-blue-400 font-mono text-[11px] bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded">{log.ip_address}</code>
+                    </td>
+                    <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400">{log.device_information}</td>
+                    <td className="py-3.5 align-middle text-center">
+                      <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+                        {log.login_status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         )}

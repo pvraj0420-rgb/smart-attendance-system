@@ -89,6 +89,8 @@ router.delete('/shifts/:id', verifyToken, requireAdmin, shiftController.deleteSh
 
 // 9. Holidays (Live dynamic calendar with ?year=)
 router.get('/holidays', verifyToken, holidayController.getHolidays);
+router.post('/holidays/sync', verifyToken, requireAdmin, holidayController.syncHolidays);
+router.get('/holidays/:id', verifyToken, holidayController.getHolidayById);
 router.post('/holidays/custom', verifyToken, requireAdmin, holidayController.createHoliday);
 router.post('/holidays', verifyToken, requireAdmin, holidayController.createHoliday);
 router.put('/holidays/:id', verifyToken, requireAdmin, holidayController.updateHoliday);

@@ -18,7 +18,7 @@ const MyPayroll = () => {
   }, []);
 
   const handleDownload = (p) => {
-    alert(`Downloading Payslip PDF for ${p.month} ${p.year} (Net Pay: $${p.net_salary})`);
+    alert(`Downloading Payslip PDF for ${p.month} ${p.year} (Net Pay: ₹${p.net_salary})`);
   };
 
   return (
@@ -62,25 +62,25 @@ const MyPayroll = () => {
               <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2 text-xs mb-4">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Basic Salary:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">${parseFloat(p.basic_salary).toLocaleString()}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">₹{parseFloat(p.basic_salary).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                   <span>Overtime Pay ({p.overtime_hours} hrs):</span>
-                  <span className="font-bold">+${parseFloat(p.overtime_amount)}</span>
+                  <span className="font-bold">+₹{parseFloat(p.overtime_amount).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-blue-600 dark:text-blue-400">
                   <span>Performance Bonus:</span>
-                  <span className="font-bold">+${parseFloat(p.bonus)}</span>
+                  <span className="font-bold">+₹{parseFloat(p.bonus).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-rose-600 dark:text-rose-400">
                   <span>Deductions & Penalties:</span>
                   <span className="font-bold">
-                    -${(parseFloat(p.late_penalty || 0) + parseFloat(p.leave_deduction || 0) + parseFloat(p.other_deduction || 0)).toLocaleString()}
+                    -₹{(parseFloat(p.late_penalty || 0) + parseFloat(p.leave_deduction || 0) + parseFloat(p.other_deduction || 0)).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 text-sm text-emerald-600 dark:text-emerald-400 font-extrabold">
                   <span>Net Take-Home:</span>
-                  <span>${parseFloat(p.net_salary).toLocaleString()}</span>
+                  <span>₹{parseFloat(p.net_salary).toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>

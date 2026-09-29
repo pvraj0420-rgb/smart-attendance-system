@@ -27,13 +27,15 @@ import AdminSettings from '../pages/admin/Settings';
 import AdminAuditLogs from '../pages/admin/AuditLogs';
 import AdminRolesPermissions from '../pages/admin/RolesPermissions';
 
+// Common Pages
+import CommonProfile from '../pages/common/Profile';
+
 // Employee Pages
 import EmployeeDashboard from '../pages/employee/Dashboard';
 import EmployeeAttendance from '../pages/employee/Attendance';
 import EmployeeLeaves from '../pages/employee/Leaves';
 import EmployeeHolidays from '../pages/employee/Holidays';
 import EmployeePayroll from '../pages/employee/MyPayroll';
-import EmployeeProfile from '../pages/employee/Profile';
 
 const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
   const { user, token, loading, isSuperAdmin, isHR, isEmployee } = useContext(AuthContext);
@@ -105,7 +107,7 @@ const AppRoutes = () => {
         <Route path="performance" element={<AdminAIAnalytics />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="notifications" element={<AdminNotifications />} />
-        <Route path="profile" element={<EmployeeProfile />} />
+        <Route path="profile" element={<CommonProfile />} />
 
         {/* Super Admin Only Routes */}
         <Route
@@ -165,7 +167,7 @@ const AppRoutes = () => {
         <Route path="leaves" element={<EmployeeLeaves />} />
         <Route path="holidays" element={<EmployeeHolidays />} />
         <Route path="payroll" element={<EmployeePayroll />} />
-        <Route path="profile" element={<EmployeeProfile />} />
+        <Route path="profile" element={<CommonProfile />} />
       </Route>
 
       {/* Fallback */}

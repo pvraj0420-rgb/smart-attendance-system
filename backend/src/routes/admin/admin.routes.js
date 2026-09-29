@@ -92,6 +92,8 @@ router.put('/leaves/:id/reject', leaveController.rejectLeave);
 
 // 9. Holidays (Live dynamic calendar with ?year=)
 router.get('/holidays', holidayController.getHolidays);
+router.post('/holidays/sync', holidayController.syncHolidays);
+router.get('/holidays/:id', holidayController.getHolidayById);
 router.post('/holidays', holidayController.createHoliday);
 router.post('/holidays/custom', holidayController.createHoliday);
 router.put('/holidays/:id', holidayController.updateHoliday);

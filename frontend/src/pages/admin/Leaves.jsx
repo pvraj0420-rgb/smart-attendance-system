@@ -129,65 +129,75 @@ const Leaves = () => {
 
       {/* Leaves Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Employee</th>
-              <th className="pb-3 font-medium">Leave Type</th>
-              <th className="pb-3 font-medium">Duration</th>
-              <th className="pb-3 font-medium">Days</th>
-              <th className="pb-3 font-medium">Reason</th>
-              <th className="pb-3 font-medium">Status</th>
-              <th className="pb-3 font-medium text-right">Action</th>
+              <th className="pb-3.5 font-semibold text-left">Employee</th>
+              <th className="pb-3.5 font-semibold text-left">Leave Type</th>
+              <th className="pb-3.5 font-semibold text-center">Duration</th>
+              <th className="pb-3.5 font-semibold text-center">Days</th>
+              <th className="pb-3.5 font-semibold text-left">Reason</th>
+              <th className="pb-3.5 font-semibold text-center">Status</th>
+              <th className="pb-3.5 font-semibold text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {filtered.map((lv) => (
-              <tr key={lv.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 flex items-center gap-3">
-                  <img
-                    src={lv.avatar}
-                    alt=""
-                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-white leading-tight">{lv.name}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{lv.department}</div>
-                  </div>
-                </td>
-                <td className="py-3 font-bold text-slate-800 dark:text-slate-200">{lv.leaveType}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400 font-medium">
-                  {lv.from} <span className="text-slate-400">to</span> {lv.to}
-                </td>
-                <td className="py-3 font-extrabold text-slate-900 dark:text-white">{lv.total_days} day(s)</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400 max-w-[200px] truncate">{lv.reason}</td>
-                <td className="py-3">
-                  <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(lv.status)}`}>
-                    {lv.status}
-                  </span>
-                </td>
-                <td className="py-3 text-right">
-                  {lv.status === 'Pending' ? (
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        onClick={() => handleApprove(lv.id)}
-                        className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] shadow-xs transition"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => setRejectionModal({ open: true, id: lv.id, reason: '' })}
-                        className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg font-bold text-[11px] transition"
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-slate-400 font-medium">Processed</span>
-                  )}
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
+                  No leave requests found for the selected tab and filters.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((lv) => (
+                <tr key={lv.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                  <td className="py-3.5 align-middle">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={lv.avatar}
+                        alt=""
+                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white leading-tight">{lv.name}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{lv.department}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 align-middle font-bold text-slate-800 dark:text-slate-200">{lv.leaveType}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-600 dark:text-slate-400 font-medium">
+                    {lv.from} <span className="text-slate-400">to</span> {lv.to}
+                  </td>
+                  <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">{lv.total_days} day(s)</td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 max-w-[200px] truncate">{lv.reason}</td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(lv.status)}`}>
+                      {lv.status}
+                    </span>
+                  </td>
+                  <td className="py-3.5 align-middle text-right">
+                    {lv.status === 'Pending' ? (
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleApprove(lv.id)}
+                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] shadow-xs transition"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => setRejectionModal({ open: true, id: lv.id, reason: '' })}
+                          className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg font-bold text-[11px] transition"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400 font-medium">Processed</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

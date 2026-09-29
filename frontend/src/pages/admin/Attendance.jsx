@@ -205,61 +205,71 @@ const Attendance = () => {
 
       {/* Attendance Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Employee</th>
-              <th className="pb-3 font-medium">Date</th>
-              <th className="pb-3 font-medium">Check In</th>
-              <th className="pb-3 font-medium">Check Out</th>
-              <th className="pb-3 font-medium">Working Hours</th>
-              <th className="pb-3 font-medium">Overtime</th>
-              <th className="pb-3 font-medium">Method</th>
-              <th className="pb-3 font-medium">Status</th>
+              <th className="pb-3.5 font-semibold text-left">Employee</th>
+              <th className="pb-3.5 font-semibold text-left">Date</th>
+              <th className="pb-3.5 font-semibold text-left">Check In</th>
+              <th className="pb-3.5 font-semibold text-left">Check Out</th>
+              <th className="pb-3.5 font-semibold text-left">Working Hours</th>
+              <th className="pb-3.5 font-semibold text-center">Overtime</th>
+              <th className="pb-3.5 font-semibold text-center">Method</th>
+              <th className="pb-3.5 font-semibold text-center">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {filtered.map((att) => (
-              <tr key={att.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 flex items-center gap-3">
-                  <img
-                    src={att.avatar}
-                    alt=""
-                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-white leading-tight">{att.employee_name}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {att.employee_code} • {att.department}
-                    </div>
-                  </div>
-                </td>
-                <td className="py-3 text-slate-600 dark:text-slate-300 font-medium">{att.date}</td>
-                <td className="py-3 text-slate-900 dark:text-white font-extrabold">{att.check_in}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-300">{att.check_out}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-300 font-medium">{att.working_hours}</td>
-                <td className="py-3 font-bold text-emerald-600 dark:text-emerald-400">
-                  {att.overtime_hours > 0 ? `+${att.overtime_hours}h` : '--'}
-                </td>
-                <td className="py-3">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {att.attendance_method === 'GPS' ? (
-                      <MapPin size={11} className="text-blue-500" />
-                    ) : att.attendance_method === 'QR_CODE' ? (
-                      <QrCode size={11} className="text-emerald-500" />
-                    ) : (
-                      <Radio size={11} className="text-purple-500" />
-                    )}
-                    {att.attendance_method}
-                  </span>
-                </td>
-                <td className="py-3">
-                  <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(att.status)}`}>
-                    {att.status}
-                  </span>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-8 text-center text-slate-400 font-medium">
+                  No attendance records found for the selected date and filters.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((att) => (
+                <tr key={att.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                  <td className="py-3.5 align-middle">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={att.avatar}
+                        alt=""
+                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white leading-tight">{att.employee_name}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {att.employee_code} • {att.department}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-300 font-medium">{att.date}</td>
+                  <td className="py-3.5 align-middle text-slate-900 dark:text-white font-extrabold">{att.check_in}</td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-300">{att.check_out}</td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-300 font-medium">{att.working_hours}</td>
+                  <td className="py-3.5 align-middle text-center font-bold text-emerald-600 dark:text-emerald-400">
+                    {att.overtime_hours > 0 ? `+${att.overtime_hours}h` : '--'}
+                  </td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      {att.attendance_method === 'GPS' ? (
+                        <MapPin size={11} className="text-blue-500" />
+                      ) : att.attendance_method === 'QR_CODE' ? (
+                        <QrCode size={11} className="text-emerald-500" />
+                      ) : (
+                        <Radio size={11} className="text-purple-500" />
+                      )}
+                      {att.attendance_method}
+                    </span>
+                  </td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(att.status)}`}>
+                      {att.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
