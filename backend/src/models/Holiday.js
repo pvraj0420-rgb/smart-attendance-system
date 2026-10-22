@@ -35,8 +35,44 @@ const Holiday = sequelize.define('Holiday', {
     type: DataTypes.STRING(150), // 'Public Holiday', 'Optional Holiday', 'Company Holiday', 'National Holiday'
     defaultValue: 'Public Holiday'
   },
+  category: {
+    type: DataTypes.STRING(100), // 'International Observance', 'Public Holiday', 'National Holiday', 'Religious Holiday', 'Regional/State Holiday', 'Company Holiday', 'Optional Holiday'
+    defaultValue: 'Public Holiday'
+  },
+  scope: {
+    type: DataTypes.STRING(50), // 'Global / International', 'Country', 'State / Province', 'Region / City', 'Company'
+    defaultValue: 'State / Province'
+  },
+  state: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
+  region_city: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
+  classification: {
+    type: DataTypes.STRING(20), // 'FIXED', 'VARIABLE'
+    defaultValue: 'FIXED'
+  },
+  verification_status: {
+    type: DataTypes.STRING(50), // 'VERIFIED', 'PENDING_VERIFICATION'
+    defaultValue: 'VERIFIED'
+  },
+  publish_status: {
+    type: DataTypes.STRING(30), // 'DRAFT', 'PUBLISHED'
+    defaultValue: 'PUBLISHED'
+  },
+  announced: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false
+  },
+  announced_at: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
   source: {
-    type: DataTypes.STRING(150), // 'calendar_provider', 'system', 'company'
+    type: DataTypes.STRING(150), // 'calendar_provider', 'system', 'company', 'un_observance'
     defaultValue: 'calendar_provider'
   },
   country: {
@@ -67,6 +103,10 @@ const Holiday = sequelize.define('Holiday', {
     { fields: ['country'] },
     { fields: ['calendar_region'] },
     { fields: ['type'] },
+    { fields: ['category'] },
+    { fields: ['scope'] },
+    { fields: ['verification_status'] },
+    { fields: ['publish_status'] },
     {
       unique: true,
       fields: ['holiday_date', 'name', 'country', 'calendar_region']

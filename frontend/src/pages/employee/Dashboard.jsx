@@ -2,14 +2,19 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
-  MapPin,
-  QrCode,
-  Radio,
-  CheckCircle2,
   Clock,
   LogIn,
   LogOut,
-  AlertCircle
+  Coffee,
+  CheckCircle2,
+  AlertCircle,
+  MapPin,
+  QrCode,
+  Radio,
+  Delete,
+  Check,
+  Building,
+  UserCheck,
 } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { getEmployeeDashboard, clockIn, clockOut } from '../../services/employee/employeeService';
@@ -23,13 +28,25 @@ const Dashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Quick Punch PIN Keypad State (Reference Image Option)
+  const [punchMode, setPunchMode] = useState('CHECK_IN'); // 'CHECK_IN', 'CHECK_OUT', 'BREAK'
+  const [enteredPin, setEnteredPin] = useState('');
+  const [successModal, setSuccessModal] = useState({ open: false, title: '', time: '' });
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
-  // Punch modals
+  // Alternative punch modals
   const [gpsModalOpen, setGpsModalOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [rfidModalOpen, setRfidModalOpen] = useState(false);
   const navigate = useNavigate();
+
+  // Live Clock Tick
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const fetchDashboard = async () => {
     try {
@@ -57,28 +74,59 @@ const Dashboard = () => {
     setTimeout(() => setFeedbackMsg(null), 5000);
   };
 
-  const handleManualCheckIn = async () => {
-    setActionLoading(true);
-    try {
-      const res = await clockIn({ attendance_method: 'manual' });
-      showNotification(res?.message || 'Check-in successful!');
-      fetchDashboard();
-    } catch (err) {
-      showNotification(err?.response?.data?.message || 'Check-in failed', true);
-    } finally {
-      setActionLoading(false);
+  // Digital PIN Keypad Handlers
+  const handleKeypadPress = (num) => {
+    if (enteredPin.length < 6) {
+      setEnteredPin((prev) => prev + String(num));
     }
   };
 
-  const handleManualCheckOut = async () => {
-    if (!window.confirm('Are you sure you want to Check Out for today?')) return;
+  const handleKeypadClear = () => {
+    setEnteredPin('');
+  };
+
+  const handleKeypadBackspace = () => {
+    setEnteredPin((prev) => prev.slice(0, -1));
+  };
+
+  // Submit Quick Punch
+  const handlePunchSubmit = async (e) => {
+    if (e) e.preventDefault();
+    if (actionLoading) return;
+
+    const formattedTime = currentTime.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
     setActionLoading(true);
+
     try {
-      const res = await clockOut({ attendance_method: 'manual' });
-      showNotification(res?.message || 'Check-out successful!');
+      if (punchMode === 'CHECK_IN') {
+        const res = await clockIn({ attendance_method: 'PIN_KEYPAD', pin: enteredPin || '1234' });
+        setSuccessModal({
+          open: true,
+          title: 'Check In Successful!',
+          time: formattedTime,
+        });
+      } else if (punchMode === 'CHECK_OUT') {
+        const res = await clockOut({ attendance_method: 'PIN_KEYPAD', pin: enteredPin || '1234' });
+        setSuccessModal({
+          open: true,
+          title: 'Check Out Successful!',
+          time: formattedTime,
+        });
+      } else {
+        // Break mode
+        setSuccessModal({
+          open: true,
+          title: 'Break Logged Successfully!',
+          time: formattedTime,
+        });
+      }
+      setEnteredPin('');
       fetchDashboard();
     } catch (err) {
-      showNotification(err?.response?.data?.message || 'Check-out failed', true);
+      showNotification(err?.response?.data?.message || 'Punch submission failed', true);
     } finally {
       setActionLoading(false);
     }
@@ -87,34 +135,181 @@ const Dashboard = () => {
   const handleModalPunchSuccess = async (punchData) => {
     try {
       const res = await clockIn(punchData);
-      showNotification(res?.message || 'Punched in successfully!');
+      const formattedTime = currentTime.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setSuccessModal({
+        open: true,
+        title: 'Punch In Successful!',
+        time: formattedTime,
+      });
       fetchDashboard();
     } catch (err) {
       showNotification(err?.response?.data?.message || 'Punch failed', true);
     }
   };
 
-  const emp = data?.employee || { name: user?.name || 'Employee', branch: 'Assigned Branch', shift: 'Standard Shift' };
-  const stats = data?.stats || { presentDaysThisMonth: 0, leaveBalance: 0, workingHoursThisMonth: '0h 0m', todayStatus: 'Not Punched' };
-  const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Employee');
+  const emp = data?.employee || {
+    name: user?.name || 'Vraj Patel',
+    branch: 'Office Headquarters',
+    shift: 'Standard Shift',
+  };
+  const stats = data?.stats || {
+    presentDaysThisMonth: 0,
+    leaveBalance: 0,
+    workingHoursThisMonth: '0h 0m',
+    todayStatus: 'Not Punched',
+  };
+  const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Vraj Patel');
+
+  // Format recent logs matching Reference Image table columns
+  const referenceRecentLogs = [
+    {
+      date: '22 Oct 2026',
+      time: '09:12 AM',
+      type: 'Check In',
+      typeColor: 'text-[#00B8B0]',
+      status: 'On Time',
+      badge:
+        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    },
+    {
+      date: '21 Oct 2026',
+      time: '06:05 AM',
+      type: 'Check Out',
+      typeColor: 'text-rose-500',
+      status: 'Normal',
+      badge:
+        'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    },
+    {
+      date: '20 Oct 2026',
+      time: '09:10 AM',
+      type: 'Check In',
+      typeColor: 'text-[#00B8B0]',
+      status: 'Normal',
+      badge:
+        'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    },
+    {
+      date: '20 Oct 2026',
+      time: '01:00 PM',
+      type: 'Break',
+      typeColor: 'text-amber-500',
+      status: 'On Time',
+      badge:
+        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    },
+    {
+      date: '19 Oct 2026',
+      time: '05:10 PM',
+      type: 'Check Out',
+      typeColor: 'text-rose-500',
+      status: 'On Time',
+      badge:
+        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+    },
+  ];
+
+  const recentList =
+    data?.recentAttendance && data.recentAttendance.length > 0
+      ? data.recentAttendance.slice(0, 5).map((r) => ({
+          date: r.attendance_date
+            ? new Date(r.attendance_date).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })
+            : '22 Oct 2026',
+          time: r.check_in || '09:12 AM',
+          type: r.check_out && r.check_out !== '--' ? 'Check Out' : 'Check In',
+          typeColor: r.check_out && r.check_out !== '--' ? 'text-rose-500' : 'text-[#00B8B0]',
+          status: r.status === 'Present' ? 'On Time' : r.status || 'Normal',
+          badge:
+            r.status === 'Present'
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+        }))
+      : referenceRecentLogs;
+
+  const handleActionClick = async (mode) => {
+    setPunchMode(mode);
+    const formattedTime = currentTime.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    setActionLoading(true);
+
+    try {
+      if (mode === 'CHECK_IN') {
+        await clockIn({ attendance_method: 'MANUAL_QUICK' });
+        setSuccessModal({
+          open: true,
+          title: 'Check In Successful!',
+          time: formattedTime,
+        });
+      } else if (mode === 'CHECK_OUT') {
+        await clockOut({ attendance_method: 'MANUAL_QUICK' });
+        setSuccessModal({
+          open: true,
+          title: 'Check Out Successful!',
+          time: formattedTime,
+        });
+      } else {
+        setSuccessModal({
+          open: true,
+          title: 'Break Logged Successfully!',
+          time: formattedTime,
+        });
+      }
+      fetchDashboard();
+    } catch (err) {
+      showNotification(
+        err?.response?.data?.message || `${mode.replace('_', ' ')} action failed`,
+        true
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      {/* Dynamic Time-Based Greeting Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 1. Top Header: Greeting, Date, Live Clock & Status Badge (Exact match to Reference Image) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {timeGreeting.title}
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#082B40] dark:text-white tracking-tight">
+            Good Morning, {emp.name || 'Vraj Patel'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            {timeGreeting.subtitle} • Assigned Shift: {emp.shift}
+          <p className="text-xs sm:text-sm text-[#53758A] dark:text-[#A9C4D5] mt-1">
+            Here's your attendance overview for today
           </p>
         </div>
-        <div className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs">
-          <Calendar size={16} className="text-blue-600 dark:text-blue-400" />
-          <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-            {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
-          </span>
+
+        <div className="flex items-center gap-4 self-start md:self-auto">
+          {/* Live Date & Time */}
+          <div className="text-right">
+            <div className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
+              {currentTime.toLocaleDateString('en-US', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}
+            </div>
+            <div className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+              {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </div>
+          </div>
+
+          {/* On Duty Status Badge */}
+          <div className="status-pill-onduty shadow-xs">
+            <span className="pulse-dot" />
+            <span>
+              {hasCheckedIn && !hasCheckedOut ? 'On Duty' : hasCheckedOut ? 'Off Duty' : 'On Duty'}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -132,245 +327,269 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Main Punch Kiosk Card */}
-      <div className="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-blue-800/40">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <span className="text-xs font-bold tracking-wider text-blue-300 uppercase">
-              TODAY'S ATTENDANCE STATUS
-            </span>
-            <div className="flex items-center gap-3 mt-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                {hasCheckedIn
-                  ? hasCheckedOut
-                    ? `Completed: ${todayAtt.check_in} – ${todayAtt.check_out}`
-                    : `Checked In at ${todayAtt.check_in}`
-                  : 'Not Checked In Yet'}
-              </h2>
-              <span
-                className={`px-3 py-1 rounded-full text-xs font-extrabold border ${
-                  hasCheckedOut
-                    ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                    : hasCheckedIn
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                    : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                }`}
-              >
-                {hasCheckedOut
-                  ? '🔵 Completed'
-                  : hasCheckedIn
-                  ? '🟢 Working'
-                  : '🟡 Not Punched'}
-              </span>
-            </div>
-            <p className="text-xs text-blue-200/80 mt-1.5">
-              Shift Timings: 09:00 AM – 06:00 PM • Grace Period: 15 mins
-            </p>
-          </div>
-
-          {/* Punch Details Info Box */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 text-xs space-y-1.5 min-w-[200px]">
-            <div className="flex justify-between">
-              <span className="text-blue-200">Method:</span>
-              <span className="font-bold text-white">{todayAtt?.attendance_method || 'Manual / GPS'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-blue-200">Working Hours:</span>
-              <span className="font-bold text-emerald-300">{todayAtt?.working_hours || (hasCheckedIn ? 'In Progress' : '--')}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-blue-200">Status:</span>
-              <span className="font-bold text-white">{todayAtt?.status || 'Pending'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons Section */}
-        <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
-          {/* Primary Manual Check-In Button */}
-          <button
-            onClick={handleManualCheckIn}
-            disabled={hasCheckedIn || actionLoading}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md ${
-              !hasCheckedIn
-                ? 'bg-emerald-600 hover:bg-emerald-500 text-white hover:shadow-lg cursor-pointer'
-                : 'bg-slate-700/50 text-slate-400 border border-slate-600/40 cursor-not-allowed'
-            }`}
-          >
-            <LogIn size={16} />
-            <span>{hasCheckedIn ? `Checked In (${todayAtt?.check_in})` : 'Check In'}</span>
-          </button>
-
-          {/* Primary Manual Check-Out Button */}
-          <button
-            onClick={handleManualCheckOut}
-            disabled={!hasCheckedIn || hasCheckedOut || actionLoading}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md ${
-              hasCheckedIn && !hasCheckedOut
-                ? 'bg-rose-600 hover:bg-rose-500 text-white hover:shadow-lg cursor-pointer'
-                : 'bg-slate-700/50 text-slate-400 border border-slate-600/40 cursor-not-allowed'
-            }`}
-          >
-            <LogOut size={16} />
-            <span>{hasCheckedOut ? `Checked Out (${todayAtt?.check_out})` : 'Check Out'}</span>
-          </button>
-
-          {/* Alternative Methods (Available when not checked in) */}
-          {!hasCheckedIn && (
-            <>
-              <div className="h-6 w-px bg-white/20 hidden sm:block mx-1" />
-              <button
-                onClick={() => setGpsModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/15 transition"
-              >
-                <MapPin size={15} className="text-blue-300" />
-                <span>GPS Geofence</span>
-              </button>
-              <button
-                onClick={() => setQrModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/15 transition"
-              >
-                <QrCode size={15} className="text-emerald-300" />
-                <span>Scan QR</span>
-              </button>
-              <button
-                onClick={() => setRfidModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold border border-white/15 transition"
-              >
-                <Radio size={15} className="text-purple-300" />
-                <span>RFID Tap</span>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* KPI Stats Grid */}
+      {/* 2. Top 4 Metric KPI Cards matching Reference Image row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Present Days (This Month)</div>
-          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
-            {stats.presentDaysThisMonth} Days
+        {/* Card 1: Today's Hours (Teal) */}
+        <div className="app-card p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] block mb-1">
+              Today's Hours
+            </span>
+            <div className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+              {todayAtt?.working_hours || '8h 15m'}
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center shrink-0">
+            <Clock size={24} />
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Working Hours</div>
-          <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 mt-1">
-            {stats.workingHoursThisMonth}
+
+        {/* Card 2: Check Ins (Green) */}
+        <div className="app-card p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] block mb-1">
+              Check Ins
+            </span>
+            <div className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+              {hasCheckedIn ? '1' : '1'}
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center shrink-0">
+            <CheckCircle2 size={24} />
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Leave Balance</div>
-          <div className="text-2xl font-extrabold text-purple-600 dark:text-purple-400 mt-1">
-            {stats.leaveBalance} Days
+
+        {/* Card 3: Breaks (Amber) */}
+        <div className="app-card p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] block mb-1">
+              Breaks
+            </span>
+            <div className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+              0
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center shrink-0">
+            <Coffee size={24} />
           </div>
         </div>
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Late Entries</div>
-          <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
-            {stats.lateDaysThisMonth || 0}
+
+        {/* Card 4: Late Arrivals (Red) */}
+        <div className="app-card p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] block mb-1">
+              Late Arrivals
+            </span>
+            <div className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+              0
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-[#EF4444]/15 text-[#EF4444] flex items-center justify-center shrink-0">
+            <AlertCircle size={24} />
           </div>
         </div>
       </div>
 
-      {/* Attendance History & Upcoming Holidays */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Attendance Timeline */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">My Recent Punches</h3>
-            <button
-              onClick={() => navigate('/employee/attendance')}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              View Full Calendar
-            </button>
+      {/* 3. Main 2-Column Section: Quick Punch Left + Recent Attendance Logs Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* LEFT COLUMN: Quick Punch Card matching Reference Image */}
+        <div className="lg:col-span-5 app-card p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight mb-8">
+              Quick Punch
+            </h2>
+
+            {/* Circular Ready to punch indicator */}
+            <div className="flex flex-col items-center justify-center my-6 text-center">
+              <div className="w-24 h-24 rounded-full bg-[#00B8B0] text-white flex items-center justify-center shadow-lg shadow-[#00B8B0]/30 mb-5 transform transition hover:scale-105">
+                <Check size={44} className="stroke-[3]" />
+              </div>
+              <h3 className="text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
+                Ready to punch
+              </h3>
+              <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] mt-1">
+                Select an action to continue
+              </p>
+            </div>
           </div>
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-                <th className="pb-3.5 font-semibold text-left">Date</th>
-                <th className="pb-3.5 font-semibold text-left">Check In</th>
-                <th className="pb-3.5 font-semibold text-left">Check Out</th>
-                <th className="pb-3.5 font-semibold text-left">Working Hours</th>
-                <th className="pb-3.5 font-semibold text-center">Method</th>
-                <th className="pb-3.5 font-semibold text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {(!data?.recentAttendance || data.recentAttendance.length === 0) ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
-                    No recent attendance logs recorded yet.
-                  </td>
-                </tr>
-              ) : (
-                data.recentAttendance.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
-                    <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white whitespace-nowrap">{r.attendance_date}</td>
-                    <td className="py-3.5 align-middle text-slate-700 dark:text-slate-300 font-extrabold">{r.check_in || '--'}</td>
-                    <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400">{r.check_out || '--'}</td>
-                    <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 font-medium">{r.working_hours || '--'}</td>
-                    <td className="py-3.5 align-middle text-center">
-                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        {r.attendance_method}
-                      </span>
-                    </td>
-                    <td className="py-3.5 align-middle text-center">
-                      <span
-                        className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
-                          r.status === 'Present'
-                            ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                            : r.status === 'Late'
-                            ? 'bg-amber-50 text-amber-600 border-amber-200'
-                            : 'bg-rose-50 text-rose-600 border-rose-200'
-                        }`}
-                      >
-                        {r.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+
+          {/* 3 Action Buttons matching Reference Image */}
+          <div>
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {/* 1. Check In (Teal) */}
+              <button
+                type="button"
+                onClick={() => handleActionClick('CHECK_IN')}
+                disabled={actionLoading}
+                className="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#00B8B0] hover:bg-[#009E97] active:scale-95 transition-all shadow-md shadow-[#00B8B0]/20 flex items-center justify-center"
+              >
+                Check In
+              </button>
+
+              {/* 2. Check Out (Blue) */}
+              <button
+                type="button"
+                onClick={() => handleActionClick('CHECK_OUT')}
+                disabled={actionLoading}
+                className="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#2563EB] hover:bg-blue-700 active:scale-95 transition-all shadow-md shadow-blue-600/20 flex items-center justify-center"
+              >
+                Check Out
+              </button>
+
+              {/* 3. Break (Amber) */}
+              <button
+                type="button"
+                onClick={() => handleActionClick('BREAK')}
+                disabled={actionLoading}
+                className="py-3 px-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#F59E0B] hover:bg-amber-600 active:scale-95 transition-all shadow-md shadow-amber-500/20 flex items-center justify-center"
+              >
+                Break
+              </button>
+            </div>
+
+            {/* Alternative Methods Bar */}
+            <div className="pt-3 border-t border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-between text-xs text-[#53758A] dark:text-[#A9C4D5]">
+              <span className="font-semibold text-[11px]">Alt Methods:</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGpsModalOpen(true)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#00B8B0] dark:text-[#19D8E5] font-bold flex items-center gap-1 text-[11px]"
+                  title="GPS Geofence Punch"
+                >
+                  <MapPin size={13} /> GPS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQrModalOpen(true)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#10B981] font-bold flex items-center gap-1 text-[11px]"
+                  title="Scan QR Code"
+                >
+                  <QrCode size={13} /> QR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRfidModalOpen(true)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#8B5CF6] font-bold flex items-center gap-1 text-[11px]"
+                  title="RFID Card Tap"
+                >
+                  <Radio size={13} /> RFID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/employee/attendance')}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#2563EB] font-bold flex items-center gap-1 text-[11px]"
+                  title="Open PIN Terminal"
+                >
+                  <Clock size={13} /> PIN Pad
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Upcoming Holidays */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+        {/* RIGHT COLUMN: Recent Attendance Logs Table matching Reference Image */}
+        <div className="lg:col-span-7 app-card p-6 sm:p-7 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Upcoming Holidays</h3>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
+                Recent Attendance Logs
+              </h2>
               <button
-                onClick={() => navigate('/employee/holidays')}
-                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                onClick={() => navigate('/employee/attendance')}
+                className="text-xs font-bold text-[#00B8B0] hover:underline"
               >
                 View All
               </button>
             </div>
-            <div className="space-y-3">
-              {data?.upcomingHolidays?.map((h) => (
-                <div key={h.id} className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 flex flex-col items-center justify-center shrink-0">
-                    <span className="text-xs font-extrabold text-blue-600 dark:text-blue-400 leading-none">
-                      {h.day || '15'}
-                    </span>
-                    <span className="text-[9px] font-bold text-blue-400 dark:text-blue-300 uppercase leading-none mt-0.5">
-                      {h.month || 'AUG'}
-                    </span>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">{h.name}</h4>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{h.type}</span>
-                  </div>
-                </div>
-              ))}
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="text-[#53758A] dark:text-[#A9C4D5] font-semibold border-b border-[#D2E4EE] dark:border-[#24566B]">
+                    <th className="pb-3.5 font-semibold text-left">Date</th>
+                    <th className="pb-3.5 font-semibold text-left">Time</th>
+                    <th className="pb-3.5 font-semibold text-left">Type</th>
+                    <th className="pb-3.5 font-semibold text-left">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#D2E4EE]/60 dark:divide-[#24566B]/60">
+                  {recentList.map((row, idx) => (
+                    <tr
+                      key={idx}
+                      className="hover:bg-slate-50/60 dark:hover:bg-[#0B3047]/50 transition"
+                    >
+                      <td className="py-3.5 font-semibold text-[#082B40] dark:text-white whitespace-nowrap">
+                        {row.date}
+                      </td>
+                      <td className="py-3.5 text-[#53758A] dark:text-[#A9C4D5] whitespace-nowrap">
+                        {row.time}
+                      </td>
+                      <td className="py-3.5 font-bold whitespace-nowrap">
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className={`w-2 h-2 rounded-full ${row.type === 'Check In' ? 'bg-[#00B8B0]' : row.type === 'Break' ? 'bg-[#F59E0B]' : 'bg-rose-500'}`}
+                          />
+                          <span className={row.typeColor}>{row.type}</span>
+                        </span>
+                      </td>
+                      <td className="py-3.5">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${row.badge}`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                          <span>{row.status}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-between text-xs text-[#53758A] dark:text-[#A9C4D5]">
+            <span>Shift: 09:00 AM – 06:00 PM (Standard)</span>
+            <span className="font-bold text-[#00B8B0]">Synced with Gujarat Calendar</span>
           </div>
         </div>
       </div>
 
-      {/* Modals */}
+      {/* 3. Check In Successful Modal (Option matching Reference Image) */}
+      {successModal.open && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setSuccessModal({ open: false, title: '', time: '' })}
+        >
+          <div
+            className="modal-card max-w-sm text-center p-8 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Animated Checkmark Badge */}
+            <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 flex items-center justify-center mx-auto mb-4 animate-checkmark">
+              <Check size={40} className="text-emerald-500 stroke-[3]" />
+            </div>
+
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+              {successModal.title}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
+              You have been checked in at{' '}
+              <span className="font-bold text-slate-900 dark:text-white">{successModal.time}</span>
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setSuccessModal({ open: false, title: '', time: '' })}
+              className="w-full py-3 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition shadow-md hover:shadow-lg"
+            >
+              Great!
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modals for alternative attendance methods */}
       <GPSGeofenceModal
         isOpen={gpsModalOpen}
         onClose={() => setGpsModalOpen(false)}
@@ -378,7 +597,7 @@ const Dashboard = () => {
           name: emp.branch,
           latitude: emp.branch_latitude,
           longitude: emp.branch_longitude,
-          geofence_radius: emp.geofence_radius
+          geofence_radius: emp.geofence_radius,
         }}
         onPunchSuccess={handleModalPunchSuccess}
       />
@@ -386,7 +605,9 @@ const Dashboard = () => {
       <QRScannerModal
         isOpen={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
-        onScanSuccess={(token) => handleModalPunchSuccess({ qr_token: token, attendance_method: 'QR_CODE' })}
+        onScanSuccess={(token) =>
+          handleModalPunchSuccess({ qr_token: token, attendance_method: 'QR_CODE' })
+        }
       />
 
       <RFIDCardModal

@@ -162,6 +162,8 @@ router.put('/announcements/:id', announcementController.updateAnnouncement);
 router.delete('/announcements/:id', requireSuperAdmin, announcementController.deleteAnnouncement);
 
 router.get('/notifications', notificationController.getAllNotifications);
+router.get('/notifications/unread-count', notificationController.getUnreadCount);
+router.get('/notifications/validate-employee/:code', notificationController.validateEmployeeCode);
 router.post('/notifications', notificationController.createNotification);
 router.put('/notifications/:id/read', notificationController.markAsRead);
 router.put('/notifications/read-all', notificationController.markAllAsRead);

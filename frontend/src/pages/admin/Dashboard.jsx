@@ -24,7 +24,7 @@ import {
   upcomingHolidaysData,
   attendanceInsightsData,
   employeesByDepartmentData,
-  leaveRequestsData
+  leaveRequestsData,
 } from '../../data/dashboardData';
 
 import { getTimeGreeting } from '../../utils/greeting';
@@ -59,42 +59,42 @@ const Dashboard = () => {
         return {
           ...item,
           value: data.stats.totalEmployees.toLocaleString(),
-          subtext: data.stats.totalGrowth || item.subtext
+          subtext: data.stats.totalGrowth || item.subtext,
         };
       }
       if (item.id === 'present' && data.stats.presentToday !== undefined) {
         return {
           ...item,
           value: data.stats.presentToday.toLocaleString(),
-          subtext: data.stats.presentPercentage || item.subtext
+          subtext: data.stats.presentPercentage || item.subtext,
         };
       }
       if (item.id === 'absent' && data.stats.absentToday !== undefined) {
         return {
           ...item,
           value: data.stats.absentToday.toLocaleString(),
-          subtext: data.stats.absentPercentage || item.subtext
+          subtext: data.stats.absentPercentage || item.subtext,
         };
       }
       if (item.id === 'leave' && data.stats.onLeave !== undefined) {
         return {
           ...item,
           value: data.stats.onLeave.toLocaleString(),
-          subtext: data.stats.leavePercentage || item.subtext
+          subtext: data.stats.leavePercentage || item.subtext,
         };
       }
       if (item.id === 'late' && data.stats.lateToday !== undefined) {
         return {
           ...item,
           value: data.stats.lateToday.toLocaleString(),
-          subtext: data.stats.latePercentage || item.subtext
+          subtext: data.stats.latePercentage || item.subtext,
         };
       }
       if (item.id === 'wfh' && data.stats.workFromHome !== undefined) {
         return {
           ...item,
           value: data.stats.workFromHome.toLocaleString(),
-          subtext: data.stats.wfhPercentage || item.subtext
+          subtext: data.stats.wfhPercentage || item.subtext,
         };
       }
     }
@@ -116,7 +116,7 @@ const Dashboard = () => {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
   });
 
   return (

@@ -11,11 +11,11 @@ export const getTimeGreeting = (name = 'User') => {
   if (hour >= 5 && hour < 12) {
     greeting = 'Good Morning';
     emoji = '🌅';
-    subtitle = "Start your day with productive focus and real-time attendance insights.";
+    subtitle = 'Start your day with productive focus and real-time attendance insights.';
   } else if (hour >= 12 && hour < 17) {
     greeting = 'Good Afternoon';
     emoji = '☀️';
-    subtitle = "Keep up the momentum! Here is your afternoon workforce update.";
+    subtitle = 'Keep up the momentum! Here is your afternoon workforce update.';
   } else if (hour >= 17 && hour < 22) {
     greeting = 'Good Evening';
     emoji = '🌇';
@@ -23,7 +23,7 @@ export const getTimeGreeting = (name = 'User') => {
   } else {
     greeting = 'Good Night';
     emoji = '🌙';
-    subtitle = "Working late? Remember to verify all punches and clock out when done.";
+    subtitle = 'Working late? Remember to verify all punches and clock out when done.';
   }
 
   const firstName = name ? name.split(' ')[0] : 'User';
@@ -32,7 +32,7 @@ export const getTimeGreeting = (name = 'User') => {
     greeting,
     emoji,
     subtitle,
-    title: `${greeting}, ${firstName}! ${emoji}`
+    title: `${greeting}, ${firstName}! ${emoji}`,
   };
 };
 

@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { getAuthMeta } from '../../services/authService';
 import {
-  ShieldCheck,
   User,
   Mail,
   Lock,
@@ -13,14 +12,15 @@ import {
   Clock,
   Eye,
   EyeOff,
-  CheckCircle2,
   ArrowRight,
-  Sparkles,
-  QrCode
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
+import CorporateBrandPanel, { CorporateShieldLogo } from './CorporateBrandPanel';
+import './auth-theme.css';
 
 const GoogleIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24">
+  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
     <path
       fill="#4285F4"
       d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
@@ -130,11 +130,10 @@ const Register = () => {
     setError('');
     setGoogleLoading(true);
     try {
-      // Simulate Google OAuth popup response
       const mockGoogleProfile = {
         email: email ? email.trim().toLowerCase() : `user_${Date.now().toString().slice(-4)}@gmail.com`,
         name: firstName && lastName ? `${firstName} ${lastName}` : 'Google Member',
-        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName || 'G')}&background=2563eb&color=fff`,
+        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName || 'G')}&background=00B8B0&color=041421`,
         googleId: `goog_${Date.now()}`,
         role: role === 'ADMIN_HR' ? 'hr_admin' : 'employee'
       };
@@ -153,128 +152,87 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 relative overflow-hidden py-10">
-      {/* Background glowing orbs */}
-      <div className="absolute top-1/6 left-1/5 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/6 right-1/5 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="corporate-auth-root min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-[#061B2C] py-8 sm:py-12">
+      {/* Background Decorative Gradient Orbs */}
+      <div className="absolute top-1/6 left-1/5 w-[500px] h-[500px] bg-[#00B8B0]/10 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-1/6 right-1/5 w-[550px] h-[550px] bg-[#19D8E5]/10 rounded-full blur-[150px] pointer-events-none" />
 
-      <div className="w-full max-w-5xl bg-white dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10">
-        {/* Left Side: Smart Attendance Branding & System Highlights */}
-        <div className="md:col-span-5 bg-gradient-to-b from-[#1e3a8a] via-[#1e40af] to-[#0f172a] text-white p-6 sm:p-8 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/30 border border-blue-400/40 flex items-center justify-center text-white shadow-inner">
-                <ShieldCheck size={24} />
-              </div>
-              <div>
-                <div className="font-extrabold text-lg leading-tight tracking-tight text-white">SMART HRM</div>
-                <div className="text-[10px] font-bold text-blue-300 tracking-wider uppercase">ATTENDANCE SYSTEM</div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 my-4">
-              <div className="inline-block px-3 py-1 bg-blue-400/20 text-blue-200 border border-blue-400/30 rounded-full text-xs font-bold mb-3 flex items-center gap-1.5 w-fit">
-                <Sparkles size={13} className="text-blue-300" />
-                <span>INSTANT ACCOUNT ACTIVATION</span>
-              </div>
-              <h3 className="font-bold text-sm text-white mb-2">
-                Join Next-Gen Smart Workplace
-              </h3>
-              <p className="text-xs text-blue-100/80 leading-relaxed mb-4">
-                Automated facial & GPS geofencing attendance, digital punch kiosks, live payroll computations, and self-service leaves.
-              </p>
-
-              <div className="space-y-2.5 text-xs text-blue-100/90 pt-3 border-t border-white/10">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                  <span>Real-time Geofenced mobile check-in</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                  <span>Dynamic QR Code scanner support</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                  <span>Automated payslip & leave tracking</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-                  <span>AI-powered absenteeism insights</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-blue-800/60 flex items-center justify-between text-xs font-semibold text-blue-200">
-            <div className="flex items-center gap-1.5">
-              <Clock size={15} className="text-blue-400" />
-              <span>Instant Provisioning</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 size={15} className="text-emerald-400" />
-              <span>256-Bit Encrypted</span>
-            </div>
-          </div>
+      {/* Main Container */}
+      <div className="w-full max-w-5xl bg-[#082B40] rounded-3xl shadow-2xl border border-[#24566B]/80 overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10 corporate-slide-up">
+        {/* Left Section: Option 6 Corporate Architectural Skyscraper & Branding Panel */}
+        <div className="md:col-span-5 flex flex-col">
+          <CorporateBrandPanel isRegister={true} />
         </div>
 
-        {/* Right Side: Registration Form */}
-        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-          <div className="mb-6">
-            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Create Your Account
+        {/* Right Section: Option 6 Clean Corporate Registration Form Card */}
+        <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-[#082B40]">
+          {/* Card Top Branding (visible on small screens / mobile) */}
+          <div className="md:hidden mb-5 flex justify-center pb-3 border-b border-[#24566B]/50">
+            <CorporateShieldLogo size="md" />
+          </div>
+
+          {/* Form Header */}
+          <div className="mb-5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-tight">
+              Create Account
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Sign up to get started with the Smart Attendance portal
+            <p className="text-xs sm:text-sm text-[#A9C4D5] mt-1 font-medium">
+              Fill in your details to get started
             </p>
           </div>
 
           {/* Role Switcher Tabs */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5">
+          <div className="grid grid-cols-2 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1 border border-[#24566B]">
             <button
               type="button"
-              className={`py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
                 role === 'EMPLOYEE'
-                  ? 'bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  ? 'corporate-tab-active font-extrabold'
+                  : 'corporate-tab-inactive'
               }`}
               onClick={() => {
                 setRole('EMPLOYEE');
                 setError('');
               }}
             >
-              👤 Employee Account
+              <span>👤</span>
+              <span className="truncate">Employee Account</span>
             </button>
             <button
               type="button"
-              className={`py-2 text-xs font-bold rounded-lg transition-all ${
+              className={`py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
                 role === 'ADMIN_HR'
-                  ? 'bg-white dark:bg-blue-600 text-blue-600 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  ? 'corporate-tab-active font-extrabold'
+                  : 'corporate-tab-inactive'
               }`}
               onClick={() => {
                 setRole('ADMIN_HR');
                 setError('');
               }}
             >
-              👑 Admin / HR Account
+              <span>👑</span>
+              <span className="truncate">Admin / HR Account</span>
             </button>
           </div>
 
+          {/* Error Alert Box */}
           {error && (
-            <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 px-4 py-2.5 rounded-xl text-xs font-semibold mb-4 animate-shake">
-              {error}
+            <div className="bg-[#F87171]/15 border border-[#F87171]/40 text-[#F87171] px-4 py-2.5 rounded-xl text-xs font-medium mb-4 flex items-center gap-2.5 animate-pop-in">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
+          {/* Registration Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
-            {/* Name Fields */}
+            {/* First Name & Last Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   First Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <User size={15} />
                   </div>
                   <input
@@ -282,17 +240,17 @@ const Register = () => {
                     placeholder="e.g. Alex"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   Last Name
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <User size={15} />
                   </div>
                   <input
@@ -300,21 +258,21 @@ const Register = () => {
                     placeholder="e.g. Rivera"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
               </div>
             </div>
 
-            {/* Email & Phone */}
+            {/* Email Address & Phone Number */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <Mail size={15} />
                   </div>
                   <input
@@ -322,17 +280,17 @@ const Register = () => {
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   Phone Number
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <Phone size={15} />
                   </div>
                   <input
@@ -340,7 +298,7 @@ const Register = () => {
                     placeholder="+1 555 019 9000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                   />
                 </div>
               </div>
@@ -349,14 +307,14 @@ const Register = () => {
             {/* Department, Branch, Shift Mapping */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                  <Building2 size={12} className="text-blue-500" />
+                <label className="block text-[11px] font-bold text-[#A9C4D5] mb-1 flex items-center gap-1">
+                  <Building2 size={12} className="text-[#19D8E5]" />
                   <span>Department</span>
                 </label>
                 <select
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="corporate-select w-full px-2.5 py-2 text-xs rounded-xl"
                 >
                   {meta.departments.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -366,14 +324,14 @@ const Register = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                  <MapPin size={12} className="text-emerald-500" />
+                <label className="block text-[11px] font-bold text-[#A9C4D5] mb-1 flex items-center gap-1">
+                  <MapPin size={12} className="text-[#00B8B0]" />
                   <span>Branch</span>
                 </label>
                 <select
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="corporate-select w-full px-2.5 py-2 text-xs rounded-xl"
                 >
                   {meta.branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -383,14 +341,14 @@ const Register = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                  <Clock size={12} className="text-purple-500" />
+                <label className="block text-[11px] font-bold text-[#A9C4D5] mb-1 flex items-center gap-1">
+                  <Clock size={12} className="text-[#19D8E5]" />
                   <span>Shift</span>
                 </label>
                 <select
                   value={shiftId}
                   onChange={(e) => setShiftId(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="corporate-select w-full px-2.5 py-2 text-xs rounded-xl"
                 >
                   {meta.shifts.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -401,14 +359,14 @@ const Register = () => {
               </div>
             </div>
 
-            {/* Password Fields */}
+            {/* Password & Confirm Password */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <Lock size={15} />
                   </div>
                   <input
@@ -416,24 +374,25 @@ const Register = () => {
                     placeholder="Min 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-9 py-2 text-xs rounded-xl"
                     required
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#6A8EAA] hover:text-[#19D8E5] transition-colors focus:outline-none"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
                     <Lock size={15} />
                   </div>
                   <input
@@ -441,24 +400,26 @@ const Register = () => {
                     placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 dark:text-white transition"
+                    className="corporate-input w-full pl-9 pr-9 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
               </div>
             </div>
 
-            {/* Terms checkbox */}
-            <div className="flex items-center gap-2 pt-1 text-xs">
+            {/* Terms Checkbox */}
+            <div className="flex items-start gap-2.5 pt-1 text-xs">
               <input
                 type="checkbox"
                 id="terms"
                 checked={agreeTerms}
                 onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+                className="corporate-checkbox mt-0.5"
               />
-              <label htmlFor="terms" className="text-slate-600 dark:text-slate-400 text-[11px] cursor-pointer">
-                I agree to the <span className="font-semibold text-blue-600 dark:text-blue-400">Smart HRM Terms of Service</span> and <span className="font-semibold text-blue-600 dark:text-blue-400">Privacy Policy</span>.
+              <label htmlFor="terms" className="text-[#A9C4D5] text-[11px] leading-relaxed cursor-pointer select-none">
+                I agree to the{' '}
+                <span className="font-semibold text-[#19D8E5] hover:underline">Smart Attendance Terms</span> and{' '}
+                <span className="font-semibold text-[#19D8E5] hover:underline">Privacy Policy</span>.
               </label>
             </div>
 
@@ -466,40 +427,55 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="corporate-btn-primary w-full mt-2 py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 tracking-wide font-bold"
             >
               {loading ? (
-                'Creating Account...'
+                <>
+                  <Loader2 size={16} className="animate-spin text-[#041421]" />
+                  <span>Creating Account...</span>
+                </>
               ) : (
                 <>
-                  <span>Complete Registration</span>
+                  <span>Register</span>
                   <ArrowRight size={16} />
                 </>
               )}
             </button>
           </form>
 
-          {/* Divider & Google Sign Up Button Below */}
-          <div className="flex items-center my-3.5 text-xs text-slate-400 dark:text-slate-500">
-            <div className="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
-            <span className="px-3 font-semibold uppercase text-[10px]">Or continue with</span>
-            <div className="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
+          {/* Divider */}
+          <div className="flex items-center my-3.5 text-xs text-[#6A8EAA]">
+            <div className="flex-1 border-t border-[#24566B]/60"></div>
+            <span className="px-3 font-semibold uppercase text-[10px] tracking-wider text-[#A9C4D5]">
+              Or continue with
+            </span>
+            <div className="flex-1 border-t border-[#24566B]/60"></div>
           </div>
 
+          {/* Google Sign-up */}
           <button
             type="button"
             onClick={handleGoogleSignUp}
             disabled={googleLoading}
-            className="w-full py-2.5 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2.5 disabled:opacity-50"
+            className="corporate-btn-secondary w-full py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2.5"
           >
-            <GoogleIcon />
-            <span>{googleLoading ? 'Connecting to Google...' : 'Sign up with Google'}</span>
+            {googleLoading ? (
+              <>
+                <Loader2 size={15} className="animate-spin text-[#19D8E5]" />
+                <span>Connecting to Google...</span>
+              </>
+            ) : (
+              <>
+                <GoogleIcon />
+                <span>Continue with Google</span>
+              </>
+            )}
           </button>
 
           {/* Navigation link to Login */}
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-4 pt-3.5 border-t border-[#24566B]/50 text-center text-xs text-[#A9C4D5]">
             Already have an account?{' '}
-            <Link to="/login" className="font-bold text-blue-600 dark:text-blue-400 hover:underline">
+            <Link to="/login" className="font-bold text-[#19D8E5] hover:text-[#00B8B0] hover:underline transition-colors ml-1">
               Sign In here
             </Link>
           </div>

@@ -8,7 +8,7 @@
   body {
     @apply bg-[#f1f5f9] text-slate-900 font-sans antialiased min-h-screen;
   }
-  
+
   .dark body {
     @apply bg-[#0b0f19] text-slate-100;
   }
@@ -32,24 +32,49 @@
 
 /* Micro animations */
 @keyframes pulse-glow {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
-  50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(37, 99, 235, 0.6); }
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(37, 99, 235, 0.6);
+  }
 }
 
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @keyframes laserScan {
-  0% { top: 5%; }
-  50% { top: 90%; }
-  100% { top: 5%; }
+  0% {
+    top: 5%;
+  }
+  50% {
+    top: 90%;
+  }
+  100% {
+    top: 5%;
+  }
 }
 
 @keyframes radarPulse {
-  0% { transform: scale(0.6); opacity: 1; }
-  100% { transform: scale(1.2); opacity: 0; }
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
 }
 
 .animate-pop-in {

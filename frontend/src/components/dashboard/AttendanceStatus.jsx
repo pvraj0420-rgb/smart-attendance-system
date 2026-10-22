@@ -3,9 +3,11 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 
 const AttendanceStatus = ({ data }) => {
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+    <div className="app-card p-5 flex flex-col justify-between">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">Attendance Status</h3>
+        <h3 className="text-base font-extrabold text-[#082B40] dark:text-white tracking-tight">
+          Attendance Status
+        </h3>
       </div>
 
       <div className="relative w-full h-36 flex items-center justify-center">
@@ -21,14 +23,21 @@ const AttendanceStatus = ({ data }) => {
               dataKey="value"
             >
               {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.name === 'Present' ? '#00B8B0' : entry.color}
+                />
               ))}
             </Pie>
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-sm font-extrabold text-slate-900 dark:text-white leading-tight">1,248</span>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Total</span>
+          <span className="text-sm font-black text-[#082B40] dark:text-white leading-tight">
+            1,248
+          </span>
+          <span className="text-[10px] text-[#53758A] dark:text-[#A9C4D5] font-semibold">
+            Total
+          </span>
         </div>
       </div>
 
@@ -36,10 +45,13 @@ const AttendanceStatus = ({ data }) => {
         {data.map((item, idx) => (
           <div key={idx} className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }}></span>
-              <span className="text-slate-600 dark:text-slate-400 font-medium">{item.name}</span>
+              <span
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: item.name === 'Present' ? '#00B8B0' : item.color }}
+              ></span>
+              <span className="text-[#53758A] dark:text-[#A9C4D5] font-medium">{item.name}</span>
             </div>
-            <span className="font-bold text-slate-900 dark:text-white">{item.percentage}</span>
+            <span className="font-bold text-[#082B40] dark:text-white">{item.percentage}</span>
           </div>
         ))}
       </div>

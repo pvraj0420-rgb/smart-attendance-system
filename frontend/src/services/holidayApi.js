@@ -10,8 +10,8 @@ export const getHolidays = (year = new Date().getFullYear(), params = {}) => {
   return api.get('/holidays', {
     params: {
       year,
-      ...params
-    }
+      ...params,
+    },
   });
 };
 
@@ -39,7 +39,7 @@ export const deleteHoliday = (id) => {
 export const syncHolidays = (year = new Date().getFullYear(), params = {}) => {
   return api.post('/holidays/sync', {
     year,
-    ...params
+    ...params,
   });
 };
 
@@ -49,5 +49,5 @@ export default {
   createCustomHoliday,
   updateHoliday,
   deleteHoliday,
-  syncHolidays
+  syncHolidays,
 };

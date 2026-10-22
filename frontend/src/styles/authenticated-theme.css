@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Smart Attendance — Option 6: Teal-Blue Corporate Theme
+   Reference-Image Design System
+   Strictly scoped to .authenticated-app-root.
+   DOES NOT affect Login or Registration pages.
+   ========================================================================== */
+
+.authenticated-app-root {
+  /* Option 6 — Teal-Blue Corporate (Light Mode) */
+  --app-bg: #f2fafd; /* Light content background */
+  --app-surface: #ffffff; /* White card surface */
+  --app-surface-secondary: #e7f3f8; /* Subtle tinted panel */
+  --app-text: #082b40; /* Primary text on light surfaces */
+  --app-text-muted: #53758a; /* Secondary text */
+  --app-border: #d2e4ee; /* Clean soft border */
+  --app-teal: #00b8b0; /* Primary Teal accent */
+  --app-cyan: #19d8e5; /* Vibrant Cyan accent */
+  --app-accent: #00b8b0; /* Accent brand color */
+  --app-accent-hover: #009e97;
+  --app-accent-light: rgba(0, 184, 176, 0.12);
+  --app-navy-dark: #061b2c; /* Deep navy navigation */
+  --app-navy-surface: #082b40; /* Dark navy surface */
+  --app-navy-border: #24566b; /* Border on dark navy */
+
+  --app-success: #10b981;
+  --app-success-light: rgba(16, 185, 129, 0.12);
+  --app-warning: #f59e0b;
+  --app-warning-light: rgba(245, 158, 11, 0.12);
+  --app-danger: #ef4444;
+  --app-danger-light: rgba(239, 68, 68, 0.12);
+  --app-card-shadow: 0 4px 16px -2px rgba(8, 43, 64, 0.05), 0 2px 6px -1px rgba(8, 43, 64, 0.03);
+
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  font-family:
+    'Plus Jakarta Sans',
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  min-height: 100vh;
+  width: 100%;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Option 6 — Teal-Blue Corporate (Dark Mode) */
+.authenticated-app-root.dark,
+.dark .authenticated-app-root {
+  --app-bg: #061b2c; /* Deep navy background */
+  --app-surface: #082b40; /* Dark navy card surface */
+  --app-surface-secondary: #0b3047; /* Secondary dark surface */
+  --app-text: #f8fafc; /* Primary text on dark surfaces */
+  --app-text-muted: #a9c4d5; /* Secondary text on dark surfaces */
+  --app-border: #24566b; /* Dark navy border */
+  --app-teal: #00b8b0;
+  --app-cyan: #19d8e5;
+  --app-accent: #19d8e5;
+  --app-accent-hover: #15bdc9;
+  --app-accent-light: rgba(25, 216, 229, 0.15);
+  --app-navy-dark: #061b2c;
+  --app-navy-surface: #082b40;
+  --app-navy-border: #24566b;
+
+  --app-success: #10b981;
+  --app-success-light: rgba(16, 185, 129, 0.18);
+  --app-warning: #f59e0b;
+  --app-warning-light: rgba(245, 158, 11, 0.18);
+  --app-danger: #ef4444;
+  --app-danger-light: rgba(239, 68, 68, 0.18);
+  --app-card-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.35), 0 4px 8px -2px rgba(0, 0, 0, 0.25);
+}
+
+/* Option 6 Card Surface Utility */
+.authenticated-app-root .app-card {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--app-card-shadow);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.authenticated-app-root .app-card:hover {
+  border-color: rgba(0, 184, 176, 0.4);
+}
+
+/* Digital Keypad Buttons matching Reference Image */
+.authenticated-app-root .pin-keypad-btn {
+  background-color: var(--app-surface-secondary);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-weight: 700;
+  font-size: 1.15rem;
+  height: 54px;
+  border-radius: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  cursor: pointer;
+}
+
+.authenticated-app-root .pin-keypad-btn:hover {
+  background-color: var(--app-accent-light);
+  border-color: var(--app-teal);
+  color: var(--app-teal);
+  transform: translateY(-1px);
+}
+
+.authenticated-app-root .pin-keypad-btn:active {
+  transform: scale(0.95);
+  background-color: var(--app-teal);
+  color: #ffffff;
+}
+
+/* Status Pill On Duty matching Reference Image */
+.authenticated-app-root .status-pill-onduty {
+  background-color: var(--app-success-light);
+  color: var(--app-success);
+  border: 1px solid var(--app-success);
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Pulse Dot */
+.authenticated-app-root .pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  animation: radarPulse 1.8s infinite;
+}
+
+@keyframes radarPulse {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+    opacity: 0.6;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
+  }
+}
+
+/* Checkmark Pop Animation */
+@keyframes checkmarkPop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.authenticated-app-root .animate-checkmark {
+  animation: checkmarkPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Custom Corporate Scrollbar */
+.authenticated-app-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.authenticated-app-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.authenticated-app-root ::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 9999px;
+}
+
+.authenticated-app-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--app-teal);
+}
+
+/* Mobile Sticky Bottom Navigation matching Option 6 */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background-color: var(--app-surface);
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+  z-index: 40;
+  box-shadow: 0 -4px 16px rgba(6, 27, 44, 0.08);
+}
+
+@media (min-width: 1024px) {
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+.mobile-nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--app-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.mobile-nav-tab:hover,
+.mobile-nav-tab.active {
+  color: var(--app-teal);
+  font-weight: 700;
+}
+
+.mobile-nav-ai-bubble {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00b8b0 0%, #19d8e5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  box-shadow: 0 4px 14px rgba(0, 184, 176, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  margin-top: -16px;
+  color: #ffffff;
+}
+
+.mobile-nav-ai-bubble:active {
+  transform: scale(0.92);
+}

@@ -23,7 +23,11 @@ const RFIDCardModal = ({ isOpen, onClose, onPunchSuccess }) => {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '420px' }}>
+      <div
+        className="modal-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: '420px' }}
+      >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Radio size={20} color="var(--primary)" />
@@ -43,7 +47,9 @@ const RFIDCardModal = ({ isOpen, onClose, onPunchSuccess }) => {
           >
             <div className="rfid-card-visual">
               <CreditCard size={44} color="#ffffff" />
-              <div style={{ color: 'white', marginTop: '8px', fontSize: '0.85rem', fontWeight: 700 }}>
+              <div
+                style={{ color: 'white', marginTop: '8px', fontSize: '0.85rem', fontWeight: 700 }}
+              >
                 {cardNumber}
               </div>
               <div style={{ color: '#93c5fd', fontSize: '0.7rem' }}>SMART HRM NFC BADGE</div>
@@ -52,11 +58,18 @@ const RFIDCardModal = ({ isOpen, onClose, onPunchSuccess }) => {
           </div>
 
           <p style={{ marginTop: '16px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            {tapping ? 'Reading RFID badge...' : success ? 'Badge verified!' : 'Click card above or button below to simulate physical badge tap'}
+            {tapping
+              ? 'Reading RFID badge...'
+              : success
+                ? 'Badge verified!'
+                : 'Click card above or button below to simulate physical badge tap'}
           </p>
         </div>
 
-        <div className="modal-footer" style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+        <div
+          className="modal-footer"
+          style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}
+        >
           <button className="btn-secondary" onClick={onClose}>
             Cancel
           </button>

@@ -131,6 +131,8 @@ router.get('/reports/export', verifyToken, requireAdmin, reportController.export
 router.get('/notifications', verifyToken, notificationController.getAllNotifications);
 router.get('/notifications/my', verifyToken, notificationController.getMyNotifications);
 router.get('/notifications/unread', verifyToken, notificationController.getUnreadNotifications);
+router.get('/notifications/unread-count', verifyToken, notificationController.getUnreadCount);
+router.get('/notifications/validate-employee/:code', verifyToken, notificationController.validateEmployeeCode);
 router.post('/notifications', verifyToken, notificationController.createNotification);
 router.put('/notifications/:id/read', verifyToken, notificationController.markAsRead);
 router.put('/notifications/read-all', verifyToken, notificationController.markAllAsRead);

@@ -35,6 +35,7 @@ import EmployeeDashboard from '../pages/employee/Dashboard';
 import EmployeeAttendance from '../pages/employee/Attendance';
 import EmployeeLeaves from '../pages/employee/Leaves';
 import EmployeeHolidays from '../pages/employee/Holidays';
+import EmployeeNotifications from '../pages/employee/Notifications';
 import EmployeePayroll from '../pages/employee/MyPayroll';
 
 const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
@@ -42,7 +43,16 @@ const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#2563eb' }}>
+      <div
+        style={{
+          display: 'flex',
+          height: '100vh',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: '800',
+          color: '#2563eb',
+        }}
+      >
         Loading Smart HRM...
       </div>
     );
@@ -166,6 +176,7 @@ const AppRoutes = () => {
         <Route path="attendance" element={<EmployeeAttendance />} />
         <Route path="leaves" element={<EmployeeLeaves />} />
         <Route path="holidays" element={<EmployeeHolidays />} />
+        <Route path="notifications" element={<EmployeeNotifications />} />
         <Route path="payroll" element={<EmployeePayroll />} />
         <Route path="profile" element={<CommonProfile />} />
       </Route>

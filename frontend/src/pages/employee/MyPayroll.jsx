@@ -38,7 +38,7 @@ const MyPayroll = () => {
         {payrolls.map((p) => (
           <div
             key={p.id}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            className="app-card p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-4">
@@ -51,34 +51,43 @@ const MyPayroll = () => {
                 <span
                   className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${
                     p.status === 'Paid'
-                      ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                      : 'bg-amber-50 text-amber-600 border-amber-200'
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                      : 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                   }`}
                 >
                   {p.status}
                 </span>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2 text-xs mb-4">
+              <div className="bg-slate-50 dark:bg-[#082B40] border border-slate-100 dark:border-[#24566B] p-4 rounded-xl space-y-2 text-xs mb-4">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Basic Salary:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">₹{parseFloat(p.basic_salary).toLocaleString('en-IN')}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    ₹{parseFloat(p.basic_salary).toLocaleString('en-IN')}
+                  </span>
                 </div>
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                   <span>Overtime Pay ({p.overtime_hours} hrs):</span>
-                  <span className="font-bold">+₹{parseFloat(p.overtime_amount).toLocaleString('en-IN')}</span>
+                  <span className="font-bold">
+                    +₹{parseFloat(p.overtime_amount).toLocaleString('en-IN')}
+                  </span>
                 </div>
-                <div className="flex justify-between text-blue-600 dark:text-blue-400">
+                <div className="flex justify-between text-[#00B8B0]">
                   <span>Performance Bonus:</span>
                   <span className="font-bold">+₹{parseFloat(p.bonus).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-rose-600 dark:text-rose-400">
                   <span>Deductions & Penalties:</span>
                   <span className="font-bold">
-                    -₹{(parseFloat(p.late_penalty || 0) + parseFloat(p.leave_deduction || 0) + parseFloat(p.other_deduction || 0)).toLocaleString('en-IN')}
+                    -₹
+                    {(
+                      parseFloat(p.late_penalty || 0) +
+                      parseFloat(p.leave_deduction || 0) +
+                      parseFloat(p.other_deduction || 0)
+                    ).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 text-sm text-emerald-600 dark:text-emerald-400 font-extrabold">
+                <div className="flex justify-between border-t border-slate-200 dark:border-[#24566B] pt-2 text-sm text-[#00B8B0] font-extrabold">
                   <span>Net Take-Home:</span>
                   <span>₹{parseFloat(p.net_salary).toLocaleString('en-IN')}</span>
                 </div>
@@ -87,7 +96,7 @@ const MyPayroll = () => {
 
             <button
               onClick={() => handleDownload(p)}
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2"
+              className="w-full py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2"
             >
               <Download size={15} />
               <span>Download Payslip PDF</span>

@@ -5,7 +5,7 @@ import {
   getPermissions,
   updateRolePermissions,
   createRole,
-  deleteRole
+  deleteRole,
 } from '../../services/admin/adminService';
 import {
   ShieldCheck,
@@ -32,7 +32,7 @@ import {
   AlertCircle,
   Save,
   RotateCcw,
-  Info
+  Info,
 } from 'lucide-react';
 
 const MODULE_ICONS = {
@@ -46,7 +46,7 @@ const MODULE_ICONS = {
   'AI Analytics': TrendingUp,
   Reports: FileBarChart2,
   Communication: Bell,
-  'System Controls': Settings
+  'System Controls': Settings,
 };
 
 const MODULE_COLORS = {
@@ -60,7 +60,7 @@ const MODULE_COLORS = {
   'AI Analytics': 'from-violet-600 to-purple-800',
   Reports: 'from-sky-600 to-cyan-700',
   Communication: 'from-yellow-600 to-amber-700',
-  'System Controls': 'from-slate-700 to-slate-900'
+  'System Controls': 'from-slate-700 to-slate-900',
 };
 
 const RolesPermissions = () => {
@@ -88,10 +88,7 @@ const RolesPermissions = () => {
   const fetchInitialData = async () => {
     setLoading(true);
     try {
-      const [rolesRes, permsRes] = await Promise.all([
-        getRoles(),
-        getPermissions()
-      ]);
+      const [rolesRes, permsRes] = await Promise.all([getRoles(), getPermissions()]);
 
       const fetchedRoles = rolesRes?.data || [];
       const fetchedPerms = permsRes?.data || { all: [], grouped: {} };
@@ -102,14 +99,14 @@ const RolesPermissions = () => {
 
       if (fetchedRoles.length > 0) {
         // Select Super Admin or first role by default
-        const defaultRole = fetchedRoles.find(r => r.name === 'admin') || fetchedRoles[0];
+        const defaultRole = fetchedRoles.find((r) => r.name === 'admin') || fetchedRoles[0];
         setSelectedRoleId(defaultRole.id);
         setSelectedPermissions(new Set(defaultRole.permission_ids || []));
       }
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to load roles and permissions data',
-        type: 'error'
+        type: 'error',
       });
     } finally {
       setLoading(false);
@@ -166,21 +163,17 @@ const RolesPermissions = () => {
 
       // Update local roles state
       setRoles((prev) =>
-        prev.map((r) =>
-          r.id === selectedRoleId
-            ? { ...r, permission_ids: permissionArray }
-            : r
-        )
+        prev.map((r) => (r.id === selectedRoleId ? { ...r, permission_ids: permissionArray } : r))
       );
 
       setMessage({
         text: res?.message || 'Role permissions successfully saved & applied to the system!',
-        type: 'success'
+        type: 'success',
       });
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to update role permissions.',
-        type: 'error'
+        type: 'error',
       });
     } finally {
       setSaving(false);
@@ -196,7 +189,7 @@ const RolesPermissions = () => {
       const res = await createRole({
         name: newRoleName.trim(),
         description: newRoleDesc.trim(),
-        permission_ids: Array.from(selectedPermissions)
+        permission_ids: Array.from(selectedPermissions),
       });
 
       setShowAddRoleModal(false);
@@ -207,7 +200,7 @@ const RolesPermissions = () => {
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to create role.',
-        type: 'error'
+        type: 'error',
       });
     } finally {
       setCreatingRole(false);
@@ -224,7 +217,7 @@ const RolesPermissions = () => {
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to delete role.',
-        type: 'error'
+        type: 'error',
       });
     }
   };
@@ -234,10 +227,10 @@ const RolesPermissions = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 app-card p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20">
               <ShieldCheck size={24} />
             </div>
             <div>
@@ -255,7 +248,7 @@ const RolesPermissions = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowAddRoleModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
             >
               <Plus size={16} />
               <span>Create Custom Role</span>
@@ -290,7 +283,7 @@ const RolesPermissions = () => {
             SELECT ROLE TO CONFIGURE ({roles.length} ROLES)
           </span>
           <span className="text-xs text-slate-400">
-            Active: <strong className="text-blue-600 dark:text-blue-400">{selectedRole?.name}</strong>
+            Active: <strong className="text-[#00B8B0]">{selectedRole?.name}</strong>
           </span>
         </div>
 
@@ -301,17 +294,19 @@ const RolesPermissions = () => {
             const isHR = role.name === 'hr_admin' || role.name === 'hr_manager';
             const isEmp = role.name === 'employee';
 
-            let badgeColor = 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700';
+            let badgeColor =
+              'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700';
             let roleIcon = <Users size={18} />;
 
             if (isSuper) {
               badgeColor = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
               roleIcon = <ShieldAlert size={18} className="text-amber-500" />;
             } else if (isHR) {
-              badgeColor = 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30';
-              roleIcon = <ShieldCheck size={18} className="text-blue-500" />;
+              badgeColor = 'bg-[#00B8B0]/15 text-[#00B8B0] border-[#00B8B0]/30';
+              roleIcon = <ShieldCheck size={18} className="text-[#00B8B0]" />;
             } else if (isEmp) {
-              badgeColor = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+              badgeColor =
+                'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
               roleIcon = <Users size={18} className="text-emerald-500" />;
             }
 
@@ -321,20 +316,18 @@ const RolesPermissions = () => {
                 onClick={() => handleSelectRole(role)}
                 className={`cursor-pointer rounded-2xl p-4 border transition-all duration-200 relative overflow-hidden ${
                   isSelected
-                    ? 'bg-white dark:bg-slate-800/90 border-blue-600 dark:border-blue-500 ring-2 ring-blue-500/30 shadow-lg'
-                    : 'bg-white/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm'
+                    ? 'app-card border-[#00B8B0] ring-2 ring-[#00B8B0]/30 shadow-lg'
+                    : 'app-card opacity-85 hover:opacity-100 hover:shadow-sm'
                 }`}
               >
                 {isSelected && (
-                  <div className="absolute top-0 right-0 w-8 h-8 bg-blue-600 text-white flex items-center justify-center rounded-bl-xl shadow-xs">
+                  <div className="absolute top-0 right-0 w-8 h-8 bg-[#00B8B0] text-white flex items-center justify-center rounded-bl-xl shadow-xs">
                     <Check size={14} />
                   </div>
                 )}
 
                 <div className="flex items-center gap-3 mb-2">
-                  <div className={`p-2.5 rounded-xl border ${badgeColor}`}>
-                    {roleIcon}
-                  </div>
+                  <div className={`p-2.5 rounded-xl border ${badgeColor}`}>{roleIcon}</div>
                   <div>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-white capitalize">
                       {role.name.replace(/_/g, ' ')}
@@ -374,15 +367,15 @@ const RolesPermissions = () => {
 
       {/* Permissions Configuration Area */}
       {selectedRole && (
-        <div className="bg-white dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 space-y-6">
+        <div className="app-card shadow-sm p-6 space-y-6">
           {/* Active Role Control Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#24566B]">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Configuring Permissions For:
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/30">
                   {selectedRole.name.replace(/_/g, ' ')}
                 </span>
               </div>
@@ -395,7 +388,7 @@ const RolesPermissions = () => {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setSelectedPermissions(new Set(selectedRole.permission_ids || []))}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-[#0B3047] hover:bg-slate-200 dark:hover:bg-[#082B40] text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition"
               >
                 <RotateCcw size={14} />
                 <span>Reset</span>
@@ -405,7 +398,7 @@ const RolesPermissions = () => {
                 <button
                   onClick={handleSavePermissions}
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-2 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
                 >
                   <Save size={15} />
                   <span>{saving ? 'Saving...' : 'Save Role Permissions'}</span>
@@ -420,12 +413,8 @@ const RolesPermissions = () => {
               const Icon = MODULE_ICONS[moduleName] || Layers;
               const gradient = MODULE_COLORS[moduleName] || 'from-slate-700 to-slate-900';
 
-              const allModuleSelected = modulePerms.every((p) =>
-                selectedPermissions.has(p.id)
-              );
-              const someModuleSelected = modulePerms.some((p) =>
-                selectedPermissions.has(p.id)
-              );
+              const allModuleSelected = modulePerms.every((p) => selectedPermissions.has(p.id));
+              const someModuleSelected = modulePerms.some((p) => selectedPermissions.has(p.id));
 
               return (
                 <div
@@ -446,7 +435,8 @@ const RolesPermissions = () => {
                             {moduleName}
                           </h4>
                           <span className="text-[10px] text-slate-400 font-semibold">
-                            {modulePerms.filter((p) => selectedPermissions.has(p.id)).length} / {modulePerms.length} Active
+                            {modulePerms.filter((p) => selectedPermissions.has(p.id)).length} /{' '}
+                            {modulePerms.length} Active
                           </span>
                         </div>
                       </div>
@@ -502,7 +492,11 @@ const RolesPermissions = () => {
                                   {perm.name.replace(/_/g, ' ')}
                                 </span>
                                 {isSystemRestricted && (
-                                  <Lock size={11} className="text-amber-500 shrink-0" title="Super Admin Policy" />
+                                  <Lock
+                                    size={11}
+                                    className="text-amber-500 shrink-0"
+                                    title="Super Admin Policy"
+                                  />
                                 )}
                               </div>
                               <p className="text-[11px] text-slate-400 dark:text-slate-400 leading-tight mt-0.5">
@@ -523,11 +517,11 @@ const RolesPermissions = () => {
 
       {/* Add Custom Role Modal */}
       {showAddRoleModal && (
-        <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="app-card shadow-2xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24566B]">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-blue-600/10 text-blue-600">
+                <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
                   <ShieldCheck size={20} />
                 </div>
                 <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
@@ -553,7 +547,7 @@ const RolesPermissions = () => {
                   placeholder="e.g. branch_supervisor, payroll_officer"
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#082B40] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30"
                 />
               </div>
 
@@ -566,27 +560,30 @@ const RolesPermissions = () => {
                   placeholder="Describe the responsibilities and scope of this role..."
                   value={newRoleDesc}
                   onChange={(e) => setNewRoleDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#082B40] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30"
                 />
               </div>
 
-              <div className="flex items-start gap-2.5 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-xl text-xs text-blue-700 dark:text-blue-300">
-                <Info size={16} className="shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
-                <span>The new role will inherit the currently selected permissions ({selectedPermissions.size} items). You can further customize it at any time.</span>
+              <div className="flex items-start gap-2.5 p-3 bg-[#00B8B0]/10 border border-[#00B8B0]/30 rounded-xl text-xs text-teal-800 dark:text-teal-200">
+                <Info size={16} className="shrink-0 text-[#00B8B0] mt-0.5" />
+                <span>
+                  The new role will inherit the currently selected permissions (
+                  {selectedPermissions.size} items). You can further customize it at any time.
+                </span>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowAddRoleModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#082B40] rounded-xl transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingRole}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md transition active:scale-95 disabled:opacity-50"
+                  className="px-5 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white font-extrabold text-xs rounded-xl shadow-md transition active:scale-95 disabled:opacity-50"
                 >
                   {creatingRole ? 'Creating...' : 'Create Role'}
                 </button>

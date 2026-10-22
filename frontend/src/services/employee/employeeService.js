@@ -45,3 +45,24 @@ export const sendAIChatQuery = async (query) => {
   const response = await api.post('/ai/chat', { query });
   return response.data;
 };
+
+// Notifications
+export const getMyNotifications = async (params = {}) => {
+  const response = await api.get('/notifications/my', { params });
+  return response.data;
+};
+
+export const getUnreadNotificationCount = async () => {
+  const response = await api.get('/notifications/unread-count');
+  return response.data;
+};
+
+export const markNotificationRead = async (id) => {
+  const response = await api.put(`/notifications/${id}/read`);
+  return response.data;
+};
+
+export const markAllNotificationsRead = async () => {
+  const response = await api.put('/notifications/read-all');
+  return response.data;
+};

@@ -242,13 +242,38 @@ export const getLoginLogs = async () => {
 };
 
 // Notifications & Announcements
-export const getNotifications = async () => {
-  const response = await api.get('/admin/notifications');
+export const getNotifications = async (params = {}) => {
+  const response = await api.get('/admin/notifications', { params });
+  return response.data;
+};
+
+export const getMyNotifications = async (params = {}) => {
+  const response = await api.get('/notifications/my', { params });
+  return response.data;
+};
+
+export const getUnreadNotificationCount = async () => {
+  const response = await api.get('/notifications/unread-count');
+  return response.data;
+};
+
+export const validateEmployeeCode = async (code) => {
+  const response = await api.get(`/notifications/validate-employee/${encodeURIComponent(code)}`);
   return response.data;
 };
 
 export const createNotification = async (data) => {
   const response = await api.post('/admin/notifications', data);
+  return response.data;
+};
+
+export const markNotificationRead = async (id) => {
+  const response = await api.put(`/notifications/${id}/read`);
+  return response.data;
+};
+
+export const markAllNotificationsRead = async () => {
+  const response = await api.put('/notifications/read-all');
   return response.data;
 };
 
@@ -268,8 +293,8 @@ export const triggerScheduler = async (type) => {
     type === 'late'
       ? '/admin/scheduler/mark-late'
       : type === 'cutoff'
-      ? '/admin/scheduler/cutoff-absent'
-      : '/admin/scheduler/calc-hours';
+        ? '/admin/scheduler/cutoff-absent'
+        : '/admin/scheduler/calc-hours';
   const response = await api.post(endpoint);
   return response.data;
 };
@@ -307,9 +332,7 @@ export const getRolePermissions = async (roleId) => {
 
 export const updateRolePermissions = async (roleId, permissionIds) => {
   const response = await api.put(`/admin/roles/${roleId}/permissions`, {
-    permission_ids: permissionIds
+    permission_ids: permissionIds,
   });
   return response.data;
 };
-
-

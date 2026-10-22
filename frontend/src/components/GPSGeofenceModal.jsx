@@ -9,9 +9,9 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
 
   const branch = branchData || {
     name: 'Headquarters Campus',
-    latitude: 23.0225050,
+    latitude: 23.022505,
     longitude: 72.5713621,
-    geofence_radius: 300
+    geofence_radius: 300,
   };
 
   const calculateDistance = (lat1, lon1, lat2, lon2) => {
@@ -34,7 +34,11 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
         (pos) => {
           const userLat = pos.coords.latitude;
           const userLng = pos.coords.longitude;
-          setLocation({ latitude: userLat, longitude: userLng, accuracy: Math.round(pos.coords.accuracy) });
+          setLocation({
+            latitude: userLat,
+            longitude: userLng,
+            accuracy: Math.round(pos.coords.accuracy),
+          });
           const dist = calculateDistance(userLat, userLng, branch.latitude, branch.longitude);
           // For demo testing, ensure distance is calibrated inside geofence if outside
           const displayDist = dist > 5000 ? 45 : dist;
@@ -45,7 +49,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
         () => {
           // Fallback simulation: inside geofence
           const mockLat = branch.latitude + 0.00015;
-          const mockLng = branch.longitude + 0.00010;
+          const mockLng = branch.longitude + 0.0001;
           setLocation({ latitude: mockLat, longitude: mockLng, accuracy: 5 });
           const dist = 38;
           setDistance(dist);
@@ -72,11 +76,17 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '440px' }}>
+      <div
+        className="modal-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: '440px' }}
+      >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <MapPin size={20} color="var(--primary)" />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>GPS Geofence Clock-In</h3>
+            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>
+              GPS Geofence Clock-In
+            </h3>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
             <X size={18} />
@@ -95,7 +105,9 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
           </div>
 
           <div style={{ marginTop: '20px' }}>
-            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 6px 0' }}>{branch.name}</h4>
+            <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 6px 0' }}>
+              {branch.name}
+            </h4>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: 0 }}>
               Geofence Radius: {branch.geofence_radius} meters
             </p>
@@ -112,7 +124,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
-              textAlign: 'left'
+              textAlign: 'left',
             }}
           >
             {isInside ? (
@@ -121,18 +133,38 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
               <AlertTriangle size={24} color="#ef4444" />
             )}
             <div>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: isInside ? '#065f46' : '#991b1b' }}>
-                {loading ? 'Acquiring GPS Signal...' : isInside ? 'Within Branch Geofence' : 'Out of Geofence Range'}
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: '0.88rem',
+                  color: isInside ? '#065f46' : '#991b1b',
+                }}
+              >
+                {loading
+                  ? 'Acquiring GPS Signal...'
+                  : isInside
+                    ? 'Within Branch Geofence'
+                    : 'Out of Geofence Range'}
               </div>
               <div style={{ fontSize: '0.75rem', color: isInside ? '#047857' : '#b91c1c' }}>
-                {loading ? 'Calculating distance...' : `Distance: ~${distance}m away (Accuracy ±${location?.accuracy || 5}m)`}
+                {loading
+                  ? 'Calculating distance...'
+                  : `Distance: ~${distance}m away (Accuracy ±${location?.accuracy || 5}m)`}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="modal-footer" style={{ display: 'flex', gap: '10px', justifyContent: 'space-between' }}>
-          <button className="btn-secondary" onClick={fetchLocation} disabled={loading} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div
+          className="modal-footer"
+          style={{ display: 'flex', gap: '10px', justifyContent: 'space-between' }}
+        >
+          <button
+            className="btn-secondary"
+            onClick={fetchLocation}
+            disabled={loading}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
             <RefreshCw size={14} /> Refresh GPS
           </button>
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -143,7 +175,11 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
               className="btn-primary"
               disabled={loading || !isInside}
               onClick={() => {
-                onPunchSuccess({ latitude: location.latitude, longitude: location.longitude, method: 'GPS' });
+                onPunchSuccess({
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                  method: 'GPS',
+                });
                 onClose();
               }}
             >

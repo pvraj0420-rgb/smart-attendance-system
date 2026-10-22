@@ -43,7 +43,9 @@ const Leaves = () => {
   };
 
   const filtered = leaves.filter((lv) => {
-    const matchesSearch = `${lv.name} ${lv.department} ${lv.leaveType}`.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = `${lv.name} ${lv.department} ${lv.leaveType}`
+      .toLowerCase()
+      .includes(search.toLowerCase());
     const matchesStatus = filterStatus === 'ALL' || lv.status === filterStatus;
     return matchesSearch && matchesStatus;
   });
@@ -51,13 +53,13 @@ const Leaves = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'Approved':
-        return 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800';
+        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
       case 'Pending':
-        return 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-800';
+        return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30';
       case 'Rejected':
-        return 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800';
+        return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30';
       default:
-        return 'bg-slate-50 text-slate-600 border-slate-200';
+        return 'bg-slate-500/10 text-slate-600 border border-slate-500/30';
     }
   };
 
@@ -65,47 +67,25 @@ const Leaves = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           Leave Management
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Review employee leave applications, approve time-off, and track organizational quotas.
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A9C4D5] mt-0.5">
+          Review, approve, and audit paid and unpaid leave applications across company departments.
         </p>
       </div>
 
-      {/* Quota Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {leaveTypes.map((lt, idx) => {
-          const colors = [
-            'text-blue-600 dark:text-blue-400',
-            'text-emerald-600 dark:text-emerald-400',
-            'text-purple-600 dark:text-purple-400',
-            'text-rose-600 dark:text-rose-400',
-            'text-amber-600 dark:text-amber-400'
-          ];
-          const colorClass = colors[idx % colors.length];
-          return (
-            <div key={lt.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-              <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{lt.name}</div>
-              <div className={`text-xl font-extrabold mt-1 ${colorClass}`}>
-                {lt.default_days} Days / yr
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Filter Bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+      {/* Filter & Search Bar */}
+      <div className="app-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {['ALL', 'Pending', 'Approved', 'Rejected'].map((st) => (
             <button
               key={st}
               onClick={() => setFilterStatus(st)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 filterStatus === st
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  ? 'bg-[#00B8B0] text-white shadow-md shadow-[#00B8B0]/20'
+                  : 'bg-slate-100 dark:bg-[#061B2C] text-slate-600 dark:text-[#A9C4D5] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {st}
@@ -114,13 +94,13 @@ const Leaves = () => {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-[#6A8EAA]">
             <Search size={14} />
           </div>
           <input
             type="text"
             placeholder="Search by staff name or leave type..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0] text-slate-900 dark:text-white"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -128,20 +108,20 @@ const Leaves = () => {
       </div>
 
       {/* Leaves Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+      <div className="app-card p-5 overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3.5 font-semibold text-left">Employee</th>
-              <th className="pb-3.5 font-semibold text-left">Leave Type</th>
-              <th className="pb-3.5 font-semibold text-center">Duration</th>
-              <th className="pb-3.5 font-semibold text-center">Days</th>
-              <th className="pb-3.5 font-semibold text-left">Reason</th>
-              <th className="pb-3.5 font-semibold text-center">Status</th>
-              <th className="pb-3.5 font-semibold text-right">Action</th>
+            <tr className="text-slate-400 dark:text-[#A9C4D5] font-semibold border-b border-slate-100 dark:border-[#24566B]/50">
+              <th className="pb-3.5 font-bold text-left">Employee</th>
+              <th className="pb-3.5 font-bold text-left">Leave Type</th>
+              <th className="pb-3.5 font-bold text-center">Duration</th>
+              <th className="pb-3.5 font-bold text-center">Days</th>
+              <th className="pb-3.5 font-bold text-left">Reason</th>
+              <th className="pb-3.5 font-bold text-center">Status</th>
+              <th className="pb-3.5 font-bold text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <tbody className="divide-y divide-slate-100 dark:divide-[#24566B]/30">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
@@ -150,28 +130,46 @@ const Leaves = () => {
               </tr>
             ) : (
               filtered.map((lv) => (
-                <tr key={lv.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                <tr
+                  key={lv.id}
+                  className="hover:bg-slate-50/60 dark:hover:bg-[#061B2C]/50 transition"
+                >
                   <td className="py-3.5 align-middle">
                     <div className="flex items-center gap-3">
                       <img
-                        src={lv.avatar}
+                        src={
+                          lv.avatar ||
+                          `https://ui-avatars.com/api/?name=${encodeURIComponent(lv.name || 'Staff')}&background=082B40&color=19D8E5`
+                        }
                         alt=""
-                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                        className="w-8 h-8 rounded-full object-cover border border-[#00B8B0]/30 shrink-0"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white leading-tight">{lv.name}</div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">{lv.department}</div>
+                        <div className="font-bold text-slate-900 dark:text-white leading-tight">
+                          {lv.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-[#A9C4D5]">
+                          {lv.department}
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3.5 align-middle font-bold text-slate-800 dark:text-slate-200">{lv.leaveType}</td>
-                  <td className="py-3.5 align-middle text-center text-slate-600 dark:text-slate-400 font-medium">
-                    {lv.from} <span className="text-slate-400">to</span> {lv.to}
+                  <td className="py-3.5 align-middle font-bold text-slate-800 dark:text-slate-200">
+                    {lv.leaveType}
                   </td>
-                  <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">{lv.total_days} day(s)</td>
-                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400 max-w-[200px] truncate">{lv.reason}</td>
+                  <td className="py-3.5 align-middle text-center text-slate-600 dark:text-[#A9C4D5] font-medium">
+                    {lv.from} <span className="text-slate-400 dark:text-[#6A8EAA]">to</span> {lv.to}
+                  </td>
+                  <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">
+                    {lv.total_days} day(s)
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-[#A9C4D5] max-w-[200px] truncate">
+                    {lv.reason}
+                  </td>
                   <td className="py-3.5 align-middle text-center">
-                    <span className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(lv.status)}`}>
+                    <span
+                      className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md ${getStatusBadge(lv.status)}`}
+                    >
                       {lv.status}
                     </span>
                   </td>
@@ -186,7 +184,7 @@ const Leaves = () => {
                         </button>
                         <button
                           onClick={() => setRejectionModal({ open: true, id: lv.id, reason: '' })}
-                          className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-lg font-bold text-[11px] transition"
+                          className="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 rounded-lg font-bold text-[11px] transition"
                         >
                           Reject
                         </button>
@@ -205,18 +203,20 @@ const Leaves = () => {
       {/* Reject Modal */}
       {rejectionModal.open && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4"
           onClick={() => setRejectionModal({ open: false, id: null, reason: '' })}
         >
           <div
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl relative animate-pop-in"
+            className="app-card p-6 w-full max-w-sm shadow-2xl relative animate-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Reject Leave Request</h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]/50">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Reject Leave Request
+              </h3>
               <button
                 onClick={() => setRejectionModal({ open: false, id: null, reason: '' })}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
               >
                 <X size={18} />
               </button>
@@ -229,17 +229,17 @@ const Leaves = () => {
               <textarea
                 rows={3}
                 placeholder="Specify reason for audit logs..."
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0] text-slate-900 dark:text-white"
                 value={rejectionModal.reason}
                 onChange={(e) => setRejectionModal({ ...rejectionModal, reason: e.target.value })}
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#24566B]/50">
               <button
                 type="button"
                 onClick={() => setRejectionModal({ open: false, id: null, reason: '' })}
-                className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-[#A9C4D5] hover:bg-slate-100 dark:hover:bg-[#061B2C] rounded-xl transition"
               >
                 Cancel
               </button>

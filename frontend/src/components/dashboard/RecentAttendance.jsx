@@ -18,12 +18,14 @@ const RecentAttendance = ({ data }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+    <div className="app-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">Recent Attendance</h3>
+        <h3 className="text-base font-extrabold text-[#082B40] dark:text-white tracking-tight">
+          Recent Attendance
+        </h3>
         <button
           onClick={() => navigate('/admin/attendance')}
-          className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-xs font-bold text-[#00B8B0] hover:underline"
         >
           View All
         </button>
@@ -32,7 +34,7 @@ const RecentAttendance = ({ data }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
+            <tr className="text-[#53758A] dark:text-[#A9C4D5] font-semibold border-b border-[#D2E4EE] dark:border-[#24566B]">
               <th className="pb-3.5 font-semibold text-left">Employee</th>
               <th className="pb-3.5 font-semibold text-left">Check In</th>
               <th className="pb-3.5 font-semibold text-left">Check Out</th>
@@ -40,8 +42,8 @@ const RecentAttendance = ({ data }) => {
               <th className="pb-3.5 font-semibold text-center">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {(!data || data.length === 0) ? (
+          <tbody className="divide-y divide-[#D2E4EE]/60 dark:divide-[#24566B]/60">
+            {!data || data.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-6 text-center text-slate-400 font-medium">
                   No attendance records logged today yet.
@@ -49,7 +51,10 @@ const RecentAttendance = ({ data }) => {
               </tr>
             ) : (
               data.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                <tr
+                  key={row.id}
+                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition"
+                >
                   <td className="py-2.5 align-middle">
                     <div className="flex items-center gap-2.5">
                       <img
@@ -60,9 +65,15 @@ const RecentAttendance = ({ data }) => {
                       <span className="font-bold text-slate-900 dark:text-white">{row.name}</span>
                     </div>
                   </td>
-                  <td className="py-2.5 align-middle text-slate-900 dark:text-white font-extrabold">{row.checkIn}</td>
-                  <td className="py-2.5 align-middle text-slate-600 dark:text-slate-300 font-medium">{row.checkOut}</td>
-                  <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium">{row.hours}</td>
+                  <td className="py-2.5 align-middle text-slate-900 dark:text-white font-extrabold">
+                    {row.checkIn}
+                  </td>
+                  <td className="py-2.5 align-middle text-slate-600 dark:text-slate-300 font-medium">
+                    {row.checkOut}
+                  </td>
+                  <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium">
+                    {row.hours}
+                  </td>
                   <td className="py-2.5 align-middle text-center">
                     <span
                       className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getStatusBadge(

@@ -15,7 +15,7 @@ import {
   Calendar,
   ShieldCheck,
   DollarSign,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import { sendAIChatQuery } from '../services/admin/adminService';
@@ -34,7 +34,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
     sender: 'ai',
     text: `Hello **${user?.name || 'there'}**! 👋 I am your **Smart HRM AI Copilot**.\n\nI have direct real-time access to attendance metrics, shift policies, leave balances, upcoming holidays, and overtime analytics.\n\nHow can I help you today?`,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    category: 'WELCOME'
+    category: 'WELCOME',
   };
 
   const [messages, setMessages] = useState([initialWelcomeMessage]);
@@ -80,7 +80,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
       id: `user-${Date.now()}`,
       sender: 'user',
       text: trimmed,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
@@ -89,7 +89,8 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
 
     try {
       const res = await sendAIChatQuery(trimmed);
-      const aiReply = res?.data?.reply || res?.reply || 'I analyzed the system data and updated your query.';
+      const aiReply =
+        res?.data?.reply || res?.reply || 'I analyzed the system data and updated your query.';
       const category = res?.data?.category || res?.category || 'GENERAL';
 
       const aiMsg = {
@@ -97,7 +98,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
         sender: 'ai',
         text: aiReply,
         category,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err) {
@@ -107,7 +108,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
         sender: 'ai',
         text: '⚠️ I encountered an issue retrieving real-time data from the server. Please check your backend connection or try asking again.',
         category: 'ERROR',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -122,8 +123,8 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
         sender: 'ai',
         text: `Chat cleared! What else would you like to explore, **${user?.name || 'User'}**?`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        category: 'WELCOME'
-      }
+        category: 'WELCOME',
+      },
     ]);
   };
 
@@ -134,12 +135,12 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
   };
 
   const quickPrompts = [
-    { text: "Who is absent today?", icon: AlertCircle, label: "Absentees" },
-    { text: "How many leaves do I have?", icon: Calendar, label: "Leave Balance" },
-    { text: "When is the next holiday?", icon: Clock, label: "Next Holiday" },
-    { text: "Show late arrival trends", icon: Clock, label: "Late Arrivals" },
-    { text: "What is the GPS Geofence radius?", icon: ShieldCheck, label: "GPS Policy" },
-    { text: "How is overtime calculated?", icon: DollarSign, label: "Overtime" }
+    { text: 'Who is absent today?', icon: AlertCircle, label: 'Absentees' },
+    { text: 'How many leaves do I have?', icon: Calendar, label: 'Leave Balance' },
+    { text: 'When is the next holiday?', icon: Clock, label: 'Next Holiday' },
+    { text: 'Show late arrival trends', icon: Clock, label: 'Late Arrivals' },
+    { text: 'What is the GPS Geofence radius?', icon: ShieldCheck, label: 'GPS Policy' },
+    { text: 'How is overtime calculated?', icon: DollarSign, label: 'Overtime' },
   ];
 
   return (
@@ -258,7 +259,11 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
                 >
                   {isUser ? (
                     user?.photo ? (
-                      <img src={user.photo} alt="" className="w-full h-full rounded-xl object-cover" />
+                      <img
+                        src={user.photo}
+                        alt=""
+                        className="w-full h-full rounded-xl object-cover"
+                      />
                     ) : (
                       <User size={16} />
                     )
@@ -282,7 +287,14 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
                       <p key={lIdx} className={lIdx > 0 ? 'mt-2' : ''}>
                         {line.split('**').map((chunk, cIdx) =>
                           cIdx % 2 === 1 ? (
-                            <strong key={cIdx} className={isUser ? 'text-white underline decoration-white/40' : 'text-blue-600 dark:text-blue-400 font-extrabold'}>
+                            <strong
+                              key={cIdx}
+                              className={
+                                isUser
+                                  ? 'text-white underline decoration-white/40'
+                                  : 'text-blue-600 dark:text-blue-400 font-extrabold'
+                              }
+                            >
                               {chunk}
                             </strong>
                           ) : (
@@ -335,9 +347,18 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
                 <Bot size={17} className="animate-spin" />
               </div>
               <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl rounded-tl-none p-3.5 shadow-xs flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                <span className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                <span className="w-2 h-2 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                <span
+                  className="w-2 h-2 rounded-full bg-blue-600 animate-bounce"
+                  style={{ animationDelay: '0ms' }}
+                ></span>
+                <span
+                  className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce"
+                  style={{ animationDelay: '150ms' }}
+                ></span>
+                <span
+                  className="w-2 h-2 rounded-full bg-purple-600 animate-bounce"
+                  style={{ animationDelay: '300ms' }}
+                ></span>
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-medium ml-1">
                   AI is analyzing records...
                 </span>
@@ -378,7 +399,9 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
 
           <div className="flex items-center justify-between text-[10px] text-slate-400 mt-2 px-1">
             <span>Powered by Smart HRM Real-Time Engine</span>
-            <span className="hidden sm:inline">Press <strong>Enter ↵</strong> to send</span>
+            <span className="hidden sm:inline">
+              Press <strong>Enter ↵</strong> to send
+            </span>
           </div>
         </div>
       </div>

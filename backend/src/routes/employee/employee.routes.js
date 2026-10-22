@@ -50,6 +50,7 @@ router.get('/payroll/my', payrollController.getMyPayroll);
 // Notifications
 router.get('/notifications/my', notificationController.getMyNotifications);
 router.get('/notifications/unread', notificationController.getUnreadNotifications);
+router.get('/notifications/unread-count', notificationController.getUnreadCount);
 router.put('/notifications/:id/read', notificationController.markAsRead);
 router.put('/notifications/read-all', notificationController.markAllAsRead);
 

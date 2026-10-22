@@ -63,18 +63,32 @@ class HolidayService {
       await this.synchronizeCalendarHolidays(year, country, region);
     }
 
-    // 3. Retrieve all active holidays (both synchronized public holidays + custom company holidays)
-    const holidays = await Holiday.findAll({
-      where: {
-        holiday_date: {
-          [Op.between]: [startDate, endDate]
-        },
-        [Op.or]: [
-          { country, calendar_region: region },
-          { is_custom: true } // Always include company custom holidays
-        ],
-        status: 'ACTIVE'
+    // 3. Retrieve all active holidays (synchronized public holidays + custom company holidays + global observances)
+    const whereClause = {
+      holiday_date: {
+        [Op.between]: [startDate, endDate]
       },
+      status: 'ACTIVE'
+    };
+
+    if (options.scope && options.scope !== 'ALL') {
+      whereClause.scope = options.scope;
+    }
+
+    if (options.category && options.category !== 'ALL') {
+      whereClause.category = options.category;
+    }
+
+    if (!options.scope || options.scope === 'ALL') {
+      whereClause[Op.or] = [
+        { country, calendar_region: region },
+        { country: 'GLOBAL' },
+        { is_custom: true }
+      ];
+    }
+
+    const holidays = await Holiday.findAll({
+      where: whereClause,
       order: [['holiday_date', 'ASC']]
     });
 
@@ -97,6 +111,15 @@ class HolidayService {
         month: h.month || monthShort,
         description: h.description,
         type: h.type || 'Public Holiday',
+        category: h.category || 'Public Holiday',
+        scope: h.scope || 'State / Province',
+        state: h.state,
+        region_city: h.region_city,
+        classification: h.classification || 'FIXED',
+        verification_status: h.verification_status || 'VERIFIED',
+        publish_status: h.publish_status || 'PUBLISHED',
+        announced: Boolean(h.announced),
+        announced_at: h.announced_at,
         source: h.source || 'calendar_provider',
         country: h.country || country,
         region: h.calendar_region || region,
@@ -142,9 +165,14 @@ class HolidayService {
             day_name: item.day_name,
             month: item.month,
             type: item.type,
+            category: item.type === 'National Holiday' ? 'National Holiday' : 'Public Holiday',
+            scope: item.type === 'National Holiday' ? 'Country' : 'State / Province',
             source: 'calendar_provider',
             country: item.country,
             calendar_region: item.calendar_region,
+            classification: 'VARIABLE',
+            verification_status: 'VERIFIED',
+            publish_status: 'PUBLISHED',
             is_optional: Boolean(item.is_optional),
             is_custom: false,
             description: item.description || item.name,
@@ -163,10 +191,27 @@ class HolidayService {
   }
 
   /**
-   * Add custom company-specific holiday (HR/Admin only)
+   * Add custom or international holiday (HR/Admin only)
    */
-  async createCustomHoliday(data) {
-    const { name, holiday_date, type, description, is_optional, country, region } = data;
+  async createCustomHoliday(data, creator = null) {
+    const {
+      name,
+      holiday_date,
+      type,
+      category,
+      scope,
+      state,
+      region_city,
+      classification,
+      verification_status,
+      publish_status,
+      description,
+      is_optional,
+      country,
+      region,
+      broadcast_notification
+    } = data;
+
     if (!name || !holiday_date) {
       throw { status: 400, message: 'Holiday name and date are required.' };
     }
@@ -180,25 +225,91 @@ class HolidayService {
     const dayNum = isNaN(d.getTime()) ? '' : String(d.getDate()).padStart(2, '0');
     const monthShort = isNaN(d.getTime()) ? '' : months[d.getMonth()];
 
-    return await Holiday.create({
+    const holidayCountry = scope === 'Global / International' ? 'GLOBAL' : (country ? String(country).toUpperCase() : config.country);
+    const holidayRegion = scope === 'Global / International' ? 'ALL' : (region ? String(region).toUpperCase() : config.region);
+
+    const holiday = await Holiday.create({
       name: String(name).trim(),
       holiday_date,
       day: dayNum,
       day_name: dayName,
       month: monthShort,
       type: type || 'Company Holiday',
-      source: 'company',
-      country: country ? String(country).toUpperCase() : config.country,
-      calendar_region: region ? String(region).toUpperCase() : config.region,
-      is_optional: Boolean(is_optional),
+      category: category || 'Company Holiday',
+      scope: scope || 'State / Province',
+      state: state || null,
+      region_city: region_city || null,
+      classification: classification || 'FIXED',
+      verification_status: verification_status || 'VERIFIED',
+      publish_status: publish_status || 'PUBLISHED',
+      source: scope === 'Global / International' ? 'un_observance' : 'company',
+      country: holidayCountry,
+      calendar_region: holidayRegion,
+      is_optional: category === 'International Observance' ? true : Boolean(is_optional),
       is_custom: true,
       description: description || 'Company Custom Holiday',
       status: 'ACTIVE'
     });
+
+    if (broadcast_notification && holiday.publish_status === 'PUBLISHED') {
+      await this.broadcastHolidayAnnouncement(holiday, creator);
+    }
+
+    return holiday;
   }
 
   /**
-   * Check if a given date is an official active holiday (used by attendance engine)
+   * Broadcast an announcement notification for an approved holiday to active employees
+   */
+  async broadcastHolidayAnnouncement(holiday, creator = null) {
+    try {
+      if (!holiday) return;
+
+      const senderId = creator?.id || null;
+      const senderName = creator?.name || 'HR Management';
+      const senderRole = creator?.role === 'admin' ? 'ADMIN' : (creator?.role === 'hr_admin' ? 'HR' : 'ADMIN');
+
+      const title = `📅 Holiday Announcement: ${holiday.name}`;
+      const message = `Official holiday notice: ${holiday.name} is scheduled on ${holiday.holiday_date} (${holiday.day_name || ''}). Category: ${holiday.category || holiday.type}. ${holiday.description || ''}`;
+
+      // Check if already announced to avoid duplicates
+      const existing = await Notification.findOne({
+        where: {
+          title,
+          related_id: holiday.id,
+          category: 'HOLIDAY'
+        }
+      });
+
+      if (!existing) {
+        await Notification.create({
+          title,
+          message,
+          type: 'HOLIDAY',
+          category: 'HOLIDAY',
+          priority: 'NORMAL',
+          target_type: 'ALL_EMPLOYEES',
+          user_id: null, // Broadcast to all
+          sender_id: senderId,
+          sender_name: senderName,
+          sender_role: senderRole,
+          related_id: holiday.id,
+          is_read: false
+        });
+
+        holiday.announced = true;
+        holiday.announced_at = new Date();
+        await holiday.save();
+        console.log(`[HolidayService]: Broadcast holiday announcement sent for ${holiday.name}`);
+      }
+    } catch (err) {
+      console.error('[HolidayService Announcement Error]:', err.message);
+    }
+  }
+
+  /**
+   * Check if a given date is an official active holiday (used by attendance engine).
+   * Note: International Observances are purely informational and NEVER count as absences.
    */
   async isHoliday(dateString) {
     if (!dateString) return false;
@@ -208,7 +319,11 @@ class HolidayService {
       where: {
         holiday_date: date,
         status: 'ACTIVE',
-        is_optional: false
+        publish_status: 'PUBLISHED',
+        is_optional: false,
+        category: {
+          [Op.ne]: 'International Observance'
+        }
       }
     });
 

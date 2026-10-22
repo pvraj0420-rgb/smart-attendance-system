@@ -19,7 +19,7 @@ import {
   Camera,
   Save,
   Home,
-  HeartHandshake
+  HeartHandshake,
 } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { updateProfile, changePassword } from '../../services/authService';
@@ -42,14 +42,14 @@ const Profile = () => {
     phone: '',
     address: '',
     emergency_contact: '',
-    photo: ''
+    photo: '',
   });
 
   // Change Password Form State
   const [passData, setPassData] = useState({
     currentPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [showCurrentPass, setShowCurrentPass] = useState(false);
   const [showNewPass, setShowNewPass] = useState(false);
@@ -61,7 +61,7 @@ const Profile = () => {
         phone: emp?.phone || user?.phone || '',
         address: emp?.address || user?.address || '',
         emergency_contact: emp?.emergency_contact || user?.emergency_contact || '',
-        photo: emp?.photo || user?.photo || ''
+        photo: emp?.photo || user?.photo || '',
       });
     }
   }, [user]);
@@ -83,8 +83,8 @@ const Profile = () => {
     (user?.role === 'admin'
       ? 'Super Administrator'
       : user?.role === 'hr_admin'
-      ? 'HR Operations Manager'
-      : userRole || 'Staff Member');
+        ? 'HR Operations Manager'
+        : userRole || 'Staff Member');
   const branchName = emp?.branch?.name
     ? `${emp.branch.name} (Geofence: ${emp.branch.geofence_radius || 300}m)`
     : 'Ahmedabad Headquarters (Main)';
@@ -104,13 +104,13 @@ const Profile = () => {
       }
       setMessage({
         text: 'Personal profile details updated successfully!',
-        type: 'success'
+        type: 'success',
       });
       setActiveTab('overview');
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to update profile.',
-        type: 'error'
+        type: 'error',
       });
     } finally {
       setLoading(false);
@@ -135,18 +135,20 @@ const Profile = () => {
     try {
       await changePassword({
         currentPassword: passData.currentPassword,
-        newPassword: passData.newPassword
+        newPassword: passData.newPassword,
       });
       setMessage({
         text: 'Account password changed successfully!',
-        type: 'success'
+        type: 'success',
       });
       setPassData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setActiveTab('overview');
     } catch (err) {
       setMessage({
-        text: err?.response?.data?.message || 'Failed to change password. Please verify current password.',
-        type: 'error'
+        text:
+          err?.response?.data?.message ||
+          'Failed to change password. Please verify current password.',
+        type: 'error',
       });
     } finally {
       setLoading(false);
@@ -156,18 +158,19 @@ const Profile = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900/90 backdrop-blur-md p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 app-card p-6 shadow-sm">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
             Account & Profile Settings
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage your personal identity, contact details, security credentials, and organization parameters
+            Manage your personal identity, contact details, security credentials, and organization
+            parameters
           </p>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 text-xs font-bold">
+        <div className="flex items-center bg-slate-100 dark:bg-[#0B3047] p-1 rounded-xl gap-1 text-xs font-bold">
           <button
             onClick={() => {
               setActiveTab('overview');
@@ -175,8 +178,8 @@ const Profile = () => {
             }}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'overview'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#00B8B0] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
             <User size={14} />
@@ -190,8 +193,8 @@ const Profile = () => {
             }}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'edit'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#00B8B0] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
             <Edit3 size={14} />
@@ -205,8 +208,8 @@ const Profile = () => {
             }}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all ${
               activeTab === 'security'
-                ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[#00B8B0] text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
             <Key size={14} />
@@ -238,17 +241,17 @@ const Profile = () => {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Identity Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm text-center flex flex-col justify-between">
+          <div className="app-card p-6 shadow-sm text-center flex flex-col justify-between">
             <div>
               <div className="relative inline-block mb-3">
                 <img
                   src={userAvatar}
                   alt={user?.name || 'Profile'}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-blue-500/30 dark:border-blue-500/40 mx-auto shadow-md"
+                  className="w-24 h-24 rounded-full object-cover border-4 border-[#00B8B0]/40 mx-auto shadow-md"
                 />
                 <button
                   onClick={() => setActiveTab('edit')}
-                  className="absolute bottom-0 right-0 p-1.5 rounded-full bg-blue-600 text-white shadow-md hover:bg-blue-700 transition"
+                  className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#00B8B0] text-white shadow-md hover:bg-[#009E97] transition"
                   title="Edit Profile Photo"
                 >
                   <Camera size={13} />
@@ -290,7 +293,10 @@ const Profile = () => {
                 <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
                   <HeartHandshake size={15} className="text-rose-500 shrink-0" />
                   <span>
-                    Emergency: <strong className="text-slate-900 dark:text-white">{formData.emergency_contact}</strong>
+                    Emergency:{' '}
+                    <strong className="text-slate-900 dark:text-white">
+                      {formData.emergency_contact}
+                    </strong>
                   </span>
                 </div>
               )}
@@ -298,7 +304,7 @@ const Profile = () => {
           </div>
 
           {/* Work & Location Parameters */}
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-2 app-card p-6 flex flex-col justify-between space-y-6">
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -306,7 +312,7 @@ const Profile = () => {
                 </h3>
                 <button
                   onClick={() => setActiveTab('edit')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00B8B0] hover:text-[#009E97] transition"
                 >
                   <Edit3 size={13} />
                   <span>Edit Details</span>
@@ -314,38 +320,53 @@ const Profile = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">EMPLOYEE CODE</div>
-                  <div className="text-base font-black text-blue-600 dark:text-blue-400 mt-1">{empCode}</div>
+                <div className="bg-slate-50 dark:bg-[#061B2C]/50 p-4 rounded-xl border border-slate-200/60 dark:border-[#24566B]/50">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    EMPLOYEE CODE
+                  </div>
+                  <div className="text-base font-black text-[#00B8B0] mt-1">{empCode}</div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DEPARTMENT</div>
-                  <div className="text-base font-black text-slate-900 dark:text-white mt-1">{deptName}</div>
+                <div className="bg-slate-50 dark:bg-[#061B2C]/50 p-4 rounded-xl border border-slate-200/60 dark:border-[#24566B]/50">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    DEPARTMENT
+                  </div>
+                  <div className="text-base font-black text-slate-900 dark:text-white mt-1">
+                    {deptName}
+                  </div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ASSIGNED SHIFT</div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">{shiftName}</div>
+                <div className="bg-slate-50 dark:bg-[#061B2C]/50 p-4 rounded-xl border border-slate-200/60 dark:border-[#24566B]/50">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    ASSIGNED SHIFT
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                    {shiftName}
+                  </div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PRIMARY BRANCH</div>
-                  <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">{branchName}</div>
+                <div className="bg-slate-50 dark:bg-[#061B2C]/50 p-4 rounded-xl border border-slate-200/60 dark:border-[#24566B]/50">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    PRIMARY BRANCH
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white mt-1">
+                    {branchName}
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded-xl p-4 flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 shrink-0">
+            <div className="bg-[#00B8B0]/10 border border-[#00B8B0]/30 rounded-xl p-4 flex items-center gap-3.5">
+              <div className="p-2.5 rounded-xl bg-[#00B8B0]/20 text-[#00B8B0] shrink-0">
                 <ShieldCheck size={24} />
               </div>
               <div>
-                <div className="text-xs font-extrabold text-blue-900 dark:text-blue-200">
+                <div className="text-xs font-extrabold text-[#061B2C] dark:text-[#19D8E5]">
                   Digital Authentication & RBAC Active
                 </div>
-                <div className="text-[11px] text-blue-800 dark:text-blue-400 mt-0.5">
-                  Your account is protected with cryptographic JWT verification and multi-modal punch permissions (Manual, Dynamic QR Code, GPS Geofencing, RFID Card).
+                <div className="text-[11px] text-slate-600 dark:text-[#A9C4D5] mt-0.5">
+                  Your account is protected with cryptographic JWT verification and multi-modal
+                  punch permissions (Manual, Dynamic QR Code, GPS Geofencing, RFID Card).
                 </div>
               </div>
             </div>
@@ -355,9 +376,9 @@ const Profile = () => {
 
       {/* TAB 2: EDIT PROFILE FORM */}
       {activeTab === 'edit' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm max-w-2xl mx-auto">
-          <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
-            <div className="p-2 rounded-xl bg-blue-600/10 text-blue-600">
+        <div className="app-card p-6 max-w-2xl mx-auto">
+          <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-[#24566B]/50">
+            <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
               <Edit3 size={20} />
             </div>
             <div>
@@ -380,7 +401,7 @@ const Profile = () => {
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
               />
             </div>
 
@@ -394,7 +415,7 @@ const Profile = () => {
                   placeholder="+91 9876543210"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
                 />
               </div>
 
@@ -407,7 +428,7 @@ const Profile = () => {
                   placeholder="Relative / Spouse (+91...)"
                   value={formData.emergency_contact}
                   onChange={(e) => setFormData({ ...formData, emergency_contact: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
                 />
               </div>
             </div>
@@ -421,7 +442,7 @@ const Profile = () => {
                 placeholder="Street address, City, Pincode"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
               />
             </div>
 
@@ -434,22 +455,22 @@ const Profile = () => {
                 placeholder="https://images.unsplash.com/... or https://ui-avatars.com/..."
                 value={formData.photo}
                 onChange={(e) => setFormData({ ...formData, photo: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-[#24566B]/50">
               <button
                 type="button"
                 onClick={() => setActiveTab('overview')}
-                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#061B2C] rounded-xl transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
               >
                 <Save size={15} />
                 <span>{loading ? 'Saving...' : 'Save Profile Changes'}</span>
@@ -461,18 +482,16 @@ const Profile = () => {
 
       {/* TAB 3: SECURITY & PASSWORD FORM */}
       {activeTab === 'security' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm max-w-xl mx-auto">
-          <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-slate-800">
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600">
+        <div className="app-card p-6 max-w-xl mx-auto">
+          <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-[#24566B]/50">
+            <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
               <Lock size={20} />
             </div>
             <div>
               <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
                 Change Password & Credentials
               </h3>
-              <p className="text-xs text-slate-400">
-                Update your login password securely
-              </p>
+              <p className="text-xs text-slate-400">Update your login password securely</p>
             </div>
           </div>
 
@@ -488,7 +507,7 @@ const Profile = () => {
                   placeholder="Enter current password"
                   value={passData.currentPassword}
                   onChange={(e) => setPassData({ ...passData, currentPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
                 />
                 <button
                   type="button"
@@ -511,7 +530,7 @@ const Profile = () => {
                   placeholder="At least 6 characters"
                   value={passData.newPassword}
                   onChange={(e) => setPassData({ ...passData, newPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
                 />
                 <button
                   type="button"
@@ -533,22 +552,22 @@ const Profile = () => {
                 placeholder="Re-type new password"
                 value={passData.confirmPassword}
                 onChange={(e) => setPassData({ ...passData, confirmPassword: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 focus:border-[#00B8B0]"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-[#24566B]/50">
               <button
                 type="button"
                 onClick={() => setActiveTab('overview')}
-                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#061B2C] rounded-xl transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition active:scale-95"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
               >
                 <Save size={15} />
                 <span>{loading ? 'Changing...' : 'Update Password'}</span>

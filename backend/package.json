@@ -12,7 +12,8 @@
     "seed": "sequelize-cli db:seed:all",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "migration:create": "sequelize-cli migration:generate --name",
-    "db:sync": "node -e \"require('./src/config/initDatabase')().then(() => { console.log('Database synced & seeded!'); process.exit(0); });\""
+    "db:sync": "node -e \"require('./src/config/initDatabase')().then(() => { console.log('Database synced & seeded!'); process.exit(0); });\"",
+    "db:backup": "mysqldump -u root -proot1234 --databases attendance_system --routines --triggers --events --result-file=../database_backup.sql"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

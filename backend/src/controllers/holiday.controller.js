@@ -9,11 +9,13 @@ const { successResponse, errorResponse } = require('../utils/response');
 const getHolidays = async (req, res, next) => {
   try {
     const year = parseInt(req.query.year, 10) || new Date().getFullYear();
-    const { country, region, forceSync } = req.query;
+    const { country, region, forceSync, category, scope } = req.query;
 
     const holidays = await holidayService.getHolidaysForYear(year, {
       country,
       region,
+      category,
+      scope,
       forceSync: forceSync === 'true' || forceSync === true
     });
 
@@ -40,12 +42,29 @@ const getHolidayById = async (req, res, next) => {
 };
 
 /**
- * Create custom company holiday (HR/Admin only)
+ * Create custom or international holiday (HR/Admin only)
  * Endpoint: POST /api/holidays/custom or POST /api/holidays
  */
 const createHoliday = async (req, res, next) => {
   try {
-    const { name, holiday_date, type, description, is_optional, country, region } = req.body;
+    const {
+      name,
+      holiday_date,
+      type,
+      category,
+      scope,
+      state,
+      region_city,
+      classification,
+      verification_status,
+      publish_status,
+      description,
+      is_optional,
+      country,
+      region,
+      broadcast_notification
+    } = req.body;
+
     if (!name || !holiday_date) {
       return errorResponse(res, 'Holiday name and date are required', 400);
     }
@@ -54,13 +73,21 @@ const createHoliday = async (req, res, next) => {
       name,
       holiday_date,
       type: type || 'Company Holiday',
+      category: category || 'Company Holiday',
+      scope: scope || 'State / Province',
+      state,
+      region_city,
+      classification: classification || 'FIXED',
+      verification_status: verification_status || 'VERIFIED',
+      publish_status: publish_status || 'PUBLISHED',
       description,
       is_optional,
       country,
-      region
-    });
+      region,
+      broadcast_notification: Boolean(broadcast_notification)
+    }, req.user);
 
-    return successResponse(res, 'Company holiday created successfully', holiday, 201);
+    return successResponse(res, 'Holiday created successfully', holiday, 201);
   } catch (error) {
     if (error.status) return errorResponse(res, error.message, error.status);
     next(error);
