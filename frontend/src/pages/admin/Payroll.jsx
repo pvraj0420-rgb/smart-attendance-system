@@ -1,17 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { DollarSign, Download, Zap, CheckCircle2 } from 'lucide-react';
+import { DollarSign, Download, Zap, CheckCircle2, FileSpreadsheet, Check } from 'lucide-react';
 import {
   getPayroll,
   generatePayroll,
   updatePayrollStatus,
 } from '../../services/admin/adminService';
+import { useAuth } from '../../context/AuthContext';
+import { downloadPayslipPDF } from '../../utils/payslipGenerator';
 
 const Payroll = () => {
+  const { hasPermission } = useAuth();
   const now = new Date();
   const [payrolls, setPayrolls] = useState([]);
   const [month, setMonth] = useState(now.toLocaleString('default', { month: 'long' }));
   const [year, setYear] = useState(now.getFullYear());
   const [loading, setLoading] = useState(false);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchPayrollData = async () => {
     try {
@@ -31,6 +40,7 @@ const Payroll = () => {
     try {
       await generatePayroll({ month, year });
       fetchPayrollData();
+      showToast(`Payroll generated for ${month} ${year}`);
     } catch (err) {
       console.error(err);
     } finally {
@@ -42,15 +52,72 @@ const Payroll = () => {
     try {
       await updatePayrollStatus(id, 'Paid');
       fetchPayrollData();
+      showToast('Status marked as Paid');
     } catch (err) {
       console.error(err);
     }
   };
 
   const handleDownloadPayslip = (p) => {
-    alert(
-      `Downloading Payslip PDF for ${p.employee_name} (${p.month} ${p.year}) - Net: ₹${p.net_salary.toLocaleString('en-IN')}`
-    );
+    try {
+      downloadPayslipPDF(p);
+      showToast(`Downloaded payslip for ${p.employee_name}`);
+    } catch (err) {
+      alert('Failed to generate payslip PDF: ' + err.message);
+    }
+  };
+
+  const exportPayrollCSV = () => {
+    if (payrolls.length === 0) {
+      alert('No payroll data to export for selected month/year.');
+      return;
+    }
+
+    const headers = [
+      'Employee Code',
+      'Employee Name',
+      'Department',
+      'Month',
+      'Year',
+      'Basic Salary',
+      'Present Days',
+      'Late Days',
+      'Overtime Amount',
+      'Bonus',
+      'Late Penalty',
+      'Leave Deduction',
+      'Other Deductions',
+      'Net Salary',
+      'Status'
+    ];
+
+    const rows = payrolls.map((p) => [
+      `"${p.employee_code || ''}"`,
+      `"${p.employee_name || ''}"`,
+      `"${p.department || ''}"`,
+      `"${p.month || month}"`,
+      `"${p.year || year}"`,
+      p.basic_salary || 0,
+      p.present_days || 0,
+      p.late_days || 0,
+      p.overtime_amount || 0,
+      p.bonus || 0,
+      p.late_penalty || 0,
+      p.leave_deduction || 0,
+      p.other_deduction || 0,
+      p.net_salary || 0,
+      `"${p.status || 'Pending'}"`
+    ]);
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Payroll_Register_${month}_${year}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast(`Downloaded Payroll_Register_${month}_${year}.csv`);
   };
 
   return (
@@ -66,13 +133,25 @@ const Payroll = () => {
             penalties, and leave deductions.
           </p>
         </div>
-        <button
-          onClick={handleGenerate}
-          disabled={loading}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
-        >
-          <Zap size={16} /> {loading ? 'Computing...' : 'Generate Payroll'}
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+          <button
+            onClick={exportPayrollCSV}
+            className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+            title="Export all payroll records to CSV"
+          >
+            <FileSpreadsheet size={16} className="text-[#00B8B0]" />
+            <span>Export CSV</span>
+          </button>
+          {hasPermission('payroll.generate') && (
+            <button
+              onClick={handleGenerate}
+              disabled={loading}
+              className="flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+            >
+              <Zap size={16} /> {loading ? 'Computing...' : 'Generate Payroll'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -199,7 +278,7 @@ const Payroll = () => {
                       >
                         <Download size={15} />
                       </button>
-                      {p.status !== 'Paid' && (
+                      {p.status !== 'Paid' && hasPermission('payroll.update') && (
                         <button
                           onClick={() => handleMarkPaid(p.id)}
                           className="px-2.5 py-1 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-lg font-bold text-[11px] shadow-xs transition"
@@ -215,6 +294,13 @@ const Payroll = () => {
           </tbody>
         </table>
       </div>
+
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400">
+          <CheckCircle2 size={16} />
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </div>
   );
 };

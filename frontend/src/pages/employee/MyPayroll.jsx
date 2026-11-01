@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Download } from 'lucide-react';
+import { Download, CheckCircle2 } from 'lucide-react';
 import { getMyPayroll } from '../../services/employee/employeeService';
+import { downloadPayslipPDF } from '../../utils/payslipGenerator';
 
 const MyPayroll = () => {
   const [payrolls, setPayrolls] = useState([]);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   useEffect(() => {
     const fetch = async () => {
@@ -18,7 +25,12 @@ const MyPayroll = () => {
   }, []);
 
   const handleDownload = (p) => {
-    alert(`Downloading Payslip PDF for ${p.month} ${p.year} (Net Pay: ₹${p.net_salary})`);
+    try {
+      downloadPayslipPDF(p);
+      showToast(`Downloaded payslip for ${p.month} ${p.year}`);
+    } catch (err) {
+      alert('Failed to generate payslip PDF: ' + err.message);
+    }
   };
 
   return (
@@ -104,6 +116,13 @@ const MyPayroll = () => {
           </div>
         ))}
       </div>
+
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400">
+          <CheckCircle2 size={16} />
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </div>
   );
 };

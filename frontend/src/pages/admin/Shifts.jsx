@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Timer, Clock, Plus, Users, X } from 'lucide-react';
-import { getShifts, createShift } from '../../services/admin/adminService';
+import { Timer, Clock, Plus, Users, X, Edit2, Trash2, Download, CheckCircle2, FileSpreadsheet, Upload } from 'lucide-react';
+import {
+  getShifts,
+  createShift,
+  updateShift,
+  deleteShift,
+  bulkImportShifts,
+} from '../../services/admin/adminService';
+import { useAuth } from '../../context/AuthContext';
+import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
+import BulkImportModal from '../../components/common/BulkImportModal';
 
 const Shifts = () => {
+  const { hasPermission } = useAuth();
   const [shifts, setShifts] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [editingShift, setEditingShift] = useState(null);
+  const [toastMsg, setToastMsg] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     type: 'Morning',
@@ -14,6 +27,11 @@ const Shifts = () => {
     half_day_time: '13:00:00',
     absent_cutoff_time: '10:00:00',
   });
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchShifts = async () => {
     try {
@@ -28,24 +46,96 @@ const Shifts = () => {
     fetchShifts();
   }, []);
 
-  const handleCreate = async (e) => {
+  const openCreateModal = () => {
+    setEditingShift(null);
+    setFormData({
+      name: '',
+      type: 'Morning',
+      start_time: '09:00:00',
+      end_time: '18:00:00',
+      grace_minutes: 15,
+      half_day_time: '13:00:00',
+      absent_cutoff_time: '10:00:00',
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (s) => {
+    setEditingShift(s);
+    setFormData({
+      name: s.name || '',
+      type: s.type || 'Morning',
+      start_time: s.start_time || '09:00:00',
+      end_time: s.end_time || '18:00:00',
+      grace_minutes: s.grace_minutes !== undefined ? s.grace_minutes : 15,
+      half_day_time: s.half_day_time || '13:00:00',
+      absent_cutoff_time: s.absent_cutoff_time || '10:00:00',
+    });
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await createShift(formData);
+      if (editingShift) {
+        await updateShift(editingShift.id, formData);
+        showToast(`Shift '${formData.name}' updated successfully!`);
+      } else {
+        await createShift(formData);
+        showToast(`Shift '${formData.name}' created successfully!`);
+      }
       setModalOpen(false);
-      setFormData({
-        name: '',
-        type: 'Morning',
-        start_time: '09:00:00',
-        end_time: '18:00:00',
-        grace_minutes: 15,
-        half_day_time: '13:00:00',
-        absent_cutoff_time: '10:00:00',
-      });
+      setEditingShift(null);
       fetchShifts();
     } catch (err) {
       console.error(err);
+      alert(err.response?.data?.message || 'Failed to save shift');
     }
+  };
+
+  const handleDelete = async (shift) => {
+    if (window.confirm(`Are you sure you want to deactivate shift '${shift.name}'?`)) {
+      try {
+        await deleteShift(shift.id);
+        showToast(`Shift '${shift.name}' deactivated successfully!`);
+        fetchShifts();
+      } catch (err) {
+        console.error(err);
+        alert(err.response?.data?.message || 'Failed to deactivate shift');
+      }
+    }
+  };
+
+  const exportShifts = (format = 'xlsx') => {
+    if (shifts.length === 0) {
+      alert('No shifts to export');
+      return;
+    }
+
+    const exportData = shifts.map((s) => ({
+      'Shift Name': s.name || '',
+      'Type': s.type || '',
+      'Start Time': s.start_time || '',
+      'End Time': s.end_time || '',
+      'Grace Period (Mins)': s.grace_minutes || 0,
+      'Absent Cut-off': s.absent_cutoff_time || '',
+      'Half Day Cut-off': s.half_day_time || '',
+      'Assigned Employees': s.employee_count ?? s.assigned_employees ?? 0,
+      'Status': s.status || 'ACTIVE',
+    }));
+
+    if (format === 'csv') {
+      exportToCSV(exportData, 'Shift_Schedules');
+    } else {
+      exportToExcel(exportData, 'Shift_Schedules', 'Shifts');
+    }
+    showToast(`Exported shifts as ${format.toUpperCase()}`);
+  };
+
+  const handleBulkImport = async (parsedData) => {
+    const res = await bulkImportShifts(parsedData);
+    showToast(`Imported ${res?.count || parsedData.length} shifts successfully!`);
+    fetchShifts();
   };
 
   return (
@@ -57,16 +147,41 @@ const Shifts = () => {
             Shift Management & Timings
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Define shift schedules, grace periods before late marking, half-day cut-offs, and absent
-            thresholds.
+            Define shift schedules, grace periods before late marking, half-day cut-offs, and absent thresholds.
           </p>
         </div>
-        <button
-          onClick={() => setModalOpen(true)}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
-        >
-          <Plus size={16} /> Create Shift
-        </button>
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <button
+            onClick={() => exportShifts('xlsx')}
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+            title="Export shifts to Excel (.xlsx)"
+          >
+            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <span>Excel</span>
+          </button>
+          <button
+            onClick={() => exportShifts('csv')}
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+            title="Export shifts to CSV"
+          >
+            <FileSpreadsheet size={15} className="text-[#00B8B0]" />
+            <span>CSV</span>
+          </button>
+          <button
+            onClick={() => setImportModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+            title="Bulk Import Shifts from Excel or CSV"
+          >
+            <Upload size={15} />
+            <span>Bulk Import</span>
+          </button>
+          <button
+            onClick={openCreateModal}
+            className="flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+          >
+            <Plus size={16} /> Create Shift
+          </button>
+        </div>
       </div>
 
       {/* Shifts Grid */}
@@ -89,7 +204,13 @@ const Shifts = () => {
                     <span className="text-[11px] font-semibold text-slate-400">Type: {s.type}</span>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                    s.status === 'ACTIVE'
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                      : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                  }`}
+                >
                   {s.status}
                 </span>
               </div>
@@ -107,12 +228,12 @@ const Shifts = () => {
                 </div>
                 <div className="flex justify-between text-rose-600 dark:text-rose-400">
                   <span>Absent Cut-Off:</span>
-                  <span className="font-extrabold">{s.absent_cutoff_time}</span>
+                  <span className="font-extrabold">{s.absent_cutoff_time || 'N/A'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Half-Day Cut-Off:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
-                    {s.half_day_time}
+                    {s.half_day_time || 'N/A'}
                   </span>
                 </div>
               </div>
@@ -121,21 +242,38 @@ const Shifts = () => {
             <div className="pt-3 border-t border-slate-100 dark:border-[#24566B]/60 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
                 <Users size={14} className="text-[#00B8B0]" />
-                <span>{s.assigned_employees} Employees Assigned</span>
+                <span>{s.employee_count ?? s.assigned_employees ?? 0} Employees Assigned</span>
               </div>
-              <button className="px-2.5 py-1 text-[11px] font-bold text-[#00B8B0] hover:bg-[#00B8B0]/10 rounded-lg transition">
-                Edit Rules
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => openEditModal(s)}
+                  className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#00B8B0] hover:bg-[#00B8B0]/10 rounded-lg transition"
+                  title="Edit Shift"
+                >
+                  <Edit2 size={13} />
+                  <span>Edit</span>
+                </button>
+                <button
+                  onClick={() => handleDelete(s)}
+                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
+                  title="Deactivate Shift"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Add Shift Modal */}
+      {/* Add / Edit Shift Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4"
-          onClick={() => setModalOpen(false)}
+          onClick={() => {
+            setModalOpen(false);
+            setEditingShift(null);
+          }}
         >
           <div
             className="app-card p-6 w-full max-w-md shadow-2xl relative animate-pop-in"
@@ -143,17 +281,20 @@ const Shifts = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Add Shift Schedule
+                {editingShift ? 'Edit Shift Schedule' : 'Add Shift Schedule'}
               </h3>
               <button
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingShift(null);
+                }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="space-y-4 mt-4">
+            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Shift Name
@@ -166,6 +307,23 @@ const Shifts = () => {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Shift Type
+                </label>
+                <select
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white font-medium"
+                  value={formData.type}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                >
+                  <option value="Morning">Morning</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Night">Night</option>
+                  <option value="General">General</option>
+                  <option value="Rotational">Rotational</option>
+                </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -207,7 +365,7 @@ const Shifts = () => {
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                     value={formData.grace_minutes}
                     onChange={(e) =>
-                      setFormData({ ...formData, grace_minutes: parseInt(e.target.value) })
+                      setFormData({ ...formData, grace_minutes: parseInt(e.target.value) || 0 })
                     }
                   />
                 </div>
@@ -230,7 +388,10 @@ const Shifts = () => {
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#24566B]">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={() => {
+                    setModalOpen(false);
+                    setEditingShift(null);
+                  }}
                   className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082B40] rounded-xl transition"
                 >
                   Cancel
@@ -239,11 +400,62 @@ const Shifts = () => {
                   type="submit"
                   className="px-3.5 py-1.5 text-xs font-bold bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition"
                 >
-                  Save Shift
+                  {editingShift ? 'Update Shift' : 'Save Shift'}
                 </button>
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Bulk Import Modal */}
+      <BulkImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        title="Shift Schedules & Timings"
+        templateColumns={['name', 'type', 'start_time', 'end_time', 'grace_minutes', 'break_minutes']}
+        sampleData={[
+          {
+            name: 'General Day Shift',
+            type: 'Morning',
+            start_time: '09:00:00',
+            end_time: '18:00:00',
+            grace_minutes: 15,
+            break_minutes: 60,
+          },
+          {
+            name: 'Early Morning Operations',
+            type: 'Morning',
+            start_time: '07:00:00',
+            end_time: '16:00:00',
+            grace_minutes: 10,
+            break_minutes: 45,
+          },
+          {
+            name: 'Afternoon Support Shift',
+            type: 'Evening',
+            start_time: '14:00:00',
+            end_time: '23:00:00',
+            grace_minutes: 15,
+            break_minutes: 60,
+          },
+          {
+            name: 'Night Owl Tech Support',
+            type: 'Night',
+            start_time: '22:00:00',
+            end_time: '07:00:00',
+            grace_minutes: 20,
+            break_minutes: 60,
+          },
+        ]}
+        onImport={handleBulkImport}
+      />
+
+      {/* Toast Feedback */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

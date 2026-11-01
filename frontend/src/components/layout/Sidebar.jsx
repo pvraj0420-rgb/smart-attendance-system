@@ -32,33 +32,35 @@ const CorporateShieldLogo = () => (
 );
 
 const mainNavItems = [
-  { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'Punch-In / Logs', path: '/admin/attendance', icon: Clock },
-  { name: 'Employees', path: '/admin/employees', icon: Users },
-  { name: 'Leaves', path: '/admin/leaves', icon: Calendar },
-  { name: 'Departments', path: '/admin/departments', icon: Building2 },
-  { name: 'Designations', path: '/admin/designations', icon: Briefcase },
-  { name: 'Branches', path: '/admin/branches', icon: GitBranch },
-  { name: 'Shifts', path: '/admin/shifts', icon: Timer },
-  { name: 'Holidays', path: '/admin/holidays', icon: PartyPopper },
-  { name: 'Payroll', path: '/admin/payroll', icon: DollarSign },
-  { name: 'Analytics', path: '/admin/performance', icon: TrendingUp },
-  { name: 'Reports', path: '/admin/reports', icon: FileBarChart2 },
+  { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+  { name: 'Punch-In / Logs', path: '/admin/attendance', icon: Clock, permission: 'attendance.view' },
+  { name: 'Employees', path: '/admin/employees', icon: Users, permission: 'employee.view' },
+  { name: 'Leaves', path: '/admin/leaves', icon: Calendar, permission: 'leave.view' },
+  { name: 'Departments', path: '/admin/departments', icon: Building2, permission: 'employee.view' },
+  { name: 'Designations', path: '/admin/designations', icon: Briefcase, permission: 'employee.view' },
+  { name: 'Branches', path: '/admin/branches', icon: GitBranch, permission: 'employee.view' },
+  { name: 'Shifts', path: '/admin/shifts', icon: Timer, permission: 'attendance.view' },
+  { name: 'Holidays', path: '/admin/holidays', icon: PartyPopper, permission: 'holiday.view' },
+  { name: 'Payroll', path: '/admin/payroll', icon: DollarSign, permission: 'payroll.view' },
+  { name: 'Analytics', path: '/admin/performance', icon: TrendingUp, permission: 'dashboard.analytics.view' },
+  { name: 'Reports', path: '/admin/reports', icon: FileBarChart2, permission: 'reports.attendance.view' },
+];
+
+const allOtherNavItems = [
+  { name: 'Notifications', path: '/admin/notifications', icon: Bell, permission: 'notification.view' },
+  { name: 'System Settings', path: '/admin/settings', icon: Settings, permission: 'settings.view' },
+  { name: 'Roles & User Access', path: '/admin/roles-permissions', icon: ShieldAlert, any: ['role.view', 'permission.assign', 'user.manage'] },
+  { name: 'System Logs', path: '/admin/logs', icon: TerminalSquare, permission: 'logs.audit.view' },
 ];
 
 const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
-  const { user, isSuperAdmin, userRole } = useContext(AuthContext);
+  const { user, isSuperAdmin, userRole, hasPermission, hasAnyPermission } = useContext(AuthContext);
 
-  const othersNavItems = [
-    { name: 'Notifications', path: '/admin/notifications', icon: Bell },
-    ...(isSuperAdmin
-      ? [
-          { name: 'System Settings', path: '/admin/settings', icon: Settings },
-          { name: 'Roles & Permissions', path: '/admin/roles-permissions', icon: ShieldAlert },
-          { name: 'System Logs', path: '/admin/logs', icon: TerminalSquare },
-        ]
-      : []),
-  ];
+  const visibleMainItems = mainNavItems.filter((item) => hasPermission(item.permission));
+  const visibleOtherItems = allOtherNavItems.filter((item) => {
+    if (item.any) return hasAnyPermission(item.any);
+    return hasPermission(item.permission);
+  });
 
   const userName = user?.name || 'Administrator';
   const roleDisplay = isSuperAdmin ? 'Super Admin' : userRole || 'Admin';
@@ -92,7 +94,7 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
                   Smart Attendance
                 </span>
                 <span className="text-[10px] text-[#A9C4D5] font-medium tracking-wide">
-                  Work Smarter. Be Present.
+                  Dynamic RBAC Active
                 </span>
               </div>
             </div>
@@ -107,42 +109,44 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
           {/* Navigation Links */}
           <div className="space-y-4 flex-1">
             {/* MAIN HR SECTION */}
-            <div>
-              <div className="text-[10px] font-bold tracking-wider text-[#A9C4D5]/70 uppercase px-2 mb-2">
-                MAIN MENU
-              </div>
-              <div className="space-y-1">
-                {mainNavItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <NavLink
-                      key={item.path}
-                      to={item.path}
-                      onClick={onClose}
-                      className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
-                          isActive
-                            ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/25 font-bold'
-                            : 'text-[#A9C4D5] hover:bg-[#082B40] hover:text-white'
-                        }`
-                      }
-                    >
-                      <Icon size={17} className="shrink-0" />
-                      <span className="truncate">{item.name}</span>
-                    </NavLink>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* SYSTEM ADMIN SECTION */}
-            {othersNavItems.length > 0 && (
+            {visibleMainItems.length > 0 && (
               <div>
                 <div className="text-[10px] font-bold tracking-wider text-[#A9C4D5]/70 uppercase px-2 mb-2">
-                  {isSuperAdmin ? 'SYSTEM CONTROLS' : 'COMMUNICATION'}
+                  MAIN MENU
                 </div>
                 <div className="space-y-1">
-                  {othersNavItems.map((item) => {
+                  {visibleMainItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        onClick={onClose}
+                        className={({ isActive }) =>
+                          `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
+                            isActive
+                              ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/25 font-bold'
+                              : 'text-[#A9C4D5] hover:bg-[#082B40] hover:text-white'
+                          }`
+                        }
+                      >
+                        <Icon size={17} className="shrink-0" />
+                        <span className="truncate">{item.name}</span>
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* SYSTEM ADMIN SECTION */}
+            {visibleOtherItems.length > 0 && (
+              <div>
+                <div className="text-[10px] font-bold tracking-wider text-[#A9C4D5]/70 uppercase px-2 mb-2">
+                  CONTROLS & NOTICES
+                </div>
+                <div className="space-y-1">
+                  {visibleOtherItems.map((item) => {
                     const Icon = item.icon;
                     return (
                       <NavLink
@@ -169,7 +173,7 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
             )}
           </div>
 
-          {/* Bottom Profile Chip matching Reference Image */}
+          {/* Bottom Profile Chip */}
           <div className="pt-4 border-t border-[#24566B] space-y-3">
             <div className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#082B40] border border-[#24566B]">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -178,21 +182,23 @@ const Sidebar = ({ isOpen, onClose, onOpenHelp, onLogout }) => {
                   alt={userName}
                   className="w-8 h-8 rounded-full object-cover border border-[#00B8B0]/50 shrink-0"
                 />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate leading-tight">
-                    {userName}
+                <div className="truncate">
+                  <div className="text-xs font-bold text-white truncate">{userName}</div>
+                  <div className="text-[10px] text-[#00B8B0] font-semibold truncate flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00B8B0]" />
+                    {roleDisplay}
                   </div>
-                  <div className="text-[10px] text-[#A9C4D5] truncate">{roleDisplay}</div>
                 </div>
               </div>
-              <button
-                onClick={onLogout}
-                className="text-[#A9C4D5] hover:text-rose-400 p-1.5 rounded-lg transition"
-                title="Logout"
-              >
-                <LogOut size={16} />
-              </button>
             </div>
+
+            <button
+              onClick={onLogout}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition-colors border border-rose-500/20"
+            >
+              <LogOut size={15} />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </aside>

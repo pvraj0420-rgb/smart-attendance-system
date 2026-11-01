@@ -1,5 +1,6 @@
 const { attendanceService, calculateDistanceMeters } = require('../services/attendanceService');
 const { Branch, QRToken, RFIDCard, Employee, Attendance, AttendanceLog } = require('../models');
+const permissionService = require('../services/permissionService');
 const { successResponse, errorResponse } = require('../utils/response');
 
 /**
@@ -8,7 +9,15 @@ const { successResponse, errorResponse } = require('../utils/response');
  */
 const checkIn = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || req.body.employee_id;
+    let employeeId = req.user?.employee_id;
+    if (req.body.employee_id && req.body.employee_id !== req.user?.employee_id) {
+      const canOverride = await permissionService.hasPermission(req.user?.id, 'attendance.manual.override');
+      if (canOverride) {
+        employeeId = req.body.employee_id;
+      } else {
+        return errorResponse(res, 'Forbidden: You cannot punch attendance on behalf of another employee.', 403);
+      }
+    }
     if (!employeeId) {
       return errorResponse(res, 'Employee ID is required', 400);
     }
@@ -41,7 +50,15 @@ const checkIn = async (req, res, next) => {
  */
 const checkOut = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || req.body.employee_id;
+    let employeeId = req.user?.employee_id;
+    if (req.body.employee_id && req.body.employee_id !== req.user?.employee_id) {
+      const canOverride = await permissionService.hasPermission(req.user?.id, 'attendance.manual.override');
+      if (canOverride) {
+        employeeId = req.body.employee_id;
+      } else {
+        return errorResponse(res, 'Forbidden: You cannot punch attendance on behalf of another employee.', 403);
+      }
+    }
     if (!employeeId) {
       return errorResponse(res, 'Employee ID is required', 400);
     }

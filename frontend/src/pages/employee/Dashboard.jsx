@@ -15,9 +15,16 @@ import {
   Check,
   Building,
   UserCheck,
+  Megaphone,
+  ArrowRight,
 } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
-import { getEmployeeDashboard, clockIn, clockOut } from '../../services/employee/employeeService';
+import {
+  getEmployeeDashboard,
+  clockIn,
+  clockOut,
+  getMyNotifications,
+} from '../../services/employee/employeeService';
 import GPSGeofenceModal from '../../components/GPSGeofenceModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import RFIDCardModal from '../../components/RFIDCardModal';
@@ -40,6 +47,7 @@ const Dashboard = () => {
   const [gpsModalOpen, setGpsModalOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [rfidModalOpen, setRfidModalOpen] = useState(false);
+  const [latestAnnouncement, setLatestAnnouncement] = useState(null);
   const navigate = useNavigate();
 
   // Live Clock Tick
@@ -50,9 +58,16 @@ const Dashboard = () => {
 
   const fetchDashboard = async () => {
     try {
-      const res = await getEmployeeDashboard();
-      if (res?.data) {
-        setData(res.data);
+      const [dashRes, notifsRes] = await Promise.all([
+        getEmployeeDashboard().catch(() => null),
+        getMyNotifications().catch(() => null),
+      ]);
+      if (dashRes?.data) {
+        setData(dashRes.data);
+      }
+      const notifs = notifsRes?.data || [];
+      if (Array.isArray(notifs) && notifs.length > 0) {
+        setLatestAnnouncement(notifs[0]);
       }
     } catch (err) {
       console.error(err);
@@ -312,6 +327,43 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Company Announcement Notice Banner */}
+      {latestAnnouncement && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#00B8B0]/15 to-[#19D8E5]/10 border border-[#00B8B0]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs animate-slide-down">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-[#00B8B0] text-white shrink-0 shadow-sm shadow-[#00B8B0]/30 mt-0.5 sm:mt-0">
+              <Megaphone size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#00B8B0]">
+                  Company Notice
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00B8B0]/20 text-[#00B8B0]">
+                  {latestAnnouncement.category || 'ANNOUNCEMENT'}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {latestAnnouncement.created_at ? new Date(latestAnnouncement.created_at).toLocaleDateString() : 'Today'}
+                </span>
+              </div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                {latestAnnouncement.title}
+              </h4>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-2">
+                {latestAnnouncement.message}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => navigate('/employee/notifications')}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#061B2C] text-[#00B8B0] hover:bg-[#00B8B0] hover:text-white text-xs font-extrabold border border-[#00B8B0]/30 transition shadow-xs shrink-0 cursor-pointer"
+          >
+            <span>View All Notices</span>
+            <ArrowRight size={13} />
+          </button>
+        </div>
+      )}
 
       {/* Toast Feedback Notification */}
       {feedbackMsg && (

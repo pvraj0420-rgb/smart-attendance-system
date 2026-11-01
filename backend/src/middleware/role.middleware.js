@@ -1,4 +1,75 @@
 const { errorResponse } = require('../utils/response');
+const permissionService = require('../services/permissionService');
+
+/**
+ * Granular Dynamic Permission Check Middleware
+ * Enforces the 5-tier RBAC precedence engine for a specific permission.
+ */
+const checkPermission = (requiredPermission) => {
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return errorResponse(res, 'Access denied. Authentication required.', 401);
+      }
+
+      const role = String(req.user.role || '').toLowerCase();
+      const roleName = String(req.user.role_details?.name || '').toLowerCase();
+      const isSuperAdmin = role === 'admin' || role === 'super_admin' || roleName === 'admin' || req.user.role_id === 3;
+
+      // Super Admin bypass
+      if (isSuperAdmin) {
+        return next();
+      }
+
+      const hasPerm = await permissionService.hasPermission(req.user.id, requiredPermission);
+      if (!hasPerm) {
+        return errorResponse(
+          res,
+          `Forbidden: You lack the required permission [${requiredPermission}] to perform this action.`,
+          403
+        );
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
+
+/**
+ * Check if the user possesses at least one of the specified permissions
+ */
+const checkAnyPermission = (allowedPermissions = []) => {
+  return async (req, res, next) => {
+    try {
+      if (!req.user || !req.user.id) {
+        return errorResponse(res, 'Access denied. Authentication required.', 401);
+      }
+
+      const role = String(req.user.role || '').toLowerCase();
+      const roleName = String(req.user.role_details?.name || '').toLowerCase();
+      const isSuperAdmin = role === 'admin' || role === 'super_admin' || roleName === 'admin' || req.user.role_id === 3;
+
+      if (isSuperAdmin) {
+        return next();
+      }
+
+      const hasAny = await permissionService.hasAnyPermission(req.user.id, allowedPermissions);
+      if (!hasAny) {
+        return errorResponse(
+          res,
+          `Forbidden: Requires at least one of following permissions [${allowedPermissions.join(', ')}]`,
+          403
+        );
+      }
+
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
 
 /**
  * Super Admin Only Access (System Settings, Audit Logs, Master Configurations)
@@ -10,21 +81,27 @@ const requireSuperAdmin = (req, res, next) => {
     role === 'admin' ||
     role === 'super_admin' ||
     roleName === 'admin' ||
-    roleName === 'super_admin';
+    roleName === 'super_admin' ||
+    req.user?.role_id === 3;
 
   if (!req.user || !isSuperAdmin) {
-    return errorResponse(res, 'Forbidden: Super Admin access required for system configurations & security audit logs.', 403);
+    return errorResponse(res, 'Forbidden: Super Admin access required.', 403);
   }
   next();
 };
 
 /**
  * HR & Admin Access (Employees, Attendance, Leaves, Holidays, Payroll, Reports)
+ * Supports default roles AND custom administrative roles possessing management permissions.
  */
-const requireHR = (req, res, next) => {
+const requireHR = async (req, res, next) => {
+  if (!req.user || !req.user.id) {
+    return errorResponse(res, 'Access denied. Authentication required.', 401);
+  }
+
   const role = String(req.user?.role || '').toLowerCase();
   const roleName = String(req.user?.role_details?.name || '').toLowerCase();
-  const hasHRAccess =
+  const isDefaultAdminOrHR =
     role === 'admin' ||
     role === 'super_admin' ||
     role === 'hr_admin' ||
@@ -36,10 +113,27 @@ const requireHR = (req, res, next) => {
     req.user?.role_id === 1 ||
     req.user?.role_id === 3;
 
-  if (!req.user || !hasHRAccess) {
-    return errorResponse(res, 'Forbidden: HR or Admin access required.', 403);
+  if (isDefaultAdminOrHR) {
+    return next();
   }
-  next();
+
+  // Allow custom roles if they have any operational HR/admin permission
+  const userPerms = await permissionService.getEffectivePermissions(req.user.id);
+  const hasManagementPermission = userPerms.some(p =>
+    p.startsWith('employee.') ||
+    p.startsWith('attendance.') ||
+    p.startsWith('leave.') ||
+    p.startsWith('payroll.') ||
+    p.startsWith('reports.') ||
+    p.startsWith('role.') ||
+    p.startsWith('user.')
+  );
+
+  if (hasManagementPermission) {
+    return next();
+  }
+
+  return errorResponse(res, 'Forbidden: Administrative or HR access required.', 403);
 };
 
 /**
@@ -48,26 +142,17 @@ const requireHR = (req, res, next) => {
 const requireAdmin = requireHR;
 
 /**
- * Employee Self-Service Access (Attendance Punch, My Leaves, My Payslips, My Profile)
+ * Employee Access
  */
 const requireEmployee = (req, res, next) => {
-  const role = String(req.user?.role || '').toLowerCase();
-  const isEmployee =
-    role === 'employee' ||
-    role === 'manager' ||
-    role === 'hr_admin' ||
-    role === 'admin' ||
-    role === 'super_admin' ||
-    req.user?.role_id !== undefined;
-
-  if (!req.user || !isEmployee) {
-    return errorResponse(res, 'Forbidden: Employee access required.', 403);
+  if (!req.user) {
+    return errorResponse(res, 'Access denied. Authentication required.', 401);
   }
   next();
 };
 
 /**
- * Flexible Multi-Role Middleware
+ * Multi-Role Middleware
  */
 const requireRole = (allowedRoles = []) => {
   return (req, res, next) => {
@@ -82,6 +167,8 @@ const requireRole = (allowedRoles = []) => {
 };
 
 module.exports = {
+  checkPermission,
+  checkAnyPermission,
   requireSuperAdmin,
   requireHR,
   requireAdmin,

@@ -17,4 +17,6 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+verifyToken.authenticateToken = verifyToken;
 module.exports = verifyToken;
+

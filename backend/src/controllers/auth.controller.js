@@ -11,6 +11,7 @@ const {
   LoginLog,
   AuditLog
 } = require('../models');
+const permissionService = require('../services/permissionService');
 const { successResponse, errorResponse } = require('../utils/response');
 
 const generateToken = (user, employee) => {
@@ -102,6 +103,7 @@ const login = async (req, res, next) => {
     });
 
     const token = generateToken(user, user.employee);
+    const effectivePermissions = await permissionService.getEffectivePermissions(user.id);
 
     return successResponse(res, 'Login successful', {
       token,
@@ -113,6 +115,9 @@ const login = async (req, res, next) => {
         role: user.role,
         role_id: user.role_id,
         status: user.status,
+        permissions: effectivePermissions,
+        effective_permissions: effectivePermissions,
+        role_details: user.role_details,
         employee: user.employee
       }
     });
@@ -165,10 +170,10 @@ const register = async (req, res, next) => {
     lName = lName || 'Member';
     const fullName = `${fName} ${lName}`;
 
-    // Normalize role & role_id
-    const normalizedRole = role.toLowerCase().includes('admin') ? 'hr_admin' : 'employee';
-    let targetRoleId = normalizedRole === 'hr_admin' ? 1 : 2;
-    const roleRecord = await Role.findOne({ where: { name: normalizedRole } });
+    // Security Hardening: Public registration ALWAYS assigns standard employee role
+    const normalizedRole = 'employee';
+    let targetRoleId = 2;
+    const roleRecord = await Role.findOne({ where: { name: 'employee' } });
     if (roleRecord) targetRoleId = roleRecord.id;
 
     // Get default department, branch, shift if not provided
@@ -263,6 +268,7 @@ const register = async (req, res, next) => {
     });
 
     const token = generateToken(user, fullEmployee);
+    const effectivePermissions = await permissionService.getEffectivePermissions(user.id);
 
     return successResponse(res, 'Registration successful', {
       token,
@@ -274,6 +280,8 @@ const register = async (req, res, next) => {
         role: user.role,
         role_id: user.role_id,
         status: user.status,
+        permissions: effectivePermissions,
+        effective_permissions: effectivePermissions,
         employee: fullEmployee
       }
     }, 201);
@@ -322,9 +330,10 @@ const googleAuth = async (req, res, next) => {
       const fName = parts[0] || 'Google';
       const lName = parts.slice(1).join(' ') || 'User';
 
-      const normalizedRole = role.toLowerCase().includes('admin') ? 'hr_admin' : 'employee';
-      let targetRoleId = normalizedRole === 'hr_admin' ? 1 : 2;
-      const roleRecord = await Role.findOne({ where: { name: normalizedRole } });
+      // Security Hardening: Default to standard employee
+      const normalizedRole = 'employee';
+      let targetRoleId = 2;
+      const roleRecord = await Role.findOne({ where: { name: 'employee' } });
       if (roleRecord) targetRoleId = roleRecord.id;
 
       const defaultDept = await Department.findOne({ where: { status: 'ACTIVE' } });
@@ -387,6 +396,7 @@ const googleAuth = async (req, res, next) => {
     });
 
     const token = generateToken(user, user.employee);
+    const effectivePermissions = await permissionService.getEffectivePermissions(user.id);
 
     return successResponse(res, 'Google Sign-In successful', {
       token,
@@ -398,6 +408,8 @@ const googleAuth = async (req, res, next) => {
         role: user.role,
         role_id: user.role_id,
         status: user.status,
+        permissions: effectivePermissions,
+        effective_permissions: effectivePermissions,
         employee: user.employee
       }
     });
@@ -472,7 +484,13 @@ const getMe = async (req, res, next) => {
 
     if (!user) return errorResponse(res, 'User not found', 404);
 
-    return successResponse(res, 'Profile retrieved successfully', { user });
+    const effectivePermissions = await permissionService.getEffectivePermissions(userId);
+
+    const userData = user.toJSON();
+    userData.permissions = effectivePermissions;
+    userData.effective_permissions = effectivePermissions;
+
+    return successResponse(res, 'Profile retrieved successfully', { user: userData });
   } catch (error) {
     next(error);
   }

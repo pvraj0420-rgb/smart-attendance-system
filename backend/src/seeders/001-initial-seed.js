@@ -14,43 +14,66 @@ module.exports = {
     ], {});
 
     // 2. Permissions
-    const permissionNames = [
-      { name: 'employee.view', module: 'employee' },
-      { name: 'employee.create', module: 'employee' },
-      { name: 'employee.update', module: 'employee' },
-      { name: 'employee.delete', module: 'employee' },
-      { name: 'attendance.view', module: 'attendance' },
-      { name: 'attendance.punch', module: 'attendance' },
-      { name: 'attendance.update', module: 'attendance' },
-      { name: 'attendance.correct', module: 'attendance' },
-      { name: 'leave.apply', module: 'leave' },
-      { name: 'leave.approve', module: 'leave' },
-      { name: 'payroll.view', module: 'payroll' },
-      { name: 'payroll.generate', module: 'payroll' },
-      { name: 'reports.export', module: 'reports' },
-      { name: 'holidays.view', module: 'holidays' },
-      { name: 'holidays.manage', module: 'holidays' },
-      { name: 'settings.update', module: 'settings' }
-    ];
+    const {
+      SYSTEM_PERMISSIONS,
+      DEFAULT_HR_PERMISSIONS,
+      DEFAULT_EMPLOYEE_PERMISSIONS
+    } = require('../config/permissions');
 
-    const permissionsData = permissionNames.map((p, idx) => ({
+    const permissionsData = SYSTEM_PERMISSIONS.map((p, idx) => ({
       id: idx + 1,
       name: p.name,
       module: p.module,
-      description: `Permission to ${p.name}`,
+      description: p.description,
       created_at: now,
       updated_at: now
     }));
     await queryInterface.bulkInsert('permissions', permissionsData, {});
 
     // 3. Role Permissions
-    const rolePermissionsData = permissionsData.map((p, idx) => ({
-      id: idx + 1,
-      role_id: 1, // hr_admin gets all
-      permission_id: p.id,
-      created_at: now,
-      updated_at: now
-    }));
+    const permMap = {};
+    permissionsData.forEach(p => { permMap[p.name] = p.id; });
+
+    const rolePermissionsData = [];
+    let rpId = 1;
+
+    // Admin (role_id 3) gets all permissions
+    permissionsData.forEach(p => {
+      rolePermissionsData.push({
+        id: rpId++,
+        role_id: 3,
+        permission_id: p.id,
+        created_at: now,
+        updated_at: now
+      });
+    });
+
+    // HR Admin (role_id 1) gets DEFAULT_HR_PERMISSIONS
+    DEFAULT_HR_PERMISSIONS.forEach(pName => {
+      if (permMap[pName]) {
+        rolePermissionsData.push({
+          id: rpId++,
+          role_id: 1,
+          permission_id: permMap[pName],
+          created_at: now,
+          updated_at: now
+        });
+      }
+    });
+
+    // Employee (role_id 2) gets DEFAULT_EMPLOYEE_PERMISSIONS
+    DEFAULT_EMPLOYEE_PERMISSIONS.forEach(pName => {
+      if (permMap[pName]) {
+        rolePermissionsData.push({
+          id: rpId++,
+          role_id: 2,
+          permission_id: permMap[pName],
+          created_at: now,
+          updated_at: now
+        });
+      }
+    });
+
     await queryInterface.bulkInsert('role_permissions', rolePermissionsData, {});
 
     // 4. Departments

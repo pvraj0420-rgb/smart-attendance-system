@@ -11,18 +11,25 @@ import {
   UploadCloud,
   FileSpreadsheet,
   CheckCircle2,
+  Edit2,
+  Download,
 } from 'lucide-react';
 import {
   getEmployees,
   createEmployee,
+  updateEmployee,
   deleteEmployee,
   bulkImportEmployees,
   getDepartments,
   getBranches,
   getShifts,
 } from '../../services/admin/adminService';
+import { useAuth } from '../../context/AuthContext';
+import BulkImportModal from '../../components/common/BulkImportModal';
+import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
 
 const Employees = () => {
+  const { hasPermission } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [branches, setBranches] = useState([]);
@@ -30,10 +37,12 @@ const Employees = () => {
   const [search, setSearch] = useState('');
   const [selectedDept, setSelectedDept] = useState('ALL');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [importMsg, setImportMsg] = useState(null);
   const [viewEmployee, setViewEmployee] = useState(null);
+  const [toastMsg, setToastMsg] = useState(null);
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -46,6 +55,11 @@ const Employees = () => {
     employment_type: 'Full-Time',
     emergency_contact: '',
   });
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchData = async () => {
     try {
@@ -68,11 +82,52 @@ const Employees = () => {
     fetchData();
   }, []);
 
-  const handleCreate = async (e) => {
+  const openCreateModal = () => {
+    setEditingEmployee(null);
+    setFormData({
+      first_name: '',
+      last_name: '',
+      email: '',
+      phone: '',
+      department_id: '',
+      branch_id: '',
+      shift_id: '',
+      salary: 50000,
+      employment_type: 'Full-Time',
+      emergency_contact: '',
+    });
+    setModalOpen(true);
+  };
+
+  const openEditModal = (emp) => {
+    setEditingEmployee(emp);
+    setFormData({
+      first_name: emp.first_name || (emp.name ? emp.name.split(' ')[0] : ''),
+      last_name: emp.last_name || (emp.name ? emp.name.split(' ').slice(1).join(' ') : ''),
+      email: emp.email || '',
+      phone: emp.phone || '',
+      department_id: emp.department_id || '',
+      branch_id: emp.branch_id || '',
+      shift_id: emp.shift_id || '',
+      salary: emp.salary || 50000,
+      employment_type: emp.employment_type || 'Full-Time',
+      emergency_contact: emp.emergency_contact || '',
+    });
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await createEmployee(formData);
+      if (editingEmployee) {
+        await updateEmployee(editingEmployee.id, formData);
+        showToast(`Employee '${formData.first_name} ${formData.last_name}' updated successfully!`);
+      } else {
+        await createEmployee(formData);
+        showToast(`Employee '${formData.first_name} ${formData.last_name}' added successfully!`);
+      }
       setModalOpen(false);
+      setEditingEmployee(null);
       setFormData({
         first_name: '',
         last_name: '',
@@ -88,7 +143,7 @@ const Employees = () => {
       fetchData();
     } catch (err) {
       console.error(err);
-      alert('Failed to add employee');
+      alert(err.response?.data?.message || 'Failed to save employee');
     }
   };
 
@@ -96,47 +151,55 @@ const Employees = () => {
     if (window.confirm('Are you sure you want to deactivate this employee?')) {
       try {
         await deleteEmployee(id);
+        showToast('Employee deactivated successfully!');
         fetchData();
       } catch (err) {
         console.error(err);
+        alert(err.response?.data?.message || 'Failed to deactivate employee');
       }
     }
   };
 
-  const handleBulkImport = async (e) => {
-    e.preventDefault();
-    if (!importText.trim()) return;
+  const exportEmployees = (format = 'xlsx') => {
+    if (employees.length === 0) {
+      alert('No employees to export');
+      return;
+    }
 
+    const data = employees.map((emp) => ({
+      'Employee Code': emp.employee_code || '',
+      'Full Name': emp.name || `${emp.first_name || ''} ${emp.last_name || ''}`.trim(),
+      'Email': emp.email || '',
+      'Phone': emp.phone || '',
+      'Department': emp.department || '',
+      'Branch': emp.branch || '',
+      'Shift': emp.shift || '',
+      'Salary': emp.salary || 0,
+      'Status': emp.status || 'ACTIVE'
+    }));
+
+    if (format === 'csv') {
+      exportToCSV(data, 'Employees_Roster.csv');
+      showToast('Downloaded Employees_Roster.csv');
+    } else {
+      exportToExcel(data, 'Employees_Roster.xlsx', 'Employees');
+      showToast('Downloaded Employees_Roster.xlsx');
+    }
+  };
+
+  const handleBulkImport = async (records) => {
     try {
-      // Parse CSV / Line format: firstName, lastName, email, phone, salary
-      const lines = importText.trim().split('\n');
-      const records = lines
-        .map((line) => {
-          const parts = line.split(',').map((p) => p.trim());
-          return {
-            first_name: parts[0] || '',
-            last_name: parts[1] || '',
-            email: parts[2] || '',
-            phone: parts[3] || '',
-            salary: parts[4] ? parseFloat(parts[4]) : 0,
-          };
-        })
-        .filter((r) => r.first_name && r.email);
-
-      if (records.length === 0) {
-        alert('No valid employee records found. Format: FirstName, LastName, Email, Phone, Salary');
+      if (!Array.isArray(records) || records.length === 0) {
+        alert('No valid employee records found to import.');
         return;
       }
 
       const res = await bulkImportEmployees(records);
-      setImportMsg(res?.message || 'Bulk import successful!');
+      showToast(res?.message || `Successfully imported ${records.length} employees!`);
+      setImportModalOpen(false);
       fetchData();
-      setTimeout(() => {
-        setImportModalOpen(false);
-        setImportText('');
-        setImportMsg(null);
-      }, 2000);
     } catch (err) {
+      console.error('Import error:', err);
       alert(err?.response?.data?.message || 'Failed to import employees');
     }
   };
@@ -161,20 +224,41 @@ const Employees = () => {
             Manage organization staff records, assigned shifts, branches, and active accounts.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => setImportModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-500 rounded-xl text-xs font-bold shadow-xs transition"
+            onClick={() => exportEmployees('xlsx')}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-emerald-500 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
+            title="Download Excel (.xlsx) Roster"
           >
-            <UploadCloud size={16} className="text-blue-600 dark:text-blue-400" />
-            <span>Bulk Import</span>
+            <FileSpreadsheet size={15} className="text-emerald-600 dark:text-emerald-400" />
+            <span>Export Excel</span>
           </button>
           <button
-            onClick={() => setModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
+            onClick={() => exportEmployees('csv')}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-500 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
+            title="Download CSV (.csv) Roster"
           >
-            <UserPlus size={16} /> Add Employee
+            <Download size={15} className="text-blue-600 dark:text-blue-400" />
+            <span>Export CSV</span>
           </button>
+          {hasPermission('employee.create') && (
+            <>
+              <button
+                onClick={() => setImportModalOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#00B8B0] rounded-xl text-xs font-bold shadow-xs transition cursor-pointer"
+                title="Upload Excel or CSV file"
+              >
+                <UploadCloud size={15} className="text-[#00B8B0]" />
+                <span>Bulk Import</span>
+              </button>
+              <button
+                onClick={openCreateModal}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+              >
+                <UserPlus size={15} /> Add Employee
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -294,13 +378,24 @@ const Employees = () => {
                       >
                         <Eye size={15} />
                       </button>
-                      <button
-                        onClick={() => handleDeactivate(emp.id)}
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
-                        title="Deactivate"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {hasPermission('employee.edit') && (
+                        <button
+                          onClick={() => openEditModal(emp)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition"
+                          title="Edit Employee"
+                        >
+                          <Edit2 size={15} />
+                        </button>
+                      )}
+                      {hasPermission('employee.delete') && (
+                        <button
+                          onClick={() => handleDeactivate(emp.id)}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                          title="Deactivate"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -310,11 +405,14 @@ const Employees = () => {
         </table>
       </div>
 
-      {/* Add Employee Modal */}
+      {/* Add / Edit Employee Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
-          onClick={() => setModalOpen(false)}
+          onClick={() => {
+            setModalOpen(false);
+            setEditingEmployee(null);
+          }}
         >
           <div
             className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-xl shadow-2xl relative animate-pop-in max-h-[90vh] overflow-y-auto"
@@ -322,17 +420,20 @@ const Employees = () => {
           >
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Add New Employee
+                {editingEmployee ? 'Edit Employee Details' : 'Add New Employee'}
               </h3>
               <button
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingEmployee(null);
+                }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="space-y-4 mt-4">
+            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
@@ -457,7 +558,7 @@ const Employees = () => {
                   type="submit"
                   className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition"
                 >
-                  Save Employee
+                  {editingEmployee ? 'Update Employee' : 'Save Employee'}
                 </button>
               </div>
             </form>
@@ -499,7 +600,13 @@ const Employees = () => {
               <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">
                 {viewEmployee.designation}
               </div>
-              <span className="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200">
+              <span
+                className={`inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
+                  viewEmployee.status === 'ACTIVE'
+                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                    : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                }`}
+              >
                 {viewEmployee.status}
               </span>
 
@@ -548,84 +655,39 @@ const Employees = () => {
         </div>
       )}
 
-      {/* Bulk Import Modal */}
-      {importModalOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
-          onClick={() => setImportModalOpen(false)}
-        >
-          <div
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-xl shadow-2xl relative animate-pop-in"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet size={20} className="text-blue-600 dark:text-blue-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Bulk Import Employees
-                </h3>
-              </div>
-              <button
-                onClick={() => setImportModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      {/* Bulk Import Modal Supporting Excel and CSV */}
+      <BulkImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImport={handleBulkImport}
+        title="Bulk Import Employees"
+        description="Upload an Excel (.xlsx, .xls) or CSV file with employee personal and job details."
+        columns={['first_name', 'last_name', 'email', 'phone', 'salary', 'employment_type']}
+        sampleData={[
+          {
+            first_name: 'Sarah',
+            last_name: 'Connor',
+            email: 'sarah.c@example.com',
+            phone: '+1 555 901 2233',
+            salary: 65000,
+            employment_type: 'Full-Time',
+          },
+          {
+            first_name: 'David',
+            last_name: 'Miller',
+            email: 'david.m@example.com',
+            phone: '+1 555 901 4455',
+            salary: 58000,
+            employment_type: 'Full-Time',
+          },
+        ]}
+        baseFileName="Employees"
+      />
 
-            {importMsg && (
-              <div className="mt-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
-                <CheckCircle2 size={16} />
-                <span>{importMsg}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleBulkImport} className="space-y-4 mt-4">
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Paste CSV Data (First Name, Last Name, Email, Phone, Salary)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setImportText(
-                        `Sarah,Connor,sarah.c@example.com,+1 555 901 2233,65000\nDavid,Miller,david.m@example.com,+1 555 901 4455,58000\nElena,Rostova,elena.r@example.com,+1 555 901 6677,72000`
-                      )
-                    }
-                    className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    Insert Sample
-                  </button>
-                </div>
-                <textarea
-                  rows={6}
-                  required
-                  placeholder="e.g.&#10;John,Doe,john@example.com,+1 555 010 1122,60000&#10;Jane,Smith,jane@example.com,+1 555 010 3344,65000"
-                  className="w-full font-mono text-xs px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
-                  value={importText}
-                  onChange={(e) => setImportText(e.target.value)}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setImportModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition flex items-center gap-1.5"
-                >
-                  <UploadCloud size={15} />
-                  <span>Execute Import</span>
-                </button>
-              </div>
-            </form>
-          </div>
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

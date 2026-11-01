@@ -33,7 +33,7 @@ const Header = ({
   onLogout,
 }) => {
   const navigate = useNavigate();
-  const { logout } = useContext(AuthContext);
+  const { logout, user } = useContext(AuthContext);
 
   const handleLogoutClick = () => {
     if (onLogout) {
@@ -55,6 +55,7 @@ const Header = ({
 
   // Poll / fetch unread count and latest notifications
   const loadNotifications = async () => {
+    if (!localStorage.getItem('token')) return;
     try {
       const [countRes, listRes] = await Promise.all([
         api
@@ -68,16 +69,17 @@ const Header = ({
 
       const items = listRes?.data?.data || listRes?.data || [];
       setRecentNotifications(items.slice(0, 8));
-    } catch (err) {
-      console.warn('Failed to fetch header notification alerts:', err.message);
+    } catch {
+      // Suppress polling connection notices during offline or restart
     }
   };
 
   useEffect(() => {
+    if (!localStorage.getItem('token')) return;
     loadNotifications();
     const interval = setInterval(loadNotifications, 30000); // 30s light polling
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
 
   // Close dropdown on click outside
   useEffect(() => {

@@ -43,6 +43,26 @@ export const getDepartments = async () => {
   return response.data;
 };
 
+export const getDepartmentById = async (id) => {
+  const response = await api.get(`/admin/departments/${id}`);
+  return response.data;
+};
+
+export const getDepartmentStaff = async (id) => {
+  const response = await api.get(`/admin/departments/${id}/staff`);
+  return response.data;
+};
+
+export const assignDepartmentStaff = async (id, employeeId) => {
+  const response = await api.post(`/admin/departments/${id}/staff`, { employee_id: employeeId });
+  return response.data;
+};
+
+export const removeDepartmentStaff = async (id, employeeId) => {
+  const response = await api.delete(`/admin/departments/${id}/staff/${employeeId}`);
+  return response.data;
+};
+
 export const createDepartment = async (data) => {
   const response = await api.post('/admin/departments', data);
   return response.data;
@@ -142,6 +162,16 @@ export const getAttendanceLogs = async () => {
   return response.data;
 };
 
+export const updateAttendance = async (id, data) => {
+  const response = await api.put(`/admin/attendance/${id}`, data);
+  return response.data;
+};
+
+export const deleteAttendance = async (id) => {
+  const response = await api.delete(`/admin/attendance/${id}`);
+  return response.data;
+};
+
 // Leaves
 export const getLeaves = async () => {
   const response = await api.get('/admin/leaves');
@@ -208,6 +238,11 @@ export const getDepartmentReport = async () => {
   return response.data;
 };
 
+export const importAttendanceReport = async (data) => {
+  const response = await api.post('/admin/reports/import', data);
+  return response.data;
+};
+
 // AI Insights & Chat
 export const getAIInsights = async () => {
   const response = await api.get('/admin/ai/insights');
@@ -262,6 +297,16 @@ export const validateEmployeeCode = async (code) => {
   return response.data;
 };
 
+export const getRecipientSummary = async () => {
+  const response = await api.get('/admin/notifications/recipients-summary');
+  return response.data;
+};
+
+export const getNotificationRecipients = async (id) => {
+  const response = await api.get(`/admin/notifications/${id}/recipients`);
+  return response.data;
+};
+
 export const createNotification = async (data) => {
   const response = await api.post('/admin/notifications', data);
   return response.data;
@@ -274,6 +319,11 @@ export const markNotificationRead = async (id) => {
 
 export const markAllNotificationsRead = async () => {
   const response = await api.put('/notifications/read-all');
+  return response.data;
+};
+
+export const deleteNotification = async (id) => {
+  const response = await api.delete(`/admin/notifications/${id}`);
   return response.data;
 };
 
@@ -336,3 +386,66 @@ export const updateRolePermissions = async (roleId, permissionIds) => {
   });
   return response.data;
 };
+
+// User Access Management (Individual Roles & Overrides)
+export const getUsers = async () => {
+  const response = await api.get('/admin/users');
+  return response.data;
+};
+
+export const getUserAccessDetails = async (userId) => {
+  const response = await api.get(`/admin/users/${userId}/access`);
+  return response.data;
+};
+
+export const updateUserRole = async (userId, roleId) => {
+  const response = await api.put(`/admin/users/${userId}/role`, { role_id: roleId });
+  return response.data;
+};
+
+export const updateUserPermissions = async (userId, overrides) => {
+  const response = await api.put(`/admin/users/${userId}/permissions`, { overrides });
+  return response.data;
+};
+
+export const updateUserStatus = async (userId, status) => {
+  const response = await api.put(`/admin/users/${userId}/status`, { status });
+  return response.data;
+};
+
+export const deleteUser = async (userId) => {
+  const response = await api.delete(`/admin/users/${userId}`);
+  return response.data;
+};
+
+// Bulk Import Services
+export const bulkImportDepartments = async (records) => {
+  const response = await api.post('/admin/departments/import', { records });
+  return response.data;
+};
+
+export const bulkImportDesignations = async (records) => {
+  const response = await api.post('/admin/designations/import', { records });
+  return response.data;
+};
+
+export const bulkImportBranches = async (records) => {
+  const response = await api.post('/admin/branches/import', { records });
+  return response.data;
+};
+
+export const bulkImportShifts = async (records) => {
+  const response = await api.post('/admin/shifts/import', { records });
+  return response.data;
+};
+
+export const bulkImportAttendance = async (records) => {
+  const response = await api.post('/admin/attendance/import', { records });
+  return response.data;
+};
+
+export const bulkImportHolidays = async (records) => {
+  const response = await api.post('/admin/holidays/import', { records });
+  return response.data;
+};
+

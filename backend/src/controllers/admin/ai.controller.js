@@ -1,4 +1,17 @@
-const { Attendance, Employee, Department, Leave, Holiday, Setting } = require('../../models');
+const {
+  Attendance,
+  Employee,
+  Department,
+  Designation,
+  Branch,
+  Shift,
+  Leave,
+  LeaveType,
+  Holiday,
+  Setting,
+  User,
+  Payroll
+} = require('../../models');
 const { successResponse, errorResponse } = require('../../utils/response');
 const { Op } = require('sequelize');
 
@@ -194,64 +207,556 @@ const getMonthlySummary = async (req, res, next) => {
 
 const handleAIChat = async (req, res, next) => {
   try {
-    const { query } = req.body;
+    const query = req.body.query || req.body.message || req.body.prompt || req.body.text;
     const userName = req.user?.name || 'User';
 
-    if (!query) {
+    if (!query || typeof query !== 'string' || !query.trim()) {
       return errorResponse(res, 'Query text is required', 400);
     }
 
-    const lower = query.toLowerCase();
+    const lower = query.toLowerCase().trim();
     let reply = '';
     let category = 'GENERAL';
 
-    const today = new Date().toISOString().split('T')[0];
-    const totalEmployees = await Employee.count({ where: { status: 'ACTIVE' } });
-    const todayRecords = await Attendance.findAll({ where: { attendance_date: today } });
-    const presentCount = todayRecords.filter(r => r.status === 'Present').length;
-    const absentCount = todayRecords.filter(r => r.status === 'Absent').length;
-    const lateCount = todayRecords.filter(r => r.status === 'Late').length;
-    const wfhCount = todayRecords.filter(r => r.status === 'Work From Home').length;
+    // 1. Identify User Context & Employee Record
+    const userRole = (req.user?.role || '').toLowerCase();
+    const isAdminOrHR =
+      userRole.includes('admin') ||
+      userRole.includes('hr') ||
+      req.user?.role_id === 1 ||
+      req.user?.role_id === 3;
 
-    if (lower.includes('leave') || lower.includes('leaves') || lower.includes('balance') || lower.includes('chhutti')) {
-      category = 'LEAVES';
-      const employeeId = req.user?.employee_id;
-      let userLeavesCount = 0;
-      if (employeeId) {
-        userLeavesCount = await Leave.count({ where: { employee_id: employeeId, status: 'Approved' } });
+    let employeeId = req.user?.employee_id;
+    let employeeRecord = null;
+
+    if (employeeId) {
+      employeeRecord = await Employee.findByPk(employeeId, {
+        include: [
+          { model: Department, as: 'department' },
+          { model: Designation, as: 'designation' },
+          { model: Shift, as: 'shift' },
+          { model: Branch, as: 'branch' },
+        ],
+      });
+    } else if (req.user?.email) {
+      employeeRecord = await Employee.findOne({
+        where: { email: req.user.email },
+        include: [
+          { model: Department, as: 'department' },
+          { model: Designation, as: 'designation' },
+          { model: Shift, as: 'shift' },
+          { model: Branch, as: 'branch' },
+        ],
+      });
+      if (employeeRecord) employeeId = employeeRecord.id;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const currentYear = new Date().getFullYear();
+
+    // Helper to format clean date YYYY-MM-DD
+    const formatDate = (val) => {
+      if (!val) return 'N/A';
+      if (typeof val === 'string') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+        if (val.includes('T')) return val.split('T')[0];
       }
-      reply = `Hello ${userName}! You have active leave allocations available across Casual, Sick, and Earned categories. You have used ${userLeavesCount} approved leave days so far this year. You can apply directly through the **Leaves** tab.`;
-    } else if (lower.includes('absent') || lower.includes('who is absent') || lower.includes('today') || lower.includes('attendance')) {
+      try {
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      } catch (e) {
+        return String(val);
+      }
+    };
+
+    // =========================================================================
+    // INTENT 1: LEAVE APPLICATION & APPROVAL WORKFLOW & LIVE STATUS & FIX
+    // (Handles "applied leave from employee side and approved from admin side",
+    //  "mapply leave", "approbe leave", "leave balance", "leave history", "chutti", etc.)
+    // =========================================================================
+    const isLeaveQuery =
+      lower.includes('leave') ||
+      lower.includes('leaves') ||
+      lower.includes('chutti') ||
+      lower.includes('chhutti') ||
+      lower.includes('mapply') ||
+      lower.includes('approbe') ||
+      (lower.includes('apply') && (lower.includes('employee') || lower.includes('admin') || lower.includes('approv'))) ||
+      lower.includes('sick leave') ||
+      lower.includes('casual leave') ||
+      lower.includes('earned leave') ||
+      lower.includes('paid leave');
+
+    if (isLeaveQuery) {
+      category = 'LEAVES';
+
+      // 1. Live Database Fetching for Context
+      let userLeaves = [];
+      let myPendingLeaves = [];
+      let myApprovedLeaves = [];
+      let myApprovedDays = 0;
+
+      if (employeeId) {
+        userLeaves = await Leave.findAll({
+          where: { employee_id: employeeId },
+          include: [{ model: LeaveType, as: 'leaveType' }],
+          order: [['id', 'DESC']],
+          limit: 10,
+        });
+        myPendingLeaves = userLeaves.filter((l) => l.status === 'Pending');
+        myApprovedLeaves = userLeaves.filter((l) => l.status === 'Approved');
+        myApprovedDays = myApprovedLeaves.reduce((sum, l) => sum + (l.total_days || 1), 0);
+      }
+
+      let companyPendingCount = 0;
+      let companyPendingLeaves = [];
+      let companyApprovedLeaves = [];
+
+      if (isAdminOrHR) {
+        companyPendingLeaves = await Leave.findAll({
+          where: { status: 'Pending' },
+          include: [
+            { model: Employee, as: 'employee' },
+            { model: LeaveType, as: 'leaveType' },
+          ],
+          order: [['id', 'DESC']],
+          limit: 5,
+        });
+        companyPendingCount = await Leave.count({ where: { status: 'Pending' } });
+
+        companyApprovedLeaves = await Leave.findAll({
+          where: { status: 'Approved' },
+          include: [
+            { model: Employee, as: 'employee' },
+            { model: LeaveType, as: 'leaveType' },
+          ],
+          order: [['id', 'DESC']],
+          limit: 5,
+        });
+      }
+
+      // 2. Classify Specific Sub-Intents
+      const isBalanceOrHistory =
+        lower.includes('balance') ||
+        lower.includes('my leave') ||
+        lower.includes('history') ||
+        lower.includes('how many leave') ||
+        lower.includes('chutti baki') ||
+        (/\bshow\b/.test(lower) && !lower.includes('apply') && !lower.includes('approv'));
+
+      const isLifecycleOrFix =
+        ((lower.includes('apply') || lower.includes('applied') || lower.includes('mapply')) &&
+          (lower.includes('approv') || lower.includes('approbe') || lower.includes('admin') || lower.includes('side'))) ||
+        lower.includes('solution') ||
+        lower.includes('permanent') ||
+        lower.includes('not showing') ||
+        lower.includes('not reflect') ||
+        lower.includes('fix') ||
+        lower.includes('workflow') ||
+        lower.includes('status');
+
+      // SUB-INTENT A: LEAVE BALANCE & ITEMIZED HISTORY
+      if (isBalanceOrHistory && !isLifecycleOrFix) {
+        if (employeeId) {
+          let historyList = '';
+          if (userLeaves.length > 0) {
+            historyList =
+              `\n\n📋 **Your Recent Leave Applications:**\n` +
+              userLeaves
+                .map(
+                  (l) =>
+                    `• **${l.leaveType?.name || 'Leave'}** (${formatDate(l.start_date)} to ${formatDate(l.end_date)}, ${l.total_days}d): Status **[${l.status.toUpperCase()}]**` +
+                    (l.status === 'Approved'
+                      ? ` ✓ (Approved)`
+                      : l.status === 'Rejected' && l.rejection_reason
+                      ? ` (Note: ${l.rejection_reason})`
+                      : ` ⏳ (Awaiting Admin Review)`)
+                )
+                .join('\n');
+          } else {
+            historyList = `\n\nYou currently have zero submitted leave requests this year. All standard allocations are available.`;
+          }
+
+          reply =
+            `Hello **${userName}**! Here is your Live Leave Balance Overview (${currentYear}):\n\n` +
+            `• **Approved Leave Days Used:** **${myApprovedDays} days**\n` +
+            `• **Pending Applications:** **${myPendingLeaves.length} request(s)** awaiting admin review\n` +
+            `• **Available Categories:** Casual Leave (CL), Sick Leave (SL), Paid / Earned Leave (PL/EL)\n` +
+            historyList +
+            `\n\n👉 *Need to take time off?* Go to **Leaves** and click **"+ Apply Leave"**.`;
+        } else if (isAdminOrHR) {
+          reply =
+            `Hello **${userName}** (Admin/HR)! Here is the company-wide Leave Overview:\n\n` +
+            `• **Pending Approvals Waiting:** **${companyPendingCount} request(s)**\n` +
+            (companyPendingLeaves.length > 0
+              ? companyPendingLeaves
+                  .map(
+                    (l) =>
+                      `• **${l.employee ? l.employee.first_name + ' ' + l.employee.last_name : 'Staff'}**: ${l.leaveType?.name || 'Leave'} from ${formatDate(l.start_date)} to ${formatDate(l.end_date)} (${l.total_days}d) — *"${l.reason}"*`
+                  )
+                  .join('\n') + `\n\n`
+              : '• No pending leave requests currently awaiting action.\n\n') +
+            `Manage and approve requests anytime under **Leaves** (\`/admin/leaves\`).`;
+        } else {
+          reply = `Hello **${userName}**! You can view and manage your leave balance under the **Leaves** tab. Click **"+ Apply Leave"** to submit a request.`;
+        }
+      }
+      // SUB-INTENT B: COMPLETE 2-WAY LIFECYCLE, VERIFICATION & PERMANENT FIX
+      else {
+        // Build Live Database Verification Section
+        let liveVerification = '';
+
+        if (employeeId) {
+          if (myApprovedLeaves.length > 0 || myPendingLeaves.length > 0) {
+            liveVerification += `\n\n🔍 **Live Database Records for ${userName}:**\n`;
+            if (myApprovedLeaves.length > 0) {
+              liveVerification +=
+                `**Approved Leaves (Active in System):**\n` +
+                myApprovedLeaves
+                  .map(
+                    (l) =>
+                      `• ✅ **${l.leaveType?.name || 'Leave'}**: ${formatDate(l.start_date)} to ${formatDate(l.end_date)} (${l.total_days} day${l.total_days > 1 ? 's' : ''}) — Status: **APPROVED ✓** (Reason: *"${l.reason}"*)`
+                  )
+                  .join('\n') + '\n';
+            }
+            if (myPendingLeaves.length > 0) {
+              liveVerification +=
+                `**Pending Leaves (Awaiting Admin Review):**\n` +
+                myPendingLeaves
+                  .map(
+                    (l) =>
+                      `• ⏳ **${l.leaveType?.name || 'Leave'}**: ${formatDate(l.start_date)} to ${formatDate(l.end_date)} (${l.total_days} day${l.total_days > 1 ? 's' : ''}) — Status: **PENDING** (Reason: *"${l.reason}"*)`
+                  )
+                  .join('\n') + '\n';
+            }
+          } else {
+            liveVerification += `\n\n🔍 **Live Database Status for ${userName}:** You currently have **0 pending** and **${myApprovedDays} approved** leave days on record.`;
+          }
+        }
+
+        if (isAdminOrHR) {
+          liveVerification +=
+            `\n\n🏢 **Admin Real-Time Queue & Approvals:**\n` +
+            `• **Pending Queue:** **${companyPendingCount} employee request(s)** waiting for action.\n` +
+            (companyPendingLeaves.length > 0
+              ? companyPendingLeaves
+                  .map(
+                    (l) =>
+                      `  - ⏳ ${l.employee ? l.employee.first_name + ' ' + l.employee.last_name : 'Staff'} (${l.leaveType?.name || 'Leave'}): ${formatDate(l.start_date)} to ${formatDate(l.end_date)} (${l.total_days}d) — *"${l.reason}"*`
+                  )
+                  .join('\n') + '\n'
+              : '') +
+            (companyApprovedLeaves.length > 0
+              ? `• **Recently Approved Staff Leaves:**\n` +
+                companyApprovedLeaves
+                  .map(
+                    (l) =>
+                      `  - ✅ ${l.employee ? l.employee.first_name + ' ' + l.employee.last_name : 'Staff'} (${l.leaveType?.name || 'Leave'}): ${formatDate(l.start_date)} to ${formatDate(l.end_date)} (${l.total_days}d) — Status: **Approved**`
+                  )
+                  .join('\n') + '\n'
+              : '');
+        }
+
+        reply =
+          `📋 **Permanent Solution & Workflow: Employee Leave Application & Admin Approval Lifecycle**\n\n` +
+          `**1. Employee Side (How Leaves are Applied):**\n` +
+          `• In the Employee Portal, open **Leaves** (\`/employee/leaves\`).\n` +
+          `• Click **"+ Apply Leave"** in the top header.\n` +
+          `• Select **Leave Type** (Casual, Sick, Paid/Earned, Maternity/Paternity).\n` +
+          `• Pick **Start Date** & **End Date** — the smart calendar automatically excludes gazetted holidays and weekends from your total count!\n` +
+          `• Enter your reason and click **"Submit Application"**.\n` +
+          `• The leave is recorded with status **\`Pending\`** and immediately alerts Admin/HR.\n\n` +
+          `**2. Admin & HR Side (How Leaves are Approved):**\n` +
+          `• Log into the Admin Portal and open **Leaves** (\`/admin/leaves\`).\n` +
+          `• Filter by **"Pending"** to view all unreviewed requests.\n` +
+          `• Click the green **Approve (✓)** button to approve, or red **Reject (✕)** to decline.\n` +
+          `• The database row updates instantly to **\`Approved\`** with \`approved_by\` and timestamp.\n\n` +
+          `**3. Permanent Integration & Automatic System Sync:**\n` +
+          `• **Attendance Module Sync:** Once a leave is Approved, those dates are recognized as **"On Leave / Paid Leave"**; the employee is **NOT** marked Absent.\n` +
+          `• **Payroll Module Sync:** Approved leaves are counted as fully paid working days in payroll calculations.\n` +
+          `• **Troubleshooting & Fix (If Not Showing):**\n` +
+          `  1. *Filter Check:* Ensure the Leaves page filter is set to **"All"** or **"Approved"** rather than "Pending".\n` +
+          `  2. *Attendance Adjustment:* If an employee was marked Absent *before* the leave was approved, Admin can go to **Attendance** (\`/admin/attendance\`), find the date, and adjust status.\n` +
+          `  3. *Immediate Database Reflection:* All approvals take effect instantly in real-time.` +
+          liveVerification;
+      }
+    }
+    // =========================================================================
+    // INTENT 2: TODAY'S ATTENDANCE, ABSENTEES, AND LIVE ROSTER
+    // =========================================================================
+    else if (
+      lower.includes('absent') ||
+      lower.includes('who is absent') ||
+      lower.includes('attendance') ||
+      lower.includes('present') ||
+      lower.includes('headcount') ||
+      lower.includes('roster') ||
+      (/\btoday\b/.test(lower) && !lower.includes('holiday'))
+    ) {
       category = 'ATTENDANCE';
-      reply = `Today's Live Attendance: Out of **${totalEmployees} active employees**, **${presentCount} are Present**, **${absentCount} are Absent**, **${lateCount} checked in Late**, and **${wfhCount} are Remote/WFH**.`;
-    } else if (lower.includes('holiday') || lower.includes('next holiday') || lower.includes('vacation')) {
+      const totalEmployees = await Employee.count({ where: { status: 'ACTIVE' } });
+      const todayRecords = await Attendance.findAll({
+        where: { attendance_date: today },
+        include: [{ model: Employee, as: 'employee', attributes: ['first_name', 'last_name', 'employee_code'] }],
+      });
+
+      const presentCount = todayRecords.filter((r) => r.status === 'Present').length;
+      const lateCount = todayRecords.filter((r) => r.status === 'Late').length;
+      const wfhCount = todayRecords.filter((r) => r.status === 'Work From Home').length;
+      const markedAbsentCount = todayRecords.filter((r) => r.status === 'Absent').length;
+
+      // Unpunched active staff are also calculated
+      const recordedEmpIds = todayRecords.map((r) => r.employee_id);
+      const absentEmployees = await Employee.findAll({
+        where: {
+          status: 'ACTIVE',
+          id: { [Op.notIn]: recordedEmpIds.length > 0 ? recordedEmpIds : [-1] },
+        },
+        attributes: ['first_name', 'last_name', 'employee_code'],
+        limit: 5,
+      });
+
+      const totalAbsent = markedAbsentCount + absentEmployees.length;
+      const absentSample = absentEmployees
+        .map((e) => `${e.first_name} ${e.last_name} (${e.employee_code})`)
+        .join(', ');
+
+      reply =
+        `📊 **Today's Live Attendance Roster (${today}):**\n\n` +
+        `• **Active Staff Total:** **${totalEmployees} employees**\n` +
+        `• **Present On-Time:** **${presentCount} staff**\n` +
+        `• **Late Check-ins:** **${lateCount} staff**\n` +
+        `• **Work From Home:** **${wfhCount} staff**\n` +
+        `• **Total Absent / Unpunched:** **${totalAbsent} staff**\n` +
+        (absentEmployees.length > 0 ? `\n📌 *Sample unpunched staff today:* ${absentSample}` : '') +
+        `\n\nReal-time attendance logs can be filtered and exported under **Attendance**.`;
+    }
+    // =========================================================================
+    // INTENT 3: HOW TO PUNCH / CHECK IN / CHECK OUT / QR / BIOMETRIC / RFID
+    // =========================================================================
+    else if (
+      lower.includes('punch') ||
+      lower.includes('check in') ||
+      lower.includes('check out') ||
+      lower.includes('checkin') ||
+      lower.includes('checkout') ||
+      lower.includes('mark attendance') ||
+      lower.includes('how to mark') ||
+      lower.includes('qr') ||
+      lower.includes('rfid') ||
+      lower.includes('biometric') ||
+      lower.includes('face')
+    ) {
+      category = 'ATTENDANCE_METHODS';
+      reply =
+        `🕒 **How to Punch Attendance (4 Supported Methods):**\n\n` +
+        `**1. Web & Mobile Dashboard Punch:**\n` +
+        `• Log into your dashboard and click the green **"Punch In"** button on the home screen.\n` +
+        `• When leaving, click **"Punch Out"** to close your shift record.\n\n` +
+        `**2. Dynamic QR Code Kiosk:**\n` +
+        `• Open the scanner from your mobile app and scan the rolling QR token displayed at your branch office kiosk.\n\n` +
+        `**3. Face Biometrics (AI Camera):**\n` +
+        `• Stand in front of the kiosk terminal camera for instant contactless verification.\n\n` +
+        `**4. RFID Smart Badge:**\n` +
+        `• Tap your company RFID card on the scanner terminal at the entry turnstile.\n\n` +
+        `📍 *Geofence Rule:* Mobile and web punches require you to be within your branch's **300-meter GPS perimeter**.`;
+    }
+    // =========================================================================
+    // INTENT 4: HOLIDAYS & UPCOMING VACATIONS
+    // =========================================================================
+    else if (
+      lower.includes('holiday') ||
+      lower.includes('holidays') ||
+      lower.includes('next holiday') ||
+      lower.includes('diwali') ||
+      lower.includes('eid') ||
+      lower.includes('christmas') ||
+      lower.includes('republic') ||
+      lower.includes('independence')
+    ) {
       category = 'HOLIDAYS';
       const holidayService = require('../../services/holidayService');
-      const holidays = await holidayService.getHolidaysForYear(new Date().getFullYear());
-      const upcoming = holidays.filter(h => (h.holiday_date || h.date) >= today).slice(0, 2);
+      const holidays = await holidayService.getHolidaysForYear(currentYear);
+      const upcoming = holidays
+        .filter((h) => (h.holiday_date || h.date) >= today)
+        .slice(0, 4);
+
       if (upcoming.length > 0) {
-        reply = `Upcoming holiday: **${upcoming[0].name}** on **${upcoming[0].holiday_date || upcoming[0].date}**${upcoming[1] ? `, followed by **${upcoming[1].name}** on **${upcoming[1].holiday_date || upcoming[1].date}**` : ''}.`;
+        reply =
+          `🎉 **Upcoming Corporate & Gazetted Holidays (${currentYear}):**\n\n` +
+          upcoming
+            .map(
+              (h) =>
+                `• **${h.name}**: ${h.holiday_date || h.date} (${h.day_name || ''}) — Category: *${h.type || h.category || 'Public Holiday'}*`
+            )
+            .join('\n') +
+          `\n\nCheck out the full synchronized calendar anytime on the **Holidays** page!`;
       } else {
-        reply = `No upcoming gazetted holidays found for the remaining calendar year.`;
+        reply = `No upcoming holidays found for the remainder of ${currentYear}. You can review past dates or switch the year selector on the **Holidays** page.`;
       }
-    } else if (lower.includes('late') || lower.includes('late arrivals')) {
-      category = 'LATE_ANALYSIS';
-      reply = `Late arrivals report: **${lateCount} employee(s)** checked in past their shift grace period today. Real-time notifications and automated cutoffs are active.`;
-    } else if (lower.includes('payroll') || lower.includes('salary') || lower.includes('payslip')) {
+    }
+    // =========================================================================
+    // INTENT 5: SHIFT TIMINGS, GRACE PERIOD & POLICIES
+    // =========================================================================
+    else if (
+      lower.includes('shift') ||
+      lower.includes('timing') ||
+      lower.includes('grace') ||
+      lower.includes('office time') ||
+      lower.includes('work hours') ||
+      lower.includes('half day') ||
+      lower.includes('late policy')
+    ) {
+      category = 'SHIFTS_POLICY';
+      const shifts = await Shift.findAll({ where: { status: 'ACTIVE' } });
+      const shiftsList =
+        shifts.length > 0
+          ? shifts
+              .map(
+                (s) =>
+                  `• **${s.name}** (${s.type || 'Standard'}): ${s.start_time} - ${s.end_time} | Grace: ${s.grace_minutes || 15} mins`
+              )
+              .join('\n')
+          : '• General Day Shift: 09:00:00 - 18:00:00 | Grace: 15 mins';
+
+      let personalShift = '';
+      if (employeeRecord?.shift) {
+        personalShift = `\n\n👤 **Your Assigned Shift:** **${employeeRecord.shift.name}** (${employeeRecord.shift.start_time} to ${employeeRecord.shift.end_time}) with a **${employeeRecord.shift.grace_minutes || 15}-minute grace period**.`;
+      }
+
+      reply =
+        `⏱️ **Shift Timings & Attendance Policies:**\n\n` +
+        `**Configured Organization Shifts:**\n` +
+        shiftsList +
+        `\n\n**Standard Policy Rules:**\n` +
+        `• **Grace Window:** Check-in within 15 minutes of shift start is marked On-Time.\n` +
+        `• **Late Threshold:** Check-in after grace period is flagged as **Late**.\n` +
+        `• **Half-Day Cutoff:** Departures before 01:00 PM or arrivals after absent threshold count as Half-Day.\n` +
+        `• **Auto Absent:** Unpunched active staff after the cutoff are automatically marked Absent.` +
+        personalShift;
+    }
+    // =========================================================================
+    // INTENT 6: GPS GEOFENCE & LOCATION VERIFICATION
+    // =========================================================================
+    else if (
+      lower.includes('geofence') ||
+      lower.includes('gps') ||
+      lower.includes('location') ||
+      lower.includes('radius') ||
+      lower.includes('perimeter') ||
+      lower.includes('distance')
+    ) {
+      category = 'GEOFENCE';
+      const branches = await Branch.findAll({ where: { status: 'ACTIVE' }, limit: 5 });
+      const branchDetails = branches
+        .map((b) => `• **${b.name}** (${b.city}): Geofence Radius **${b.geofence_radius || 250} meters**`)
+        .join('\n');
+
+      reply =
+        `📍 **GPS Geofence Perimeter Policy:**\n\n` +
+        `To ensure legitimate on-campus presence, mobile and web check-ins verify your browser GPS coordinates against your office branch perimeter.\n\n` +
+        `**Active Office Campuses:**\n` +
+        (branchDetails || '• Headquarters: 300 meters geofence radius') +
+        `\n\nIf you receive a "Location outside perimeter" notice, ensure your device GPS is toggled on with High Accuracy enabled.`;
+    }
+    // =========================================================================
+    // INTENT 7: PAYROLL, SALARY & OVERTIME
+    // =========================================================================
+    else if (
+      lower.includes('payroll') ||
+      lower.includes('salary') ||
+      lower.includes('payslip') ||
+      lower.includes('overtime') ||
+      /\bot\b/.test(lower)
+    ) {
       category = 'PAYROLL';
-      reply = `Payroll system is active. Salaries are computed automatically based on present days, overtime hours, and approved leave balances. You can view itemized slips in **Payroll**.`;
-    } else if (lower.includes('policy') || lower.includes('timing') || lower.includes('geofence') || lower.includes('gps') || lower.includes('qr')) {
-      category = 'POLICY';
-      reply = `Attendance Engine Policies: Office shift begins at **09:00 AM** with a **15-minute grace period (until 09:15 AM)**. Unpunched records after cutoff are marked Absent. GPS Geofence requires being within **300 meters** of assigned branch campus.`;
-    } else {
-      reply = `I am your Smart HRM AI Assistant! I can help you check real-time attendance figures, inspect leave records, check upcoming holidays, view late arrival trends, or review payroll policies. How can I assist you further?`;
+      reply =
+        `💰 **Payroll & Compensation Overview:**\n\n` +
+        `• **Salary Formula:** Net Salary = (Base Pay ÷ Working Days × Present Days) + Overtime Allowance - Statutory Deductions.\n` +
+        `• **Approved Leaves:** Paid leave days (Casual, Earned, Sick) count toward full attendance credits.\n` +
+        `• **Overtime Calculation:** Overtime hours beyond standard shift are logged automatically and multiplied by your approved hourly overtime rate.\n` +
+        `• **Payslips:** Itemized monthly payslips can be inspected and downloaded as PDFs in the **Payroll** tab.`;
+    }
+    // =========================================================================
+    // INTENT 8: BULK IMPORT & EXPORT (EXCEL .XLSX & CSV)
+    // =========================================================================
+    else if (
+      lower.includes('import') ||
+      lower.includes('bulk') ||
+      lower.includes('export') ||
+      lower.includes('excel') ||
+      lower.includes('csv') ||
+      lower.includes('xlsx') ||
+      lower.includes('template')
+    ) {
+      category = 'DATA_EXCHANGE';
+      reply =
+        `📁 **Bulk Import & Export Capabilities (Excel .xlsx & CSV):**\n\n` +
+        `You can now import and export data in both native **Excel (.xlsx)** and **CSV (.csv)** formats across all admin pages:\n\n` +
+        `• **Employees:** Bulk import staff rosters and download sample templates.\n` +
+        `• **Attendance:** Bulk upload punch records or export monthly attendance.\n` +
+        `• **Departments & Designations:** Import organizational divisions and job roles.\n` +
+        `• **Branches & Shifts:** Upload office campuses with GPS coordinates and shift schedules.\n` +
+        `• **Holidays & Reports:** Upload custom holiday lists and download multi-sheet Excel reports.\n\n` +
+        `💡 *How to use:* Click the **Bulk Import** button on any management page, download the sample template, upload your spreadsheet, and review the live table preview!`;
+    }
+    // =========================================================================
+    // INTENT 9: USER PROFILE, ROLE & PERMISSIONS
+    // =========================================================================
+    else if (
+      lower.includes('who am i') ||
+      lower.includes('my profile') ||
+      lower.includes('my role') ||
+      lower.includes('my designation') ||
+      lower.includes('my department')
+    ) {
+      category = 'PROFILE';
+      if (employeeRecord) {
+        reply =
+          `👤 **Your Employee Profile:**\n\n` +
+          `• **Name:** ${employeeRecord.first_name} ${employeeRecord.last_name}\n` +
+          `• **Employee Code:** ${employeeRecord.employee_code}\n` +
+          `• **Email:** ${employeeRecord.email}\n` +
+          `• **Department:** ${employeeRecord.department?.name || 'General'}\n` +
+          `• **Designation:** ${employeeRecord.designation?.name || 'Staff'}\n` +
+          `• **Assigned Shift:** ${employeeRecord.shift?.name || 'General Day Shift'}\n` +
+          `• **Office Branch:** ${employeeRecord.branch?.name || 'Main HQ'}\n` +
+          `• **Account Role:** ${req.user?.role || 'Employee'}`;
+      } else {
+        reply =
+          `👤 **User Account:**\n\n` +
+          `• **Name:** ${userName}\n` +
+          `• **Email:** ${req.user?.email || 'N/A'}\n` +
+          `• **Role:** ${req.user?.role || 'Administrator'}\n` +
+          `• **Permissions:** Dynamic RBAC Active (All Modules Authorized)`;
+      }
+    }
+    // =========================================================================
+    // DEFAULT FALLBACK: HELPFUL INTERACTIVE SUMMARY
+    // =========================================================================
+    else {
+      reply =
+        `Hello **${userName}**! 👋 I am your **Smart HRM AI Copilot**.\n\n` +
+        `I can assist you with real-time operational data across the system. Try asking me:\n\n` +
+        `• **"How to apply leave from employee side and approve from admin side?"**\n` +
+        `• **"Show my leave balance & pending leaves"**\n` +
+        `• **"Who is absent or late today?"**\n` +
+        `• **"When is the next holiday?"**\n` +
+        `• **"What are the shift timings and grace period?"**\n` +
+        `• **"How does the GPS geofence work?"**\n` +
+        `• **"How to bulk import from Excel or CSV?"**\n\n` +
+        `How can I help you right now?`;
     }
 
     return successResponse(res, 'AI Chat query resolved', {
       query,
       reply,
       category,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (error) {
     next(error);

@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { TerminalSquare, ShieldAlert } from 'lucide-react';
+import { TerminalSquare, ShieldAlert, Download, CheckCircle2 } from 'lucide-react';
 import { getAuditLogs, getLoginLogs } from '../../services/admin/adminService';
 
 const AuditLogs = () => {
   const [activeTab, setActiveTab] = useState('AUDIT');
   const [auditLogs, setAuditLogs] = useState([]);
   const [loginLogs, setLoginLogs] = useState([]);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   useEffect(() => {
     const fetch = async () => {
@@ -20,17 +26,75 @@ const AuditLogs = () => {
     fetch();
   }, []);
 
+  const exportLogsCSV = () => {
+    if (activeTab === 'AUDIT') {
+      if (auditLogs.length === 0) {
+        alert('No audit logs to export');
+        return;
+      }
+      const headers = ['Timestamp', 'Actor', 'Action', 'Module', 'Description', 'IP Address'];
+      const rows = auditLogs.map((log) => [
+        `"${log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}"`,
+        `"${log.user_name || 'System Admin'}"`,
+        `"${log.action || ''}"`,
+        `"${log.module || ''}"`,
+        `"${(log.description || '').replace(/"/g, '""')}"`,
+        `"${log.ip_address || ''}"`,
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Security_Audit_Trails_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded Security_Audit_Trails.csv');
+    } else {
+      if (loginLogs.length === 0) {
+        alert('No login logs to export');
+        return;
+      }
+      const headers = ['Login Time', 'User Account', 'Email', 'IP Address', 'Device Information', 'Status'];
+      const rows = loginLogs.map((log) => [
+        `"${log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}"`,
+        `"${log.user?.name || 'User'}"`,
+        `"${log.user?.email || ''}"`,
+        `"${log.ip_address || ''}"`,
+        `"${(log.device_information || '').replace(/"/g, '""')}"`,
+        `"${log.login_status || ''}"`,
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Login_History_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded Login_History.csv');
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Security & System Audit Logs
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Immutable compliance trails recording employee punches, manual overrides, logins, and
-          permission changes.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Security & System Audit Logs
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Immutable compliance trails recording employee punches, manual overrides, logins, and permission changes.
+          </p>
+        </div>
+        <button
+          onClick={exportLogsCSV}
+          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+        >
+          <Download size={16} className="text-emerald-500" />
+          <span>Export {activeTab === 'AUDIT' ? 'Audit' : 'Login'} Logs</span>
+        </button>
       </div>
 
       {/* Tabs */}
@@ -161,6 +225,14 @@ const AuditLogs = () => {
           </table>
         )}
       </div>
+
+      {/* Toast Feedback */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </div>
   );
 };

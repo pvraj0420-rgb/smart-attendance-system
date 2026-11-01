@@ -30,6 +30,11 @@ export const applyLeave = async (data) => {
   return response.data;
 };
 
+export const cancelLeave = async (id) => {
+  const response = await api.put(`/employee/leaves/${id}/cancel`);
+  return response.data;
+};
+
 export const getMyPayroll = async () => {
   const response = await api.get('/employee/payroll');
   return response.data;
