@@ -1,7 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, QrCode, MapPin, Radio, Search, Plus, Zap, CheckCircle2, X } from 'lucide-react';
-import { getAttendance, getQRCodeToken, triggerScheduler } from '../../services/admin/adminService';
+import {
+  Clock,
+  QrCode,
+  MapPin,
+  Radio,
+  Search,
+  Plus,
+  Zap,
+  CheckCircle2,
+  X,
+  Download,
+  Edit2,
+  Trash2,
+  UploadCloud,
+  FileSpreadsheet,
+} from 'lucide-react';
+import {
+  getAttendance,
+  getQRCodeToken,
+  triggerScheduler,
+  updateAttendance,
+  deleteAttendance,
+  bulkImportAttendance,
+} from '../../services/admin/adminService';
 import ManualPunchModal from '../../components/ManualPunchModal';
+import BulkImportModal from '../../components/common/BulkImportModal';
+import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
 
 const Attendance = () => {
   const [attendances, setAttendances] = useState([]);
@@ -9,9 +33,27 @@ const Attendance = () => {
   const [search, setSearch] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [qrData, setQrData] = useState(null);
   const [schedulerMsg, setSchedulerMsg] = useState(null);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  // Edit State
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingAttendance, setEditingAttendance] = useState(null);
+  const [editForm, setEditForm] = useState({
+    check_in: '',
+    check_out: '',
+    status: 'Present',
+    working_hours: '',
+    remarks: '',
+  });
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchAttendanceRecords = async () => {
     try {
@@ -52,6 +94,96 @@ const Attendance = () => {
     }
   };
 
+  const openEditModal = (att) => {
+    setEditingAttendance(att);
+    setEditForm({
+      check_in: att.check_in === '--' ? '' : att.check_in || '',
+      check_out: att.check_out === '--' ? '' : att.check_out || '',
+      status: att.status || 'Present',
+      working_hours: att.working_hours === '--' ? '' : att.working_hours || '',
+      remarks: att.remarks || '',
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleUpdateSubmit = async (e) => {
+    e.preventDefault();
+    if (!editingAttendance) return;
+    try {
+      await updateAttendance(editingAttendance.id, editForm);
+      showToast(`Attendance for ${editingAttendance.employee_name} updated successfully!`);
+      setEditModalOpen(false);
+      setEditingAttendance(null);
+      fetchAttendanceRecords();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Failed to update attendance');
+    }
+  };
+
+  const handleDelete = async (att) => {
+    if (
+      window.confirm(
+        `Are you sure you want to delete attendance record for ${att.employee_name} on ${att.date}?`
+      )
+    ) {
+      try {
+        await deleteAttendance(att.id);
+        showToast(`Attendance record deleted successfully!`);
+        fetchAttendanceRecords();
+      } catch (err) {
+        console.error(err);
+        alert(err.response?.data?.message || 'Failed to delete attendance record');
+      }
+    }
+  };
+
+  const exportAttendance = (format = 'xlsx') => {
+    if (attendances.length === 0) {
+      alert('No attendance records to export for this date');
+      return;
+    }
+
+    const data = attendances.map((att) => ({
+      'Date': att.date || '',
+      'Employee Code': att.employee_code || '',
+      'Employee Name': att.employee_name || '',
+      'Department': att.department || '',
+      'Check In': att.check_in || '',
+      'Check Out': att.check_out || '',
+      'Working Hours': att.working_hours || '',
+      'Overtime Hours': att.overtime_hours || 0,
+      'Method': att.attendance_method || '',
+      'Status': att.status || '',
+      'Remarks': att.remarks || '',
+    }));
+
+    if (format === 'csv') {
+      exportToCSV(data, `Attendance_Report_${date}.csv`);
+      showToast(`Downloaded Attendance_Report_${date}.csv`);
+    } else {
+      exportToExcel(data, `Attendance_Report_${date}.xlsx`, 'Attendance');
+      showToast(`Downloaded Attendance_Report_${date}.xlsx`);
+    }
+  };
+
+  const handleBulkImport = async (records) => {
+    try {
+      if (!Array.isArray(records) || records.length === 0) {
+        alert('No valid attendance records to import.');
+        return;
+      }
+
+      const res = await bulkImportAttendance(records);
+      showToast(res?.message || `Successfully imported ${records.length} attendance records!`);
+      setImportModalOpen(false);
+      fetchAttendanceRecords();
+    } catch (err) {
+      console.error('Import error:', err);
+      alert(err?.response?.data?.message || 'Failed to import attendance records');
+    }
+  };
+
   const filtered = attendances.filter((att) => {
     const matchesSearch = `${att.employee_name} ${att.employee_code} ${att.department}`
       .toLowerCase()
@@ -84,23 +216,46 @@ const Attendance = () => {
             Live Attendance Records
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A9C4D5] mt-0.5">
-            Monitor real-time clock-ins, GPS Geofencing punches, dynamic QR tokens, and scheduler
-            rules.
+            Monitor real-time clock-ins, GPS Geofencing punches, dynamic QR tokens, and scheduler rules.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => exportAttendance('xlsx')}
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
+            title="Download Excel (.xlsx) Attendance Report"
+          >
+            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <span>Export Excel</span>
+          </button>
+          <button
+            onClick={() => exportAttendance('csv')}
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-blue-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
+            title="Download CSV (.csv) Attendance Report"
+          >
+            <Download size={15} className="text-blue-500" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            onClick={() => setImportModalOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
+            title="Upload Excel or CSV file"
+          >
+            <UploadCloud size={15} className="text-[#00B8B0]" />
+            <span>Bulk Import</span>
+          </button>
           <button
             onClick={handleGenerateQR}
-            className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition"
+            className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
           >
-            <QrCode size={16} className="text-[#00B8B0]" />
+            <QrCode size={15} className="text-[#00B8B0]" />
             <span>Generate QR</span>
           </button>
           <button
             onClick={() => setManualModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition-all active:scale-95 cursor-pointer"
           >
-            <Plus size={16} />
+            <Plus size={15} />
             <span>Record Attendance</span>
           </button>
         </div>
@@ -117,8 +272,7 @@ const Attendance = () => {
               Automation Scheduler Engine
             </div>
             <div className="text-xs text-slate-500 dark:text-[#A9C4D5]">
-              Auto Late Marking (09:15 AM) • Absent Cut-Off (10:00 AM) • Overtime Calculation (06:00
-              PM)
+              Auto Late Marking (09:15 AM) • Absent Cut-Off (10:00 AM) • Overtime Calculation (06:00 PM)
             </div>
           </div>
         </div>
@@ -204,12 +358,13 @@ const Attendance = () => {
               <th className="pb-3.5 font-bold text-center">Overtime</th>
               <th className="pb-3.5 font-bold text-center">Method</th>
               <th className="pb-3.5 font-bold text-center">Status</th>
+              <th className="pb-3.5 font-bold text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-[#24566B]/30">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-400 font-medium">
+                <td colSpan={9} className="py-8 text-center text-slate-400 font-medium">
                   No attendance records found for the selected date and filters.
                 </td>
               </tr>
@@ -273,12 +428,158 @@ const Attendance = () => {
                       {att.status}
                     </span>
                   </td>
+                  <td className="py-3.5 align-middle text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => openEditModal(att)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition"
+                        title="Edit Punch Record"
+                      >
+                        <Edit2 size={14} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(att)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                        title="Delete Attendance Record"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+
+      {/* Edit Attendance Record Modal */}
+      {editModalOpen && editingAttendance && (
+        <div
+          className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => {
+            setEditModalOpen(false);
+            setEditingAttendance(null);
+          }}
+        >
+          <div
+            className="app-card p-6 w-full max-w-md shadow-2xl relative animate-pop-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]/50">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Edit Attendance Record
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {editingAttendance.employee_name} ({editingAttendance.employee_code}) -{' '}
+                  {editingAttendance.date}
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setEditModalOpen(false);
+                  setEditingAttendance(null);
+                }}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateSubmit} className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Check-In Time
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="09:00:00"
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 text-slate-900 dark:text-white"
+                    value={editForm.check_in}
+                    onChange={(e) => setEditForm({ ...editForm, check_in: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Check-Out Time
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="18:00:00"
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 text-slate-900 dark:text-white"
+                    value={editForm.check_out}
+                    onChange={(e) => setEditForm({ ...editForm, check_out: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Status
+                </label>
+                <select
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 text-slate-900 dark:text-white font-medium"
+                  value={editForm.status}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                >
+                  <option value="Present">Present</option>
+                  <option value="Late">Late</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Half Day">Half Day</option>
+                  <option value="Work From Home">Work From Home</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Working Hours
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 08:30:00"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 text-slate-900 dark:text-white"
+                  value={editForm.working_hours}
+                  onChange={(e) => setEditForm({ ...editForm, working_hours: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Remarks / Reason
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Administrative manual correction"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/40 text-slate-900 dark:text-white"
+                  value={editForm.remarks}
+                  onChange={(e) => setEditForm({ ...editForm, remarks: e.target.value })}
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#24566B]/50">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditModalOpen(false);
+                    setEditingAttendance(null);
+                  }}
+                  className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#061B2C] rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Dynamic QR Code Modal */}
       {qrModalOpen && qrData && (
@@ -338,6 +639,43 @@ const Attendance = () => {
         }))}
         onSaveSuccess={fetchAttendanceRecords}
       />
+
+      {/* Bulk Import Attendance Modal Supporting Excel and CSV */}
+      <BulkImportModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImport={handleBulkImport}
+        title="Bulk Import Attendance Records"
+        description="Upload an Excel (.xlsx, .xls) or CSV file with employee attendance punch data."
+        columns={['employee_code', 'attendance_date', 'check_in', 'check_out', 'status', 'remarks']}
+        sampleData={[
+          {
+            employee_code: 'EMP-1001',
+            attendance_date: new Date().toISOString().split('T')[0],
+            check_in: '09:00:00 AM',
+            check_out: '06:00:00 PM',
+            status: 'Present',
+            remarks: 'On time',
+          },
+          {
+            employee_code: 'EMP-1002',
+            attendance_date: new Date().toISOString().split('T')[0],
+            check_in: '09:25:00 AM',
+            check_out: '06:30:00 PM',
+            status: 'Late',
+            remarks: 'Traffic delay',
+          },
+        ]}
+        baseFileName="Attendance"
+      />
+
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 const { Role, Permission, RolePermission, User, AuditLog } = require('../../models');
+const permissionService = require('../../services/permissionService');
 const { successResponse, errorResponse } = require('../../utils/response');
 
 /**
@@ -86,7 +87,7 @@ const getAllPermissions = async (req, res, next) => {
 const getRolePermissions = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const role = await Role.findById(id);
+    const role = await Role.findByPk(id);
     if (!role) {
       return errorResponse(res, 'Role not found', 404);
     }
@@ -115,7 +116,7 @@ const updateRolePermissions = async (req, res, next) => {
     const { id } = req.params;
     const { permission_ids } = req.body;
 
-    const role = await Role.findById(id);
+    const role = await Role.findByPk(id);
     if (!role) {
       return errorResponse(res, 'Role not found', 404);
     }
@@ -146,7 +147,10 @@ const updateRolePermissions = async (req, res, next) => {
       module: 'ROLES_PERMISSIONS',
       description: `Updated access permissions for role '${role.name}' (${permission_ids.length} permissions granted)`,
       ip_address: req.ip || '127.0.0.1'
-    }).catch(() => {});
+    }).catch(() => { });
+
+    // Invalidate role permissions cache immediately
+    await permissionService.invalidateRoleCache(id);
 
     return successResponse(res, `Permissions for role '${role.name}' successfully updated`, {
       role_id: parseInt(id, 10),
@@ -162,7 +166,7 @@ const updateRolePermissions = async (req, res, next) => {
  */
 const createRole = async (req, res, next) => {
   try {
-    const { name, description, permission_ids = [] } = req.body;
+    const { name, description, permission_ids = [], permissions = [] } = req.body;
     if (!name) {
       return errorResponse(res, 'Role name is required', 400);
     }
@@ -179,10 +183,17 @@ const createRole = async (req, res, next) => {
       status: 'ACTIVE'
     });
 
-    if (Array.isArray(permission_ids) && permission_ids.length > 0) {
-      const records = permission_ids.map(pId => ({
+    let finalPermIds = Array.isArray(permission_ids) ? [...permission_ids] : [];
+    if (Array.isArray(permissions) && permissions.length > 0) {
+      const permsFound = await Permission.findAll({ where: { name: permissions } });
+      finalPermIds.push(...permsFound.map(p => p.id));
+    }
+    finalPermIds = [...new Set(finalPermIds.map(Number).filter(id => !isNaN(id) && id > 0))];
+
+    if (finalPermIds.length > 0) {
+      const records = finalPermIds.map(pId => ({
         role_id: newRole.id,
-        permission_id: parseInt(pId, 10)
+        permission_id: pId
       }));
       await RolePermission.bulkCreate(records);
     }
@@ -194,7 +205,7 @@ const createRole = async (req, res, next) => {
       module: 'ROLES_PERMISSIONS',
       description: `Created new custom role: ${cleanName}`,
       ip_address: req.ip || '127.0.0.1'
-    }).catch(() => {});
+    }).catch(() => { });
 
     return successResponse(res, 'Role created successfully', newRole, 201);
   } catch (error) {
@@ -210,7 +221,7 @@ const updateRole = async (req, res, next) => {
     const { id } = req.params;
     const { description, status } = req.body;
 
-    const role = await Role.findById(id);
+    const role = await Role.findByPk(id);
     if (!role) {
       return errorResponse(res, 'Role not found', 404);
     }
@@ -231,7 +242,7 @@ const updateRole = async (req, res, next) => {
 const deleteRole = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const role = await Role.findById(id);
+    const role = await Role.findByPk(id);
     if (!role) {
       return errorResponse(res, 'Role not found', 404);
     }
@@ -243,7 +254,12 @@ const deleteRole = async (req, res, next) => {
     // Check if any users are assigned
     const assignedUsers = await User.count({ where: { role_id: id } });
     if (assignedUsers > 0) {
-      return errorResponse(res, `Cannot delete role. It is currently assigned to ${assignedUsers} user(s).`, 400);
+      // Safely reassign assigned users to default Employee role (id: 2)
+      const defaultRole = (await Role.findOne({ where: { name: 'employee' } })) || { id: 2 };
+      await User.update(
+        { role_id: defaultRole.id, role: 'employee' },
+        { where: { role_id: id } }
+      );
     }
 
     await RolePermission.destroy({ where: { role_id: id } });
@@ -254,11 +270,198 @@ const deleteRole = async (req, res, next) => {
       user_name: req.user?.name || 'Super Administrator',
       action: 'DELETE_ROLE',
       module: 'ROLES_PERMISSIONS',
-      description: `Deleted custom role: ${role.name}`,
+      description: `Deleted custom role: ${role.name}${assignedUsers > 0 ? ` (${assignedUsers} user(s) reassigned to Employee)` : ''}`,
       ip_address: req.ip || '127.0.0.1'
-    }).catch(() => {});
+    }).catch(() => { });
 
-    return successResponse(res, 'Role deleted successfully');
+    return successResponse(
+      res,
+      `Role '${role.name}' deleted successfully${assignedUsers > 0 ? ` (${assignedUsers} assigned user(s) reassigned to Employee role)` : ''}.`
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get all users for User Access Management
+ */
+const getAllUsers = async (req, res, next) => {
+  try {
+    const users = await User.findAll({
+      attributes: ['id', 'name', 'email', 'employee_id', 'role', 'role_id', 'status', 'last_login'],
+      include: [
+        { model: Role, as: 'role_details', attributes: ['id', 'name', 'description'] }
+      ],
+      order: [['id', 'ASC']]
+    });
+    return successResponse(res, 'Users retrieved successfully', users);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get user access configuration breakdown (Role permissions + User overrides + Effective)
+ */
+const getUserAccessDetails = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const details = await permissionService.getUserAccessDetails(id);
+    return successResponse(res, 'User access configuration retrieved', details);
+  } catch (error) {
+    if (error.status) return errorResponse(res, error.message, error.status);
+    next(error);
+  }
+};
+
+/**
+ * Assign role to an individual user
+ */
+const updateUserRole = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { role_id } = req.body;
+    if (!role_id) return errorResponse(res, 'Role ID is required', 400);
+
+    const result = await permissionService.assignUserRole(req.user, id, role_id);
+    return successResponse(res, 'User role successfully updated', result);
+  } catch (error) {
+    if (error.status) return errorResponse(res, error.message, error.status);
+    next(error);
+  }
+};
+
+/**
+ * Save individual user permission overrides (ALLOW, DENY, or INHERIT)
+ */
+const updateUserPermissions = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { overrides } = req.body; // array of { permission_id, effect }
+    if (!Array.isArray(overrides)) {
+      return errorResponse(res, 'Overrides must be an array of { permission_id, effect }', 400);
+    }
+
+    const result = await permissionService.setUserPermissionOverrides(req.user, id, overrides);
+    return successResponse(res, 'User permission overrides saved successfully', result);
+  } catch (error) {
+    if (error.status) return errorResponse(res, error.message, error.status);
+    next(error);
+  }
+};
+
+/**
+ * Update user account status (ACTIVE, INACTIVE)
+ */
+const updateUserStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    if (!status) return errorResponse(res, 'Status is required (ACTIVE or INACTIVE)', 400);
+
+    const cleanStatus = String(status).trim().toUpperCase();
+    if (!['ACTIVE', 'INACTIVE'].includes(cleanStatus)) {
+      return errorResponse(res, 'Status must be either ACTIVE or INACTIVE', 400);
+    }
+
+    const targetUser = await User.findByPk(id);
+    if (!targetUser) return errorResponse(res, 'User not found', 404);
+
+    // Root Super Admin protection: Cannot deactivate the root super admin
+    if (targetUser.id === 1 && cleanStatus !== 'ACTIVE') {
+      return errorResponse(res, 'Root Super Administrator account cannot be deactivated', 400);
+    }
+
+    targetUser.status = cleanStatus;
+    await targetUser.save();
+
+    // If user is linked to an Employee record, keep them in sync
+    if (targetUser.employee_id) {
+      const { Employee } = require('../../models');
+      await Employee.update({ status: cleanStatus }, { where: { id: targetUser.employee_id } }).catch(() => { });
+    }
+
+    // Invalidate permission cache immediately so deactivated users lose access in real-time
+    await permissionService.invalidateCache(id);
+
+    // Audit Log
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Administrator',
+      action: 'UPDATE_USER_STATUS',
+      module: 'USER_ACCESS',
+      description: `Updated account status for user '${targetUser.email}' (ID: ${targetUser.id}) to ${cleanStatus}`,
+      ip_address: req.ip || '127.0.0.1'
+    }).catch(() => { });
+
+    return successResponse(res, `User status successfully updated to ${cleanStatus}`, {
+      id: targetUser.id,
+      email: targetUser.email,
+      status: targetUser.status
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Delete a user account (Protects Root Super Admin)
+ */
+const deleteUser = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const targetUser = await User.findByPk(id);
+    if (!targetUser) return errorResponse(res, 'User not found', 404);
+
+    if (parseInt(id, 10) === 1 || targetUser.id === 1) {
+      return errorResponse(res, 'Root Super Administrator account cannot be deleted', 400);
+    }
+
+    const { Employee, UserPermission, Notification, LoginLog } = require('../../models');
+
+    // If user is linked to an Employee record, set employee status to INACTIVE
+    if (targetUser.employee_id) {
+      await Employee.update({ status: 'INACTIVE' }, { where: { id: targetUser.employee_id } }).catch(() => { });
+    }
+
+    // Clean up individual permission overrides
+    if (UserPermission) {
+      await UserPermission.destroy({ where: { user_id: id } }).catch(() => { });
+    }
+
+    // Clean up notifications & login logs
+    if (Notification) {
+      await Notification.destroy({ where: { user_id: id } }).catch(() => { });
+    }
+    if (LoginLog) {
+      await LoginLog.destroy({ where: { user_id: id } }).catch(() => { });
+    }
+
+    // Invalidate permission cache
+    await permissionService.invalidateCache(id);
+
+    const userEmail = targetUser.email;
+    const userName = targetUser.name;
+
+    try {
+      await targetUser.destroy();
+    } catch (destroyErr) {
+      console.warn('Hard delete constrained by audit history, deactivating account instead:', destroyErr.message);
+      await targetUser.update({ status: 'INACTIVE' });
+    }
+
+    // Audit Log
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Administrator',
+      action: 'DELETE_USER',
+      module: 'USER_ACCESS',
+      description: `Deleted/deactivated user account '${userEmail}' (${userName}, ID: ${id})`,
+      ip_address: req.ip || '127.0.0.1'
+    }).catch(() => { });
+
+    return successResponse(res, `User account '${userEmail}' removed successfully.`);
   } catch (error) {
     next(error);
   }
@@ -271,5 +474,11 @@ module.exports = {
   updateRolePermissions,
   createRole,
   updateRole,
-  deleteRole
+  deleteRole,
+  getAllUsers,
+  getUserAccessDetails,
+  updateUserRole,
+  updateUserPermissions,
+  updateUserStatus,
+  deleteUser
 };

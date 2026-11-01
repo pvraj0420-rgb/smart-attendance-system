@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const verifyToken = require('../../middleware/auth.middleware');
-const { requireAdmin, requireSuperAdmin, requireHR } = require('../../middleware/role.middleware');
+const { requireSuperAdmin, requireHR, checkPermission, checkAnyPermission } = require('../../middleware/role.middleware');
 
 // Controllers
 const dashboardController = require('../../controllers/admin/dashboard.controller');
@@ -29,178 +29,200 @@ const rolePermissionController = require('../../controllers/admin/rolePermission
 // Trigger manual scheduler jobs
 const { markLateArrivals, markCutoffAbsents, calculateOvertimeAndHours } = require('../../jobs/attendanceScheduler');
 
-// Guard all HR & Admin routes with base HR verification
+// Base gate for all administrative routes (requires valid token & administrative access)
 router.use(verifyToken, requireHR);
 
 // 1. Dashboard
-router.get('/dashboard', dashboardController.getDashboardStats);
+router.get('/dashboard', checkPermission('dashboard.view'), dashboardController.getDashboardStats);
 
 // 2. Employees
-router.get('/employees', employeeController.getAllEmployees);
-router.get('/employees/:id', employeeController.getEmployeeById);
-router.post('/employees', employeeController.createEmployee);
-router.post('/employees/import', employeeController.bulkImportEmployees);
-router.put('/employees/:id', employeeController.updateEmployee);
-router.put('/employees/:id/status', employeeController.updateEmployeeStatus);
-router.delete('/employees/:id', requireSuperAdmin, employeeController.deleteEmployee);
+router.get('/employees', checkPermission('employee.view'), employeeController.getAllEmployees);
+router.get('/employees/:id', checkPermission('employee.view'), employeeController.getEmployeeById);
+router.post('/employees', checkPermission('employee.create'), employeeController.createEmployee);
+router.post('/employees/import', checkPermission('employee.create'), employeeController.bulkImportEmployees);
+router.put('/employees/:id', checkPermission('employee.update'), employeeController.updateEmployee);
+router.put('/employees/:id/status', checkPermission('employee.update'), employeeController.updateEmployeeStatus);
+router.delete('/employees/:id', checkPermission('employee.delete'), employeeController.deleteEmployee);
 
 // 3. Departments
-router.get('/departments', departmentController.getAllDepartments);
-router.get('/departments/:id', departmentController.getDepartmentById);
-router.post('/departments', requireSuperAdmin, departmentController.createDepartment);
-router.put('/departments/:id', requireSuperAdmin, departmentController.updateDepartment);
-router.delete('/departments/:id', requireSuperAdmin, departmentController.deleteDepartment);
+router.get('/departments', checkPermission('employee.view'), departmentController.getAllDepartments);
+router.get('/departments/:id', checkPermission('employee.view'), departmentController.getDepartmentById);
+router.get('/departments/:id/staff', checkPermission('employee.view'), departmentController.getDepartmentStaff);
+router.post('/departments/:id/staff', checkPermission('employee.update'), departmentController.assignDepartmentStaff);
+router.delete('/departments/:id/staff/:employeeId', checkPermission('employee.update'), departmentController.removeDepartmentStaff);
+router.post('/departments/import', checkPermission('employee.create'), departmentController.bulkImportDepartments);
+router.post('/departments', checkPermission('employee.create'), departmentController.createDepartment);
+router.put('/departments/:id', checkPermission('employee.update'), departmentController.updateDepartment);
+router.delete('/departments/:id', checkPermission('employee.delete'), departmentController.deleteDepartment);
 
 // 4. Designations
-router.get('/designations', designationController.getAllDesignations);
-router.get('/designations/:id', designationController.getDesignationById);
-router.post('/designations', requireSuperAdmin, designationController.createDesignation);
-router.put('/designations/:id', requireSuperAdmin, designationController.updateDesignation);
-router.delete('/designations/:id', requireSuperAdmin, designationController.deleteDesignation);
+router.get('/designations', checkPermission('employee.view'), designationController.getAllDesignations);
+router.get('/designations/:id', checkPermission('employee.view'), designationController.getDesignationById);
+router.post('/designations/import', checkPermission('employee.create'), designationController.bulkImportDesignations);
+router.post('/designations', checkPermission('employee.create'), designationController.createDesignation);
+router.put('/designations/:id', checkPermission('employee.update'), designationController.updateDesignation);
+router.delete('/designations/:id', checkPermission('employee.delete'), designationController.deleteDesignation);
 
 // 5. Branches (GPS Geofencing)
-router.get('/branches', branchController.getAllBranches);
-router.get('/branches/:id', branchController.getBranchById);
-router.post('/branches', requireSuperAdmin, branchController.createBranch);
-router.put('/branches/:id', requireSuperAdmin, branchController.updateBranch);
-router.delete('/branches/:id', requireSuperAdmin, branchController.deleteBranch);
+router.get('/branches', checkPermission('employee.view'), branchController.getAllBranches);
+router.get('/branches/:id', checkPermission('employee.view'), branchController.getBranchById);
+router.post('/branches/import', checkAnyPermission(['settings.manage', 'employee.create', 'employee.manage']), branchController.bulkImportBranches);
+router.post('/branches', checkAnyPermission(['settings.manage', 'employee.create', 'employee.manage']), branchController.createBranch);
+router.put('/branches/:id', checkAnyPermission(['settings.manage', 'employee.update', 'employee.manage']), branchController.updateBranch);
+router.delete('/branches/:id', checkAnyPermission(['settings.manage', 'employee.delete', 'employee.manage']), branchController.deleteBranch);
 
 // 6. Shifts
-router.get('/shifts', shiftController.getAllShifts);
-router.get('/shifts/:id', shiftController.getShiftById);
-router.post('/shifts', requireSuperAdmin, shiftController.createShift);
-router.put('/shifts/:id', requireSuperAdmin, shiftController.updateShift);
-router.delete('/shifts/:id', requireSuperAdmin, shiftController.deleteShift);
+router.get('/shifts', checkPermission('attendance.view'), shiftController.getAllShifts);
+router.get('/shifts/:id', checkPermission('attendance.view'), shiftController.getShiftById);
+router.post('/shifts/import', checkPermission('attendance.manual.override'), shiftController.bulkImportShifts);
+router.post('/shifts', checkPermission('attendance.manual.override'), shiftController.createShift);
+router.put('/shifts/:id', checkPermission('attendance.manual.override'), shiftController.updateShift);
+router.delete('/shifts/:id', checkPermission('attendance.manual.override'), shiftController.deleteShift);
 
 // 7. Attendance
-router.get('/attendance', attendanceController.getAllAttendance);
-router.post('/attendance/manual', attendanceController.manualPunchOverride);
-router.get('/attendance/qr-token', attendanceController.generateQRCodeToken);
-router.get('/attendance/logs', attendanceController.getAttendanceLogs);
+router.get('/attendance', checkPermission('attendance.view'), attendanceController.getAllAttendance);
+router.post('/attendance/import', checkPermission('attendance.manual.override'), reportController.importAttendanceReport);
+router.post('/attendance/manual', checkPermission('attendance.manual.override'), attendanceController.manualPunchOverride);
+router.put('/attendance/:id', checkPermission('attendance.edit'), attendanceController.updateAttendance);
+router.delete('/attendance/:id', checkPermission('attendance.edit'), attendanceController.deleteAttendance);
+router.get('/attendance/qr-token', checkPermission('attendance.view'), attendanceController.generateQRCodeToken);
+router.get('/attendance/logs', checkPermission('attendance.view'), attendanceController.getAttendanceLogs);
 
 // Attendance Corrections
-router.get('/attendance-corrections', attendanceCorrectionController.getAllCorrections);
-router.put('/attendance-corrections/:id/approve', attendanceCorrectionController.approveCorrection);
-router.put('/attendance-corrections/:id/reject', attendanceCorrectionController.rejectCorrection);
+router.get('/attendance-corrections', checkPermission('attendance.view'), attendanceCorrectionController.getAllCorrections);
+router.put('/attendance-corrections/:id/approve', checkPermission('attendance.correction.approve'), attendanceCorrectionController.approveCorrection);
+router.put('/attendance-corrections/:id/reject', checkPermission('attendance.correction.approve'), attendanceCorrectionController.rejectCorrection);
 
 // 8. Leaves
-router.get('/leaves', leaveController.getAllLeaves);
-router.get('/leaves/types', leaveController.getLeaveTypes);
-router.put('/leaves/:id', leaveController.updateLeaveStatus);
-router.put('/leaves/:id/approve', leaveController.approveLeave);
-router.put('/leaves/:id/reject', leaveController.rejectLeave);
+router.get('/leaves', checkPermission('leave.view'), leaveController.getAllLeaves);
+router.get('/leaves/types', checkPermission('leave.view'), leaveController.getLeaveTypes);
+router.put('/leaves/:id', checkPermission('leave.approve'), leaveController.updateLeaveStatus);
+router.put('/leaves/:id/approve', checkPermission('leave.approve'), leaveController.approveLeave);
+router.put('/leaves/:id/reject', checkPermission('leave.reject'), leaveController.rejectLeave);
 
-// 9. Holidays (Live dynamic calendar with ?year=)
-router.get('/holidays', holidayController.getHolidays);
-router.post('/holidays/sync', holidayController.syncHolidays);
-router.get('/holidays/:id', holidayController.getHolidayById);
-router.post('/holidays', holidayController.createHoliday);
-router.post('/holidays/custom', holidayController.createHoliday);
-router.put('/holidays/:id', holidayController.updateHoliday);
-router.delete('/holidays/:id', requireSuperAdmin, holidayController.deleteHoliday);
+// 9. Holidays
+router.get('/holidays', checkPermission('holiday.view'), holidayController.getHolidays);
+router.post('/holidays/import', checkPermission('holiday.create'), holidayController.bulkImportHolidays);
+router.post('/holidays/sync', checkPermission('holiday.sync'), holidayController.syncHolidays);
+router.get('/holidays/:id', checkPermission('holiday.view'), holidayController.getHolidayById);
+router.post('/holidays', checkPermission('holiday.create'), holidayController.createHoliday);
+router.post('/holidays/custom', checkPermission('holiday.create'), holidayController.createHoliday);
+router.put('/holidays/:id', checkPermission('holiday.update'), holidayController.updateHoliday);
+router.delete('/holidays/:id', checkPermission('holiday.delete'), holidayController.deleteHoliday);
 
 // 10. Payroll
-router.get('/payroll', payrollController.getAllPayroll);
-router.get('/payroll/:id/payslip', payrollController.getPayslipById);
-router.post('/payroll', payrollController.createPayroll);
-router.post('/payroll/generate', payrollController.generateMonthlyPayroll);
-router.put('/payroll/:id', payrollController.updatePayroll);
-router.put('/payroll/:id/status', payrollController.updatePayrollStatus);
+router.get('/payroll', checkPermission('payroll.view'), payrollController.getAllPayroll);
+router.get('/payroll/:id/payslip', checkPermission('payroll.view'), payrollController.getPayslipById);
+router.post('/payroll', checkPermission('payroll.generate'), payrollController.createPayroll);
+router.post('/payroll/generate', checkPermission('payroll.generate'), payrollController.generateMonthlyPayroll);
+router.put('/payroll/:id', checkPermission('payroll.update'), payrollController.updatePayroll);
+router.put('/payroll/:id/status', checkPermission('payroll.update'), payrollController.updatePayrollStatus);
 
 // 11. Reports
-router.get('/reports/attendance', reportController.getAttendanceReport);
-router.get('/reports/daily', reportController.getDailyReport);
-router.get('/reports/weekly', reportController.getWeeklyReport);
-router.get('/reports/monthly', reportController.getMonthlyReport);
-router.get('/reports/yearly', reportController.getYearlyReport);
-router.get('/reports/late', reportController.getLateReport);
-router.get('/reports/absent', reportController.getAbsentReport);
-router.get('/reports/leave', reportController.getLeaveReport);
-router.get('/reports/overtime', reportController.getOvertimeReport);
-router.get('/reports/missing-checkout', reportController.getMissingCheckoutReport);
-router.get('/reports/departments', reportController.getDepartmentReport);
-router.get('/reports/employee/:id', reportController.getEmployeeReport);
-router.get('/reports/export', reportController.exportReport);
+router.get('/reports/attendance', checkPermission('reports.attendance.view'), reportController.getAttendanceReport);
+router.get('/reports/daily', checkPermission('reports.attendance.view'), reportController.getDailyReport);
+router.get('/reports/weekly', checkPermission('reports.attendance.view'), reportController.getWeeklyReport);
+router.get('/reports/monthly', checkPermission('reports.attendance.view'), reportController.getMonthlyReport);
+router.get('/reports/yearly', checkPermission('reports.attendance.view'), reportController.getYearlyReport);
+router.get('/reports/late', checkPermission('reports.attendance.view'), reportController.getLateReport);
+router.get('/reports/absent', checkPermission('reports.attendance.view'), reportController.getAbsentReport);
+router.get('/reports/leave', checkPermission('reports.attendance.view'), reportController.getLeaveReport);
+router.get('/reports/overtime', checkPermission('reports.attendance.view'), reportController.getOvertimeReport);
+router.get('/reports/missing-checkout', checkPermission('reports.attendance.view'), reportController.getMissingCheckoutReport);
+router.get('/reports/departments', checkPermission('reports.attendance.view'), reportController.getDepartmentReport);
+router.get('/reports/employee/:id', checkPermission('reports.attendance.view'), reportController.getEmployeeReport);
+router.get('/reports/export', checkPermission('reports.export'), reportController.exportReport);
+router.post('/reports/import', checkPermission('reports.attendance.view'), reportController.importAttendanceReport);
 
-// 12. AI Insights & Natural Language Chatbot
-router.get('/ai/insights', aiController.getAttendanceInsights);
-router.get('/ai/attendance-insights', aiController.getAttendanceInsights);
-router.get('/ai/attendance-prediction', aiController.getAttendancePrediction);
-router.get('/ai/late-analysis', aiController.getLateAnalysis);
-router.get('/ai/absence-analysis', aiController.getAbsenceAnalysis);
-router.get('/ai/overtime-prediction', aiController.getOvertimePrediction);
-router.get('/ai/attendance-forecast', aiController.getAttendanceForecast);
-router.get('/ai/monthly-summary', aiController.getMonthlySummary);
-router.post('/ai/chat', aiController.handleAIChat);
+// 12. AI Insights & Analytics
+router.get('/ai/insights', checkPermission('dashboard.analytics.view'), aiController.getAttendanceInsights);
+router.get('/ai/attendance-insights', checkPermission('dashboard.analytics.view'), aiController.getAttendanceInsights);
+router.get('/ai/attendance-prediction', checkPermission('reports.analytics.view'), aiController.getAttendancePrediction);
+router.get('/ai/late-analysis', checkPermission('reports.analytics.view'), aiController.getLateAnalysis);
+router.get('/ai/absence-analysis', checkPermission('reports.analytics.view'), aiController.getAbsenceAnalysis);
+router.get('/ai/overtime-prediction', checkPermission('reports.analytics.view'), aiController.getOvertimePrediction);
+router.get('/ai/attendance-forecast', checkPermission('reports.analytics.view'), aiController.getAttendanceForecast);
+router.get('/ai/monthly-summary', checkPermission('reports.analytics.view'), aiController.getMonthlySummary);
+router.post('/ai/chat', checkPermission('dashboard.view'), aiController.handleAIChat);
 
-// 13. System Settings (Super Admin Only)
-router.get('/settings', requireSuperAdmin, settingController.getSettings);
-router.get('/settings/:key', requireSuperAdmin, settingController.getSettingByKey);
-router.post('/settings', requireSuperAdmin, settingController.createSetting);
-router.put('/settings/:key', requireSuperAdmin, settingController.updateSettingByKey);
-router.put('/settings', requireSuperAdmin, settingController.updateSettings);
-router.delete('/settings/:key', requireSuperAdmin, settingController.deleteSettingByKey);
+// 13. System Settings
+router.get('/settings', checkPermission('settings.view'), settingController.getSettings);
+router.get('/settings/:key', checkPermission('settings.view'), settingController.getSettingByKey);
+router.post('/settings', checkPermission('settings.manage'), settingController.createSetting);
+router.put('/settings/:key', checkPermission('settings.manage'), settingController.updateSettingByKey);
+router.put('/settings', checkPermission('settings.manage'), settingController.updateSettings);
+router.delete('/settings/:key', checkPermission('settings.manage'), settingController.deleteSettingByKey);
 
 // 14. RFID Management
-router.get('/rfid', rfidController.getAllCards);
-router.post('/rfid', rfidController.createCard);
-router.put('/rfid/:id', rfidController.updateCard);
-router.put('/rfid/:id/status', rfidController.updateCardStatus);
-router.delete('/rfid/:id', requireSuperAdmin, rfidController.deleteCard);
+router.get('/rfid', checkPermission('attendance.view'), rfidController.getAllCards);
+router.post('/rfid', checkPermission('attendance.manual.override'), rfidController.createCard);
+router.put('/rfid/:id', checkPermission('attendance.manual.override'), rfidController.updateCard);
+router.put('/rfid/:id/status', checkPermission('attendance.manual.override'), rfidController.updateCardStatus);
+router.delete('/rfid/:id', checkPermission('attendance.manual.override'), rfidController.deleteCard);
 
 // 15. QR Management
-router.post('/qr/generate', qrController.generateQR);
-router.get('/qr/active', qrController.getActiveQR);
-router.post('/qr/verify', qrController.verifyQRToken);
-router.delete('/qr/:id', requireSuperAdmin, qrController.deleteQR);
+router.post('/qr/generate', checkPermission('attendance.view'), qrController.generateQR);
+router.get('/qr/active', checkPermission('attendance.view'), qrController.getActiveQR);
+router.post('/qr/verify', checkPermission('attendance.view'), qrController.verifyQRToken);
+router.delete('/qr/:id', checkPermission('attendance.manual.override'), qrController.deleteQR);
 
 // 16. Announcements & Notifications
-router.get('/announcements', announcementController.getAllAnnouncements);
-router.get('/announcements/:id', announcementController.getAnnouncementById);
-router.post('/announcements', announcementController.createAnnouncement);
-router.put('/announcements/:id', announcementController.updateAnnouncement);
-router.delete('/announcements/:id', requireSuperAdmin, announcementController.deleteAnnouncement);
+router.get('/announcements', checkPermission('notification.view'), announcementController.getAllAnnouncements);
+router.get('/announcements/:id', checkPermission('notification.view'), announcementController.getAnnouncementById);
+router.post('/announcements', checkPermission('notification.broadcast'), announcementController.createAnnouncement);
+router.put('/announcements/:id', checkPermission('notification.broadcast'), announcementController.updateAnnouncement);
+router.delete('/announcements/:id', checkPermission('notification.manage'), announcementController.deleteAnnouncement);
 
-router.get('/notifications', notificationController.getAllNotifications);
+router.get('/notifications', checkPermission('notification.view'), notificationController.getAllNotifications);
 router.get('/notifications/unread-count', notificationController.getUnreadCount);
+router.get('/notifications/recipients-summary', checkPermission('notification.view'), notificationController.getRecipientSummary);
 router.get('/notifications/validate-employee/:code', notificationController.validateEmployeeCode);
-router.post('/notifications', notificationController.createNotification);
+router.get('/notifications/:id/recipients', checkPermission('notification.view'), notificationController.getNotificationRecipients);
+router.post('/notifications', checkPermission('notification.create'), notificationController.createNotification);
 router.put('/notifications/:id/read', notificationController.markAsRead);
 router.put('/notifications/read-all', notificationController.markAllAsRead);
-router.delete('/notifications/:id', notificationController.deleteNotification);
+router.delete('/notifications/:id', checkPermission('notification.manage'), notificationController.deleteNotification);
 
 // 17. Documents
-router.get('/documents', documentController.getAllDocuments);
-router.get('/documents/:id', documentController.getDocumentById);
-router.post('/documents', documentController.createDocument);
-router.delete('/documents/:id', documentController.deleteDocument);
+router.get('/documents', checkPermission('employee.view'), documentController.getAllDocuments);
+router.get('/documents/:id', checkPermission('employee.view'), documentController.getDocumentById);
+router.post('/documents', checkPermission('employee.update'), documentController.createDocument);
+router.delete('/documents/:id', checkPermission('employee.delete'), documentController.deleteDocument);
 
-// 18. Audit & Login Logs (Super Admin Only)
-router.get('/logs/audit', requireSuperAdmin, logController.getAuditLogs);
-router.get('/logs/login', requireSuperAdmin, logController.getLoginLogs);
+// 18. Audit & Login Logs
+router.get('/logs/audit', checkPermission('logs.audit.view'), logController.getAuditLogs);
+router.get('/logs/login', checkPermission('logs.audit.view'), logController.getLoginLogs);
 
-// 19. Scheduler manual trigger endpoints (Super Admin Only)
-router.post('/scheduler/mark-late', requireSuperAdmin, async (req, res) => {
+// 19. Scheduler manual trigger endpoints (Super Admin / Attendance Manager)
+router.post('/scheduler/mark-late', checkPermission('attendance.manual.override'), async (req, res) => {
   const result = await markLateArrivals();
   res.json({ success: true, message: 'Late arrival check completed', result });
 });
-router.post('/scheduler/cutoff-absent', requireSuperAdmin, async (req, res) => {
+router.post('/scheduler/cutoff-absent', checkPermission('attendance.manual.override'), async (req, res) => {
   const result = await markCutoffAbsents();
   res.json({ success: true, message: 'Cut-off absent marking completed', result });
 });
-router.post('/scheduler/calc-hours', requireSuperAdmin, async (req, res) => {
+router.post('/scheduler/calc-hours', checkPermission('attendance.manual.override'), async (req, res) => {
   const result = await calculateOvertimeAndHours();
   res.json({ success: true, message: 'Working hours & overtime calculation completed', result });
 });
 
-// 20. Roles & Permissions Management (Super Admin Exclusive for modifying)
-router.get('/roles', rolePermissionController.getAllRoles);
-router.post('/roles', requireSuperAdmin, rolePermissionController.createRole);
-router.put('/roles/:id', requireSuperAdmin, rolePermissionController.updateRole);
-router.delete('/roles/:id', requireSuperAdmin, rolePermissionController.deleteRole);
+// 20. Roles & Permissions Management
+router.get('/roles', checkPermission('role.view'), rolePermissionController.getAllRoles);
+router.post('/roles', checkPermission('role.create'), rolePermissionController.createRole);
+router.put('/roles/:id', checkPermission('role.edit'), rolePermissionController.updateRole);
+router.delete('/roles/:id', checkPermission('role.delete'), rolePermissionController.deleteRole);
 
-router.get('/permissions', rolePermissionController.getAllPermissions);
-router.get('/roles/:id/permissions', rolePermissionController.getRolePermissions);
-router.put('/roles/:id/permissions', requireSuperAdmin, rolePermissionController.updateRolePermissions);
+router.get('/permissions', checkPermission('permission.view'), rolePermissionController.getAllPermissions);
+router.get('/roles/:id/permissions', checkPermission('permission.view'), rolePermissionController.getRolePermissions);
+router.put('/roles/:id/permissions', checkPermission('permission.assign'), rolePermissionController.updateRolePermissions);
+
+// 21. User Access Management (Individual Roles & Permission Overrides)
+router.get('/users', checkPermission('user.view'), rolePermissionController.getAllUsers);
+router.get('/users/:id/access', checkPermission('user.manage'), rolePermissionController.getUserAccessDetails);
+router.put('/users/:id/role', checkAnyPermission(['user.manage', 'user.assign_role']), rolePermissionController.updateUserRole);
+router.put('/users/:id/status', checkAnyPermission(['user.manage', 'user.update', 'user.delete']), rolePermissionController.updateUserStatus);
+router.put('/users/:id/permissions', checkAnyPermission(['user.manage', 'permission.assign']), rolePermissionController.updateUserPermissions);
+router.delete('/users/:id', checkAnyPermission(['user.manage', 'user.delete']), rolePermissionController.deleteUser);
 
 module.exports = router;

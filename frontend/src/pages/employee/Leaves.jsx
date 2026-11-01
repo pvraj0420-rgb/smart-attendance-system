@@ -9,14 +9,22 @@ import {
   ChevronRight,
   CheckCircle2,
   AlertCircle,
+  Trash2,
+  Download,
 } from 'lucide-react';
-import { getMyLeaves, applyLeave, getHolidays } from '../../services/employee/employeeService';
+import {
+  getMyLeaves,
+  applyLeave,
+  cancelLeave,
+  getHolidays,
+} from '../../services/employee/employeeService';
 
 const Leaves = () => {
   const [data, setData] = useState({ leaves: [], balances: {} });
   const [holidays, setHolidays] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [calendarDate, setCalendarDate] = useState(new Date());
+  const [toastMsg, setToastMsg] = useState(null);
   const [formData, setFormData] = useState({
     leave_type_id: '1',
     start_date: '',
@@ -25,6 +33,11 @@ const Leaves = () => {
     reason: '',
   });
   const [detectedHolidaysInSelection, setDetectedHolidaysInSelection] = useState([]);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchData = async () => {
     try {
@@ -85,13 +98,51 @@ const Leaves = () => {
     e.preventDefault();
     try {
       await applyLeave(formData);
-      alert('Leave application submitted to HR manager for review!');
+      showToast('Leave application submitted to HR manager for review!');
       setModalOpen(false);
       setFormData({ leave_type_id: '', start_date: '', end_date: '', total_days: 1, reason: '' });
       fetchData();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to submit leave');
     }
+  };
+
+  const handleCancelLeave = async (id) => {
+    if (window.confirm('Are you sure you want to cancel this pending leave request?')) {
+      try {
+        await cancelLeave(id);
+        showToast('Leave application cancelled successfully');
+        fetchData();
+      } catch (err) {
+        console.error('Error cancelling leave:', err);
+        alert(err.response?.data?.message || 'Failed to cancel leave application');
+      }
+    }
+  };
+
+  const exportMyLeavesCSV = () => {
+    if (!data?.leaves || data.leaves.length === 0) {
+      alert('No leave history records to export');
+      return;
+    }
+    const headers = ['Leave Type', 'Start Date', 'End Date', 'Days', 'Reason', 'Status'];
+    const rows = data.leaves.map((lv) => [
+      `"${lv.leaveType?.name || 'Leave'}"`,
+      `"${lv.start_date || ''}"`,
+      `"${lv.end_date || ''}"`,
+      lv.total_days || 1,
+      `"${(lv.reason || '').replace(/"/g, '""')}"`,
+      `"${lv.status || 'Pending'}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `My_Leave_Applications_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Downloaded My_Leave_Applications.csv');
   };
 
   const balances = data?.balances || {
@@ -156,12 +207,21 @@ const Leaves = () => {
             without manual holiday entry.
           </p>
         </div>
-        <button
-          onClick={() => setModalOpen(true)}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
-        >
-          <Plus size={16} /> Apply for Leave
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportMyLeavesCSV}
+            className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+          >
+            <Download size={16} className="text-emerald-500" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            onClick={() => setModalOpen(true)}
+            className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
+          >
+            <Plus size={16} /> Apply for Leave
+          </button>
+        </div>
       </div>
 
       {/* Leave Balance Grid */}
@@ -382,12 +442,13 @@ const Leaves = () => {
               <th className="pb-3.5 font-bold text-center">Deducted Days</th>
               <th className="pb-3.5 font-bold text-left">Reason</th>
               <th className="pb-3.5 font-bold text-center">Status</th>
+              <th className="pb-3.5 font-bold text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-[#24566B]/30">
             {!data?.leaves || data.leaves.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-400 font-medium">
+                <td colSpan={7} className="py-8 text-center text-slate-400 font-medium">
                   No leave application history records found.
                 </td>
               </tr>
@@ -418,6 +479,19 @@ const Leaves = () => {
                     >
                       {lv.status}
                     </span>
+                  </td>
+                  <td className="py-3.5 align-middle text-right">
+                    {lv.status === 'Pending' ? (
+                      <button
+                        onClick={() => handleCancelLeave(lv.id)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                        title="Cancel Pending Application"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    ) : (
+                      <span className="text-slate-400 text-[11px]">--</span>
+                    )}
                   </td>
                 </tr>
               ))
@@ -566,6 +640,14 @@ const Leaves = () => {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Toast Feedback */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

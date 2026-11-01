@@ -152,9 +152,70 @@ const getAttendanceLogs = async (req, res, next) => {
   }
 };
 
+const updateAttendance = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const att = await Attendance.findByPk(id);
+    if (!att) {
+      return errorResponse(res, 'Attendance record not found', 404);
+    }
+
+    const { check_in, check_out, status, remarks, working_hours } = req.body;
+    await att.update({
+      check_in: check_in !== undefined ? check_in : att.check_in,
+      check_out: check_out !== undefined ? check_out : att.check_out,
+      status: status !== undefined ? status : att.status,
+      remarks: remarks !== undefined ? remarks : att.remarks,
+      working_hours: working_hours !== undefined ? working_hours : att.working_hours
+    });
+
+    if (AuditLog) {
+      await AuditLog.create({
+        user_id: req.user?.id || 1,
+        action: 'UPDATE_ATTENDANCE',
+        table_name: 'attendances',
+        description: `Updated attendance record ID ${id} for employee ${att.employee_id}`,
+        ip_address: req.ip || '127.0.0.1'
+      }).catch(err => console.error('AuditLog error:', err));
+    }
+
+    return successResponse(res, 'Attendance record updated successfully', att);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteAttendance = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const att = await Attendance.findByPk(id);
+    if (!att) {
+      return errorResponse(res, 'Attendance record not found', 404);
+    }
+
+    await att.destroy();
+
+    if (AuditLog) {
+      await AuditLog.create({
+        user_id: req.user?.id || 1,
+        action: 'DELETE_ATTENDANCE',
+        table_name: 'attendances',
+        description: `Deleted attendance record ID ${id}`,
+        ip_address: req.ip || '127.0.0.1'
+      }).catch(err => console.error('AuditLog error:', err));
+    }
+
+    return successResponse(res, 'Attendance record deleted successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllAttendance,
   manualPunchOverride,
   generateQRCodeToken,
-  getAttendanceLogs
+  getAttendanceLogs,
+  updateAttendance,
+  deleteAttendance
 };

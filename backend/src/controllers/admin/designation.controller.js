@@ -83,10 +83,45 @@ const deleteDesignation = async (req, res, next) => {
   }
 };
 
+const bulkImportDesignations = async (req, res, next) => {
+  try {
+    const { records } = req.body;
+    if (!Array.isArray(records) || records.length === 0) {
+      return errorResponse(res, 'No designation records provided for import', 400);
+    }
+    const created = [];
+    for (const rec of records) {
+      const name = rec.name || rec['Designation Name'] || rec['designation_name'] || rec['Designation'] || rec['Title'];
+      if (!name || !name.trim()) continue;
+      const description = rec.description || rec['Description'] || '';
+      let departmentId = rec.department_id || rec['Department ID'] || null;
+      const deptName = rec.department || rec['Department'] || rec['Department Name'];
+      if (!departmentId && deptName) {
+        const dept = await Department.findOne({ where: { name: deptName.toString().trim() } });
+        if (dept) departmentId = dept.id;
+      }
+
+      const [desig] = await Designation.findOrCreate({
+        where: { name: name.trim() },
+        defaults: {
+          description,
+          department_id: departmentId,
+          status: 'ACTIVE'
+        }
+      });
+      created.push(desig);
+    }
+    return successResponse(res, `Successfully imported ${created.length} designations`, { count: created.length, created });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllDesignations,
   getDesignationById,
   createDesignation,
   updateDesignation,
-  deleteDesignation
+  deleteDesignation,
+  bulkImportDesignations
 };

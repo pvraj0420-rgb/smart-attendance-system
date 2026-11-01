@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarDays, RefreshCw, PartyPopper, Info, ShieldCheck, Filter } from 'lucide-react';
+import { CalendarDays, RefreshCw, PartyPopper, Info, ShieldCheck, Filter, Download } from 'lucide-react';
 import { getHolidays } from '../../services/holidayApi';
 
 const Holidays = () => {
@@ -50,6 +50,29 @@ const Holidays = () => {
     return { day, month };
   };
 
+  const exportHolidaysCSV = () => {
+    if (holidays.length === 0) {
+      alert('No holidays to export');
+      return;
+    }
+    const headers = ['Holiday Name', 'Date', 'Day of Week', 'Category', 'Scope'];
+    const rows = holidays.map((h) => [
+      `"${h.name || ''}"`,
+      `"${h.holiday_date || h.date || ''}"`,
+      `"${h.day_name || ''}"`,
+      `"${h.category || h.type || 'Public Holiday'}"`,
+      `"${h.scope || 'National'}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Company_Holidays_${selectedYear}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -65,27 +88,36 @@ const Holidays = () => {
           </p>
         </div>
 
-        {/* Year Selector */}
-        <div className="flex items-center gap-2 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] px-3.5 py-2 rounded-xl shadow-xs self-start sm:self-auto">
-          <CalendarDays size={15} className="text-[#53758A] dark:text-[#A9C4D5]" />
-          <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
-            Calendar Year:
-          </span>
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-            className="bg-transparent text-xs font-bold text-[#082B40] dark:text-white outline-none cursor-pointer pr-1"
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={exportHolidaysCSV}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] rounded-xl text-xs font-bold text-slate-700 dark:text-[#F8FAFC] hover:border-emerald-500 transition shadow-xs"
           >
-            {yearOptions.map((y) => (
-              <option
-                key={y}
-                value={y}
-                className="dark:bg-[#082B40] text-[#082B40] dark:text-white"
-              >
-                {y}
-              </option>
-            ))}
-          </select>
+            <Download size={14} className="text-emerald-500" />
+            <span>Export CSV</span>
+          </button>
+          {/* Year Selector */}
+          <div className="flex items-center gap-2 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] px-3.5 py-2 rounded-xl shadow-xs">
+            <CalendarDays size={15} className="text-[#53758A] dark:text-[#A9C4D5]" />
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
+              Calendar Year:
+            </span>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
+              className="bg-transparent text-xs font-bold text-[#082B40] dark:text-white outline-none cursor-pointer pr-1"
+            >
+              {yearOptions.map((y) => (
+                <option
+                  key={y}
+                  value={y}
+                  className="dark:bg-[#082B40] text-[#082B40] dark:text-white"
+                >
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 

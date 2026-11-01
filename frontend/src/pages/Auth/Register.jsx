@@ -185,11 +185,7 @@ const Register = () => {
           <div className="grid grid-cols-2 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1 border border-[#24566B]">
             <button
               type="button"
-              className={`py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
-                role === 'EMPLOYEE'
-                  ? 'corporate-tab-active font-extrabold'
-                  : 'corporate-tab-inactive'
-              }`}
+              className="py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 corporate-tab-active font-extrabold"
               onClick={() => {
                 setRole('EMPLOYEE');
                 setError('');
@@ -200,18 +196,12 @@ const Register = () => {
             </button>
             <button
               type="button"
-              className={`py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
-                role === 'ADMIN_HR'
-                  ? 'corporate-tab-active font-extrabold'
-                  : 'corporate-tab-inactive'
-              }`}
-              onClick={() => {
-                setRole('ADMIN_HR');
-                setError('');
-              }}
+              disabled
+              title="Admin and HR accounts must be provisioned by an authorized System Administrator."
+              className="py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 opacity-60 cursor-not-allowed bg-transparent text-[#6A8EAA]"
             >
-              <span>👑</span>
-              <span className="truncate">Admin / HR Account</span>
+              <span>🔒</span>
+              <span className="truncate">Admin / HR (Restricted)</span>
             </button>
           </div>
 

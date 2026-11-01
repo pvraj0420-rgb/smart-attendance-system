@@ -43,10 +43,24 @@ The **Smart Attendance & HRM System** is an enterprise-grade, full-stack human r
    - **GPS Geofencing**: Browser Geolocation API calculating Haversine distance against branch coordinates and radius.
    - **RFID Smart Card**: Badge UID identification with hardware simulator.
 
-5. **Strict 3-Tier Role-Based Access Control (RBAC)**:
-   - **👑 Super Admin**: Full system governance, settings, audit trails, master entity management, and all notification broadcast channels.
-   - **🛡️ HR Department**: Staff management, attendance overrides, leave approvals, payroll, company holiday management, and employee-targeted notifications.
-   - **👤 Employee**: Personal attendance, PIN punch-in, leave requests, holiday calendar, notifications, payslips, profile, and AI assistant.
+5. **Production Dynamic Role-Based Access Control (RBAC) Engine**:
+   - **5-Tier Precedence Architecture**:
+     1. Protected Super Admin security bypass (`role === 'admin' || role_id === 3`).
+     2. Explicit Individual User `DENY` (strictly overrides role-level ALLOW).
+     3. Explicit Individual User `ALLOW` (grants access even if role denies it).
+     4. Assigned Role Permissions (inherited from role matrix).
+     5. Default `DENY` (zero-trust security baseline).
+   - **User-Level Overrides (`user_permissions` table)**: Allows custom permission assignment (`ALLOW` or `DENY`) to individual employees without modifying the shared role for other staff.
+   - **Granular Permission Registry**: 42 system permissions categorized across 11 modules (Dashboard, Employee Management, Attendance, Leave, Holiday, Payroll, Notifications, Reports, User Management, Role Management, System Settings/Audit Logs).
+   - **Centralized Permission Engine (`permissionService.js`)**: Real-time permission evaluation with in-memory caching and immediate cache invalidation upon any role/permission edit.
+   - **Security Hardening**:
+     - Public registration strictly forces `employee` role (`role_id: 2`), preventing privilege escalation.
+     - Attendance punch hijacking prevention verifies `req.user.employee_id` unless granted `attendance.manual.override`.
+     - Employee directory isolation protects organization-wide staff records (`employee.view`).
+     - Payslip IDOR protection verifies ownership or requires `payroll.view`.
+     - Super Admin role (ID 3) protected against accidental deletion or modification.
+   - **Unified Administrative UI (`RolesPermissions.jsx`)**: 2-tab interface featuring the Role Permission Matrix and User Access Management with interactive 3-state overrides (`INHERIT`, `ALLOW`, `DENY`) and real-time effective preview.
+   - **Automated Verification Suite (`test_rbac.js`)**: 20 comprehensive end-to-end security scenarios (43 distinct assertions) testing positive access, negative blocks, override precedence, and data isolation.
 
 ---
 
@@ -345,12 +359,20 @@ node src/scripts/testHolidaySystem.js
 ```
 *Result: ✅ ALL HOLIDAY SYSTEM TESTS PASSED SUCCESSFULLY!*
 
-### 3. Frontend Production Build Check
+### 3. Dynamic RBAC 20-Scenario End-to-End Suite
+Tests Super Admin access, HR permissions, Employee personal portal, custom role creation, individual user ALLOW/DENY overrides, permission inheritance, precedence resolution, immediate cache invalidation, API 401/403 enforcement, employee directory isolation, attendance punch hijacking prevention, payslip IDOR privacy, notification isolation, public registration privilege escalation prevention, role assignment security, and audit logging:
+```bash
+cd backend
+node test_rbac.js
+```
+*Result: 🎉 ALL 43 SCENARIO ASSERTIONS PASSED (100%) WITH ZERO FAILURES!*
+
+### 4. Frontend Production Build Check
 ```bash
 cd frontend
 npm run build
 ```
-*Result: ✓ 2421 modules transformed. Built with 0 errors in 9.93s.*
+*Result: ✓ 2422 modules transformed. Built with 0 errors in 23.74s.*
 
 ---
 

@@ -1,4 +1,5 @@
 const { Payroll, Employee, Department, Attendance, Leave, Shift } = require('../../models');
+const permissionService = require('../../services/permissionService');
 const { successResponse, errorResponse } = require('../../utils/response');
 const { Op } = require('sequelize');
 
@@ -203,6 +204,13 @@ const getPayslipById = async (req, res, next) => {
       include: [{ model: Employee, as: 'employee', include: [{ model: Department, as: 'department' }] }]
     });
     if (!payroll) return errorResponse(res, 'Payroll record not found', 404);
+
+    // Data-level authorization
+    const isOwner = req.user?.employee_id && payroll.employee_id === req.user.employee_id;
+    const hasOrgPayrollView = await permissionService.hasPermission(req.user?.id, 'payroll.view');
+    if (!hasOrgPayrollView && !isOwner) {
+      return errorResponse(res, 'Forbidden: You are not authorized to view another employee\'s payslip.', 403);
+    }
 
     return successResponse(res, 'Payslip details retrieved', payroll);
   } catch (error) {

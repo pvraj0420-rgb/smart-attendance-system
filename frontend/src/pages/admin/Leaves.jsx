@@ -1,13 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, CheckCircle2, XCircle, Search, X } from 'lucide-react';
+import { Calendar, CheckCircle2, XCircle, Search, X, Download } from 'lucide-react';
 import { getLeaves, updateLeaveStatus, getLeaveTypes } from '../../services/admin/adminService';
+import { useAuth } from '../../context/AuthContext';
 
 const Leaves = () => {
+  const { hasPermission } = useAuth();
   const [leaves, setLeaves] = useState([]);
   const [leaveTypes, setLeaveTypes] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [search, setSearch] = useState('');
   const [rejectionModal, setRejectionModal] = useState({ open: false, id: null, reason: '' });
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 3500);
+  };
 
   const fetchLeaves = async () => {
     try {
@@ -26,9 +34,11 @@ const Leaves = () => {
   const handleApprove = async (id) => {
     try {
       await updateLeaveStatus(id, 'Approved');
+      showToast('Leave request approved successfully!');
       fetchLeaves();
     } catch (err) {
       console.error(err);
+      alert(err.response?.data?.message || 'Failed to approve leave');
     }
   };
 
@@ -36,10 +46,51 @@ const Leaves = () => {
     try {
       await updateLeaveStatus(rejectionModal.id, 'Rejected', rejectionModal.reason);
       setRejectionModal({ open: false, id: null, reason: '' });
+      showToast('Leave request rejected.');
       fetchLeaves();
     } catch (err) {
       console.error(err);
+      alert(err.response?.data?.message || 'Failed to reject leave');
     }
+  };
+
+  const exportLeavesCSV = () => {
+    if (leaves.length === 0) {
+      alert('No leave records to export');
+      return;
+    }
+
+    const headers = [
+      'Employee Name',
+      'Department',
+      'Leave Type',
+      'From Date',
+      'To Date',
+      'Total Days',
+      'Reason',
+      'Status',
+    ];
+
+    const rows = leaves.map((lv) => [
+      `"${lv.name || ''}"`,
+      `"${lv.department || ''}"`,
+      `"${lv.leaveType || ''}"`,
+      `"${lv.from || ''}"`,
+      `"${lv.to || ''}"`,
+      lv.total_days || 1,
+      `"${(lv.reason || '').replace(/"/g, '""')}"`,
+      `"${lv.status || 'Pending'}"`,
+    ]);
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Leave_Applications_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Downloaded Leave_Applications.csv');
   };
 
   const filtered = leaves.filter((lv) => {
@@ -66,13 +117,22 @@ const Leaves = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          Leave Management
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A9C4D5] mt-0.5">
-          Review, approve, and audit paid and unpaid leave applications across company departments.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            Leave Management
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A9C4D5] mt-0.5">
+            Review, approve, and audit paid and unpaid leave applications across company departments.
+          </p>
+        </div>
+        <button
+          onClick={exportLeavesCSV}
+          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+        >
+          <Download size={16} className="text-emerald-500" />
+          <span>Export Leaves</span>
+        </button>
       </div>
 
       {/* Filter & Search Bar */}
@@ -176,18 +236,25 @@ const Leaves = () => {
                   <td className="py-3.5 align-middle text-right">
                     {lv.status === 'Pending' ? (
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleApprove(lv.id)}
-                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] shadow-xs transition"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => setRejectionModal({ open: true, id: lv.id, reason: '' })}
-                          className="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 rounded-lg font-bold text-[11px] transition"
-                        >
-                          Reject
-                        </button>
+                        {hasPermission('leave.approve') && (
+                          <button
+                            onClick={() => handleApprove(lv.id)}
+                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-[11px] shadow-xs transition"
+                          >
+                            Approve
+                          </button>
+                        )}
+                        {hasPermission('leave.reject') && (
+                          <button
+                            onClick={() => setRejectionModal({ open: true, id: lv.id, reason: '' })}
+                            className="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 rounded-lg font-bold text-[11px] transition"
+                          >
+                            Reject
+                          </button>
+                        )}
+                        {!hasPermission('leave.approve') && !hasPermission('leave.reject') && (
+                          <span className="text-xs text-slate-400 font-medium">Pending Review</span>
+                        )}
                       </div>
                     ) : (
                       <span className="text-xs text-slate-400 font-medium">Processed</span>
@@ -252,6 +319,14 @@ const Leaves = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Toast Feedback */}
+      {toastMsg && (
+        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
+          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <span>{toastMsg}</span>
         </div>
       )}
     </div>

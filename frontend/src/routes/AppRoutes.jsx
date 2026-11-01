@@ -29,6 +29,7 @@ import AdminRolesPermissions from '../pages/admin/RolesPermissions';
 
 // Common Pages
 import CommonProfile from '../pages/common/Profile';
+import AccessDenied from '../pages/common/AccessDenied';
 
 // Employee Pages
 import EmployeeDashboard from '../pages/employee/Dashboard';
@@ -39,7 +40,7 @@ import EmployeeNotifications from '../pages/employee/Notifications';
 import EmployeePayroll from '../pages/employee/MyPayroll';
 
 const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
-  const { user, token, loading, isSuperAdmin, isHR, isEmployee } = useContext(AuthContext);
+  const { user, token, loading, isSuperAdmin, isHR, isEmployee, hasAnyPermission } = useContext(AuthContext);
 
   if (loading) {
     return (
@@ -50,10 +51,11 @@ const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
           alignItems: 'center',
           justifyContent: 'center',
           fontWeight: '800',
-          color: '#2563eb',
+          color: '#00B8B0',
+          background: '#061B2C'
         }}
       >
-        Loading Smart HRM...
+        Loading Smart Attendance RBAC...
       </div>
     );
   }
@@ -66,12 +68,46 @@ const ProtectedRoute = ({ children, allowedRole, superAdminOnly = false }) => {
     return <Navigate to="/admin/dashboard" replace />;
   }
 
-  if (allowedRole === 'ADMIN_HR' && !isHR && !isSuperAdmin) {
+  // Allow custom administrative roles if they hold management permissions
+  const hasAdminCapability = isSuperAdmin || isHR || hasAnyPermission([
+    'dashboard.view',
+    'employee.view',
+    'attendance.view',
+    'leave.view',
+    'payroll.view',
+    'reports.view',
+    'role.view',
+    'user.view',
+    'settings.view'
+  ]);
+
+  if (allowedRole === 'ADMIN_HR' && !hasAdminCapability) {
     return <Navigate to="/employee/dashboard" replace />;
   }
 
   if (allowedRole === 'EMPLOYEE' && !isEmployee && !isHR && !isSuperAdmin) {
     return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  return children;
+};
+
+/**
+ * Granular Permission-Based Route Guard
+ */
+const PermissionRoute = ({ permission, any = [], children }) => {
+  const { hasPermission, hasAnyPermission, isSuperAdmin, loading, token } = useContext(AuthContext);
+
+  if (loading) return null;
+  if (!token) return <Navigate to="/login" replace />;
+  if (isSuperAdmin) return children;
+
+  if (permission && !hasPermission(permission)) {
+    return <AccessDenied requiredPermission={permission} />;
+  }
+
+  if (any.length > 0 && !hasAnyPermission(any)) {
+    return <AccessDenied requiredPermission={any.join(' / ')} />;
   }
 
   return children;
@@ -104,60 +140,153 @@ const AppRoutes = () => {
         }
       >
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="employees" element={<AdminEmployees />} />
-        <Route path="attendance" element={<AdminAttendance />} />
-        <Route path="leaves" element={<AdminLeaves />} />
-        <Route path="departments" element={<AdminDepartments />} />
-        <Route path="designations" element={<AdminDesignations />} />
-        <Route path="branches" element={<AdminBranches />} />
-        <Route path="shifts" element={<AdminShifts />} />
-        <Route path="holidays" element={<AdminHolidays />} />
-        <Route path="payroll" element={<AdminPayroll />} />
-        <Route path="performance" element={<AdminAIAnalytics />} />
-        <Route path="reports" element={<AdminReports />} />
-        <Route path="notifications" element={<AdminNotifications />} />
+        
+        {/* Dynamic Permission Protected Pages */}
+        <Route
+          path="dashboard"
+          element={
+            <PermissionRoute permission="dashboard.view">
+              <AdminDashboard />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="employees"
+          element={
+            <PermissionRoute permission="employee.view">
+              <AdminEmployees />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="attendance"
+          element={
+            <PermissionRoute permission="attendance.view">
+              <AdminAttendance />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="leaves"
+          element={
+            <PermissionRoute permission="leave.view">
+              <AdminLeaves />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="departments"
+          element={
+            <PermissionRoute permission="employee.view">
+              <AdminDepartments />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="designations"
+          element={
+            <PermissionRoute permission="employee.view">
+              <AdminDesignations />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="branches"
+          element={
+            <PermissionRoute permission="employee.view">
+              <AdminBranches />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="shifts"
+          element={
+            <PermissionRoute permission="attendance.view">
+              <AdminShifts />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="holidays"
+          element={
+            <PermissionRoute permission="holiday.view">
+              <AdminHolidays />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="payroll"
+          element={
+            <PermissionRoute permission="payroll.view">
+              <AdminPayroll />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="performance"
+          element={
+            <PermissionRoute permission="dashboard.analytics.view">
+              <AdminAIAnalytics />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="reports"
+          element={
+            <PermissionRoute any={['reports.view', 'reports.attendance.view']}>
+              <AdminReports />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="notifications"
+          element={
+            <PermissionRoute permission="notification.view">
+              <AdminNotifications />
+            </PermissionRoute>
+          }
+        />
         <Route path="profile" element={<CommonProfile />} />
 
-        {/* Super Admin Only Routes */}
+        {/* Roles, User Access, and Master Configurations */}
         <Route
           path="settings"
           element={
-            <AdminOnlyRoute>
+            <PermissionRoute any={['settings.view', 'settings.manage']}>
               <AdminSettings />
-            </AdminOnlyRoute>
+            </PermissionRoute>
           }
         />
         <Route
           path="users"
           element={
-            <AdminOnlyRoute>
-              <AdminRolesPermissions />
-            </AdminOnlyRoute>
+            <PermissionRoute any={['user.view', 'user.manage', 'role.view']}>
+              <AdminRolesPermissions defaultTab="users" />
+            </PermissionRoute>
           }
         />
         <Route
           path="roles-permissions"
           element={
-            <AdminOnlyRoute>
-              <AdminRolesPermissions />
-            </AdminOnlyRoute>
+            <PermissionRoute any={['role.view', 'permission.assign', 'user.manage']}>
+              <AdminRolesPermissions defaultTab="roles" />
+            </PermissionRoute>
           }
         />
         <Route
           path="roles"
           element={
-            <AdminOnlyRoute>
-              <AdminRolesPermissions />
-            </AdminOnlyRoute>
+            <PermissionRoute any={['role.view', 'permission.assign']}>
+              <AdminRolesPermissions defaultTab="roles" />
+            </PermissionRoute>
           }
         />
         <Route
           path="logs"
           element={
-            <AdminOnlyRoute>
+            <PermissionRoute permission="logs.audit.view">
               <AdminAuditLogs />
-            </AdminOnlyRoute>
+            </PermissionRoute>
           }
         />
       </Route>
@@ -173,11 +302,46 @@ const AppRoutes = () => {
       >
         <Route index element={<Navigate to="/employee/dashboard" replace />} />
         <Route path="dashboard" element={<EmployeeDashboard />} />
-        <Route path="attendance" element={<EmployeeAttendance />} />
-        <Route path="leaves" element={<EmployeeLeaves />} />
-        <Route path="holidays" element={<EmployeeHolidays />} />
-        <Route path="notifications" element={<EmployeeNotifications />} />
-        <Route path="payroll" element={<EmployeePayroll />} />
+        <Route
+          path="attendance"
+          element={
+            <PermissionRoute any={['attendance.view.self', 'attendance.view', 'view_attendance']}>
+              <EmployeeAttendance />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="leaves"
+          element={
+            <PermissionRoute any={['leave.view.self', 'leave.view', 'view_leaves']}>
+              <EmployeeLeaves />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="holidays"
+          element={
+            <PermissionRoute any={['holiday.view', 'view_holidays']}>
+              <EmployeeHolidays />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="notifications"
+          element={
+            <PermissionRoute any={['notification.view.self', 'notification.view', 'view_announcements']}>
+              <EmployeeNotifications />
+            </PermissionRoute>
+          }
+        />
+        <Route
+          path="payroll"
+          element={
+            <PermissionRoute any={['payroll.view.self', 'payroll.view', 'view_my_payroll', 'view_payroll']}>
+              <EmployeePayroll />
+            </PermissionRoute>
+          }
+        />
         <Route path="profile" element={<CommonProfile />} />
       </Route>
 

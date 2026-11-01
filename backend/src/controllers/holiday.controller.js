@@ -150,11 +150,60 @@ const syncHolidays = async (req, res, next) => {
   }
 };
 
+/**
+ * Bulk import holidays from Excel or CSV
+ * Endpoint: POST /api/holidays/import or POST /api/admin/holidays/import
+ */
+const bulkImportHolidays = async (req, res, next) => {
+  try {
+    const { records } = req.body;
+    if (!Array.isArray(records) || records.length === 0) {
+      return errorResponse(res, 'No holiday records provided for import', 400);
+    }
+
+    const created = [];
+    for (const rec of records) {
+      const name = rec.name || rec['Holiday Name'] || rec['holiday_name'] || rec['Title'];
+      const dateVal = rec.holiday_date || rec.date || rec['Date'] || rec['Holiday Date'];
+      if (!name || !dateVal) continue;
+
+      const d = new Date(dateVal);
+      const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const dayName = isNaN(d.getTime()) ? '' : daysOfWeek[d.getDay()];
+      const dayNum = isNaN(d.getTime()) ? '' : String(d.getDate()).padStart(2, '0');
+      const monthShort = isNaN(d.getTime()) ? '' : months[d.getMonth()];
+
+      const [holiday] = await Holiday.findOrCreate({
+        where: { holiday_date: dateVal },
+        defaults: {
+          name: name.trim(),
+          holiday_date: dateVal,
+          day: dayNum,
+          day_name: dayName,
+          month: monthShort,
+          description: rec.description || rec['Description'] || '',
+          type: rec.type || rec['Type'] || 'Company Holiday',
+          category: rec.category || rec['Category'] || 'Company Holiday',
+          source: 'company',
+          is_custom: true,
+          status: 'ACTIVE'
+        }
+      });
+      created.push(holiday);
+    }
+    return successResponse(res, `Successfully imported ${created.length} holidays`, { count: created.length, created });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getHolidays,
   getHolidayById,
   createHoliday,
   updateHoliday,
   deleteHoliday,
-  syncHolidays
+  syncHolidays,
+  bulkImportHolidays
 };

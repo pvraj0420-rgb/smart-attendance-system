@@ -135,10 +135,10 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
   };
 
   const quickPrompts = [
+    { text: 'How to apply leave from employee side and approve from admin side?', icon: Calendar, label: 'Leave Guide' },
+    { text: 'Show my leave balance & pending leaves', icon: Calendar, label: 'My Leaves' },
     { text: 'Who is absent today?', icon: AlertCircle, label: 'Absentees' },
-    { text: 'How many leaves do I have?', icon: Calendar, label: 'Leave Balance' },
     { text: 'When is the next holiday?', icon: Clock, label: 'Next Holiday' },
-    { text: 'Show late arrival trends', icon: Clock, label: 'Late Arrivals' },
     { text: 'What is the GPS Geofence radius?', icon: ShieldCheck, label: 'GPS Policy' },
     { text: 'How is overtime calculated?', icon: DollarSign, label: 'Overtime' },
   ];

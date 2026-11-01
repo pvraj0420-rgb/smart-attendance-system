@@ -105,10 +105,43 @@ const deleteShift = async (req, res, next) => {
   }
 };
 
+const bulkImportShifts = async (req, res, next) => {
+  try {
+    const { records } = req.body;
+    if (!Array.isArray(records) || records.length === 0) {
+      return errorResponse(res, 'No shift records provided for import', 400);
+    }
+    const created = [];
+    for (const rec of records) {
+      const name = rec.name || rec['Shift Name'] || rec['shift_name'] || rec['Shift'];
+      const startTime = rec.start_time || rec['Start Time'] || rec['start_time'] || '09:00:00';
+      const endTime = rec.end_time || rec['End Time'] || rec['end_time'] || '18:00:00';
+      if (!name || !name.trim()) continue;
+
+      const [shift] = await Shift.findOrCreate({
+        where: { name: name.trim() },
+        defaults: {
+          type: rec.type || rec['Shift Type'] || 'General',
+          start_time: startTime,
+          end_time: endTime,
+          grace_minutes: rec.grace_minutes || rec['Grace Minutes'] || 15,
+          break_minutes: rec.break_minutes || rec['Break Minutes'] || 60,
+          status: 'ACTIVE'
+        }
+      });
+      created.push(shift);
+    }
+    return successResponse(res, `Successfully imported ${created.length} shifts`, { count: created.length, created });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllShifts,
   getShiftById,
   createShift,
   updateShift,
-  deleteShift
+  deleteShift,
+  bulkImportShifts
 };

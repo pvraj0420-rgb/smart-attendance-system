@@ -12,6 +12,7 @@ import {
   X,
   Coffee,
   Check,
+  Download,
 } from 'lucide-react';
 import { getMyAttendanceHistory, clockIn, clockOut } from '../../services/employee/employeeService';
 import GPSGeofenceModal from '../../components/GPSGeofenceModal';
@@ -112,6 +113,32 @@ const Attendance = () => {
       default:
         return 'bg-slate-50 text-slate-600 border-slate-200';
     }
+  };
+
+  const exportMyAttendanceCSV = () => {
+    if (history.length === 0) {
+      showNotification('No attendance history records to export', true);
+      return;
+    }
+    const headers = ['Date', 'Check In', 'Check Out', 'Working Hours', 'Method', 'Status', 'Remarks'];
+    const rows = history.map((rec) => [
+      `"${rec.attendance_date || ''}"`,
+      `"${rec.check_in || ''}"`,
+      `"${rec.check_out || ''}"`,
+      `"${rec.working_hours || ''}"`,
+      `"${rec.attendance_method || ''}"`,
+      `"${rec.status || ''}"`,
+      `"${(rec.remarks || '').replace(/"/g, '""')}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `My_Attendance_Logs_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showNotification('Downloaded My_Attendance_Logs.csv');
   };
 
   return (
@@ -289,12 +316,21 @@ const Attendance = () => {
       {/* 2. Attendance History Logs Table */}
       <div className="app-card p-6 overflow-hidden">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
-            Attendance Logs & History
-          </h2>
-          <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
-            Total Records: {history.length}
-          </span>
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
+              Attendance Logs & History
+            </h2>
+            <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
+              Total Records: {history.length}
+            </span>
+          </div>
+          <button
+            onClick={exportMyAttendanceCSV}
+            className="flex items-center gap-1.5 px-3 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+          >
+            <Download size={14} className="text-emerald-500" />
+            <span>Export CSV</span>
+          </button>
         </div>
 
         <div className="overflow-x-auto">

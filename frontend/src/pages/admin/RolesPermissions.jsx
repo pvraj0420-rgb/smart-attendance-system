@@ -6,6 +6,12 @@ import {
   updateRolePermissions,
   createRole,
   deleteRole,
+  getUsers,
+  getUserAccessDetails,
+  updateUserRole,
+  updateUserPermissions,
+  updateUserStatus,
+  deleteUser,
 } from '../../services/admin/adminService';
 import {
   ShieldCheck,
@@ -33,39 +39,62 @@ import {
   Save,
   RotateCcw,
   Info,
+  Search,
+  UserCheck,
+  UserX,
+  HelpCircle,
+  ChevronRight,
+  Filter,
+  Download,
 } from 'lucide-react';
 
 const MODULE_ICONS = {
   Dashboard: LayoutDashboard,
+  'Employee Management': Users,
   Employees: Users,
+  'Attendance Management': Clock,
   Attendance: Clock,
+  'Leave Management': Calendar,
   Leaves: Calendar,
   Organization: Building2,
+  'Holiday Management': PartyPopper,
   Holidays: PartyPopper,
+  'Payroll Management': DollarSign,
   Payroll: DollarSign,
   'AI Analytics': TrendingUp,
+  'Reports and Analytics': FileBarChart2,
   Reports: FileBarChart2,
+  'Notification Management': Bell,
   Communication: Bell,
-  'System Controls': Settings,
+  'User Management': Key,
+  'Role Management': ShieldCheck,
+  'Permission Management': Layers,
+  'System Settings': Settings,
+  'Audit Logs': Lock,
 };
 
 const MODULE_COLORS = {
   Dashboard: 'from-blue-600 to-indigo-600',
-  Employees: 'from-emerald-600 to-teal-600',
-  Attendance: 'from-amber-600 to-orange-600',
-  Leaves: 'from-purple-600 to-pink-600',
-  Organization: 'from-cyan-600 to-blue-600',
-  Holidays: 'from-rose-600 to-red-600',
-  Payroll: 'from-green-600 to-emerald-700',
-  'AI Analytics': 'from-violet-600 to-purple-800',
-  Reports: 'from-sky-600 to-cyan-700',
-  Communication: 'from-yellow-600 to-amber-700',
-  'System Controls': 'from-slate-700 to-slate-900',
+  'Employee Management': 'from-emerald-600 to-teal-600',
+  'Attendance Management': 'from-amber-600 to-orange-600',
+  'Leave Management': 'from-purple-600 to-pink-600',
+  'Holiday Management': 'from-rose-600 to-red-600',
+  'Payroll Management': 'from-green-600 to-emerald-700',
+  'Reports and Analytics': 'from-sky-600 to-cyan-700',
+  'Notification Management': 'from-yellow-600 to-amber-700',
+  'User Management': 'from-indigo-600 to-purple-700',
+  'Role Management': 'from-teal-600 to-cyan-700',
+  'Permission Management': 'from-fuchsia-600 to-pink-700',
+  'System Settings': 'from-slate-700 to-slate-900',
+  'Audit Logs': 'from-neutral-700 to-zinc-900',
 };
 
-const RolesPermissions = () => {
-  const { isSuperAdmin } = useContext(AuthContext);
+const RolesPermissions = ({ defaultTab = 'roles' }) => {
+  const { isSuperAdmin, hasPermission, refreshPermissions } = useContext(AuthContext);
 
+  const [activeTab, setActiveTab] = useState(defaultTab); // 'roles' or 'users'
+
+  // --- Roles Tab State ---
   const [roles, setRoles] = useState([]);
   const [permissionsGrouped, setPermissionsGrouped] = useState({});
   const [allPermissions, setAllPermissions] = useState([]);
@@ -75,15 +104,33 @@ const RolesPermissions = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: '', type: '' });
 
-  // New role modal state
+  // Add role modal
   const [showAddRoleModal, setShowAddRoleModal] = useState(false);
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDesc, setNewRoleDesc] = useState('');
   const [creatingRole, setCreatingRole] = useState(false);
 
+  // --- User Access Tab State ---
+  const [usersList, setUsersList] = useState([]);
+  const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [userStatusFilter, setUserStatusFilter] = useState('ALL'); // 'ALL', 'ACTIVE', 'INACTIVE'
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [userAccessData, setUserAccessData] = useState(null);
+  const [userOverrides, setUserOverrides] = useState({}); // permission_id -> 'INHERIT' | 'ALLOW' | 'DENY'
+  const [loadingUserAccess, setLoadingUserAccess] = useState(false);
+  const [savingUserAccess, setSavingUserAccess] = useState(false);
+  const [selectedUserRole, setSelectedUserRole] = useState('');
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
   useEffect(() => {
     fetchInitialData();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'users' && usersList.length === 0) {
+      fetchUsers();
+    }
+  }, [activeTab]);
 
   const fetchInitialData = async () => {
     setLoading(true);
@@ -98,7 +145,6 @@ const RolesPermissions = () => {
       setPermissionsGrouped(fetchedPerms.grouped || {});
 
       if (fetchedRoles.length > 0) {
-        // Select Super Admin or first role by default
         const defaultRole = fetchedRoles.find((r) => r.name === 'admin') || fetchedRoles[0];
         setSelectedRoleId(defaultRole.id);
         setSelectedPermissions(new Set(defaultRole.permission_ids || []));
@@ -110,6 +156,19 @@ const RolesPermissions = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const res = await getUsers();
+      const users = res?.data || [];
+      setUsersList(users);
+      if (users.length > 0 && !selectedUserId) {
+        handleSelectUser(users[0].id);
+      }
+    } catch (err) {
+      console.error('Failed to load users for access management:', err);
     }
   };
 
@@ -161,7 +220,6 @@ const RolesPermissions = () => {
       const permissionArray = Array.from(selectedPermissions);
       const res = await updateRolePermissions(selectedRoleId, permissionArray);
 
-      // Update local roles state
       setRoles((prev) =>
         prev.map((r) => (r.id === selectedRoleId ? { ...r, permission_ids: permissionArray } : r))
       );
@@ -170,6 +228,8 @@ const RolesPermissions = () => {
         text: res?.message || 'Role permissions successfully saved & applied to the system!',
         type: 'success',
       });
+      localStorage.setItem('permissions_updated', Date.now().toString());
+      await refreshPermissions();
     } catch (err) {
       setMessage({
         text: err?.response?.data?.message || 'Failed to update role permissions.',
@@ -186,7 +246,7 @@ const RolesPermissions = () => {
 
     setCreatingRole(true);
     try {
-      const res = await createRole({
+      await createRole({
         name: newRoleName.trim(),
         description: newRoleDesc.trim(),
         permission_ids: Array.from(selectedPermissions),
@@ -211,8 +271,12 @@ const RolesPermissions = () => {
     if (!window.confirm(`Are you sure you want to delete custom role '${roleName}'?`)) return;
 
     try {
-      await deleteRole(roleId);
-      setMessage({ text: `Role '${roleName}' deleted successfully.`, type: 'success' });
+      const res = await deleteRole(roleId);
+      setMessage({ text: res?.message || `Role '${roleName}' deleted successfully.`, type: 'success' });
+      if (selectedRoleId === roleId) {
+        setSelectedRoleId(null);
+        setSelectedPermissions(new Set());
+      }
       await fetchInitialData();
     } catch (err) {
       setMessage({
@@ -222,45 +286,243 @@ const RolesPermissions = () => {
     }
   };
 
+  // --- User Access Handlers ---
+  const handleSelectUser = async (userId) => {
+    setSelectedUserId(userId);
+    setLoadingUserAccess(true);
+    setMessage({ text: '', type: '' });
+
+    try {
+      const res = await getUserAccessDetails(userId);
+      const data = res?.data;
+      setUserAccessData(data);
+      setSelectedUserRole(data?.user?.role_id || '');
+
+      const initialOverrides = {};
+      if (data?.matrix) {
+        data.matrix.forEach((m) => {
+          initialOverrides[m.permission_id] = m.user_override; // 'INHERIT', 'ALLOW', or 'DENY'
+        });
+      }
+      setUserOverrides(initialOverrides);
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to load user access configuration',
+        type: 'error',
+      });
+    } finally {
+      setLoadingUserAccess(false);
+    }
+  };
+
+  const handleSetUserOverride = (permissionId, effect) => {
+    setUserOverrides((prev) => ({
+      ...prev,
+      [permissionId]: effect,
+    }));
+  };
+
+  const handleUserRoleChange = async (newRoleId) => {
+    if (!selectedUserId) return;
+    try {
+      await updateUserRole(selectedUserId, newRoleId);
+      setMessage({ text: 'User role updated successfully!', type: 'success' });
+      // Refresh user details
+      await handleSelectUser(selectedUserId);
+      await fetchUsers();
+      await refreshPermissions();
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to update user role.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleUserStatusChange = async (newStatus) => {
+    if (!selectedUserId) return;
+    if (userAccessData?.user?.status === newStatus) return;
+    setUpdatingStatus(true);
+    setMessage({ text: '', type: '' });
+    try {
+      const res = await updateUserStatus(selectedUserId, newStatus);
+      setMessage({
+        text: res?.message || `User account status successfully updated to ${newStatus}!`,
+        type: 'success',
+      });
+      setUserAccessData((prev) =>
+        prev ? { ...prev, user: { ...prev.user, status: newStatus } } : prev
+      );
+      setUsersList((prev) =>
+        prev.map((u) => (u.id === selectedUserId ? { ...u, status: newStatus } : u))
+      );
+      await refreshPermissions();
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to update user status.',
+        type: 'error',
+      });
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleDeleteUser = async (user) => {
+    if (!user || user.id === 1) {
+      alert('Root Super Administrator account cannot be deleted.');
+      return;
+    }
+    if (!window.confirm(`Are you sure you want to permanently delete user account "${user.email}"?`)) return;
+
+    try {
+      const res = await deleteUser(user.id);
+      setMessage({ text: res?.message || `User '${user.email}' deleted successfully.`, type: 'success' });
+      setSelectedUserId(null);
+      setUserAccessData(null);
+      await fetchUsers();
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to delete user account.',
+        type: 'error',
+      });
+    }
+  };
+
+  const handleSaveUserOverrides = async () => {
+    if (!selectedUserId) return;
+    setSavingUserAccess(true);
+    setMessage({ text: '', type: '' });
+
+    try {
+      const overridesArray = Object.keys(userOverrides).map((pId) => ({
+        permission_id: parseInt(pId, 10),
+        effect: userOverrides[pId],
+      }));
+
+      await updateUserPermissions(selectedUserId, overridesArray);
+      setMessage({
+        text: `Access permissions configuration for ${userAccessData?.user?.name} successfully updated!`,
+        type: 'success',
+      });
+      localStorage.setItem('permissions_updated', Date.now().toString());
+      await handleSelectUser(selectedUserId);
+      await refreshPermissions();
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to save user permission overrides.',
+        type: 'error',
+      });
+    } finally {
+      setSavingUserAccess(false);
+    }
+  };
+
+  const handleResetUserToInherit = () => {
+    if (!window.confirm('Reset all individual permissions to inherit directly from the role?')) return;
+    const reset = {};
+    if (userAccessData?.matrix) {
+      userAccessData.matrix.forEach((m) => {
+        reset[m.permission_id] = 'INHERIT';
+      });
+    }
+    setUserOverrides(reset);
+  };
+
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
+
+  const filteredUsers = usersList.filter((u) => {
+    const matchesSearch =
+      u.name?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
+      u.email?.toLowerCase().includes(userSearchQuery.toLowerCase()) ||
+      u.role?.toLowerCase().includes(userSearchQuery.toLowerCase());
+    const matchesStatus =
+      userStatusFilter === 'ALL' || (u.status || 'ACTIVE') === userStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const hasUnsavedOverrides = Boolean(
+    userAccessData?.matrix?.some((row) => {
+      const current = userOverrides[row.permission_id] || 'INHERIT';
+      const original = row.user_override || 'INHERIT';
+      return current !== original;
+    })
+  );
+
+  const exportUsersCSV = () => {
+    if (usersList.length === 0) {
+      alert('No users to export');
+      return;
+    }
+    const headers = ['User ID', 'Name', 'Email', 'Role', 'Status'];
+    const rows = usersList.map((u) => [
+      u.id,
+      `"${u.name || ''}"`,
+      `"${u.email || ''}"`,
+      `"${u.role || ''}"`,
+      `"${u.status || 'ACTIVE'}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `User_Access_Catalog.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setMessage({ text: 'Downloaded User_Access_Catalog.csv', type: 'success' });
+  };
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 app-card p-6 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20">
-              <ShieldCheck size={24} />
+      {/* Header & Tabs */}
+      <div className="app-card p-6 shadow-sm border border-slate-200 dark:border-[#24566B] rounded-3xl bg-white dark:bg-[#082B40]">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-2xl bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20 shadow-sm">
+              <ShieldCheck size={28} />
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-                Roles & Page Permissions Governance
+                Roles & Dynamic RBAC Governance
               </h1>
               <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-                Configure module access rights, navigation permissions, and operational capabilities
+                Manage shared role permissions, create custom roles, and configure individual user access overrides
               </p>
             </div>
           </div>
-        </div>
 
-        {isSuperAdmin && (
-          <div className="flex items-center gap-3">
+          {/* Tab Switcher */}
+          <div className="flex items-center bg-slate-100 dark:bg-[#061B2C] p-1.5 rounded-2xl border border-slate-200 dark:border-[#24566B] shrink-0">
             <button
-              onClick={() => setShowAddRoleModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
+              onClick={() => setActiveTab('roles')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'roles'
+                  ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/20'
+                  : 'text-slate-600 dark:text-[#A9C4D5] hover:text-slate-900 dark:hover:text-white'
+              }`}
             >
-              <Plus size={16} />
-              <span>Create Custom Role</span>
+              <ShieldCheck size={16} />
+              <span>Role Permissions Matrix</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('users')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'users'
+                  ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/20'
+                  : 'text-slate-600 dark:text-[#A9C4D5] hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Users size={16} />
+              <span>User Access Management</span>
             </button>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Notification Message */}
+      {/* Global Message Banner */}
       {message.text && (
         <div
-          className={`p-4 rounded-xl flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold border ${
+          className={`p-4 rounded-2xl flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold border ${
             message.type === 'success'
               ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
               : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
@@ -270,267 +532,715 @@ const RolesPermissions = () => {
             {message.type === 'success' ? <Check size={18} /> : <AlertCircle size={18} />}
             <span>{message.text}</span>
           </div>
-          <button onClick={() => setMessage({ text: '', type: '' })}>
+          <button
+            onClick={() => setMessage({ text: '', type: '' })}
+            className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg"
+          >
             <X size={16} />
           </button>
         </div>
       )}
 
-      {/* Roles Selector Row */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            SELECT ROLE TO CONFIGURE ({roles.length} ROLES)
-          </span>
-          <span className="text-xs text-slate-400">
-            Active: <strong className="text-[#00B8B0]">{selectedRole?.name}</strong>
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {roles.map((role) => {
-            const isSelected = role.id === selectedRoleId;
-            const isSuper = role.name === 'admin' || role.name === 'super_admin';
-            const isHR = role.name === 'hr_admin' || role.name === 'hr_manager';
-            const isEmp = role.name === 'employee';
-
-            let badgeColor =
-              'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700';
-            let roleIcon = <Users size={18} />;
-
-            if (isSuper) {
-              badgeColor = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
-              roleIcon = <ShieldAlert size={18} className="text-amber-500" />;
-            } else if (isHR) {
-              badgeColor = 'bg-[#00B8B0]/15 text-[#00B8B0] border-[#00B8B0]/30';
-              roleIcon = <ShieldCheck size={18} className="text-[#00B8B0]" />;
-            } else if (isEmp) {
-              badgeColor =
-                'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
-              roleIcon = <Users size={18} className="text-emerald-500" />;
-            }
-
-            return (
-              <div
-                key={role.id}
-                onClick={() => handleSelectRole(role)}
-                className={`cursor-pointer rounded-2xl p-4 border transition-all duration-200 relative overflow-hidden ${
-                  isSelected
-                    ? 'app-card border-[#00B8B0] ring-2 ring-[#00B8B0]/30 shadow-lg'
-                    : 'app-card opacity-85 hover:opacity-100 hover:shadow-sm'
-                }`}
-              >
-                {isSelected && (
-                  <div className="absolute top-0 right-0 w-8 h-8 bg-[#00B8B0] text-white flex items-center justify-center rounded-bl-xl shadow-xs">
-                    <Check size={14} />
-                  </div>
+      {/* ============================================================== */}
+      {/* TAB 1: ROLE PERMISSIONS MATRIX                                 */}
+      {/* ============================================================== */}
+      {activeTab === 'roles' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Roles Selector Panel */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="app-card p-5 border border-slate-200 dark:border-[#24566B] rounded-3xl bg-white dark:bg-[#082B40] shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                    System Roles Catalog
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    Select a role to inspect or update permissions
+                  </p>
+                </div>
+                {isSuperAdmin && (
+                  <button
+                    onClick={() => setShowAddRoleModal(true)}
+                    className="p-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition-all active:scale-95"
+                    title="Create Custom Role"
+                  >
+                    <Plus size={16} />
+                  </button>
                 )}
+              </div>
 
-                <div className="flex items-center gap-3 mb-2">
-                  <div className={`p-2.5 rounded-xl border ${badgeColor}`}>{roleIcon}</div>
-                  <div>
-                    <h3 className="font-bold text-sm text-slate-900 dark:text-white capitalize">
-                      {role.name.replace(/_/g, ' ')}
-                    </h3>
-                    <div className="text-[10px] font-semibold text-slate-400">
-                      {role.user_count} Assigned User{role.user_count === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
-                  {role.description || 'Custom organization role'}
-                </p>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-semibold">
-                  <span className="text-blue-600 dark:text-blue-400 font-bold">
-                    {role.permission_ids?.length || 0} / {allPermissions.length} Rights
-                  </span>
-                  {!role.is_system_role && isSuperAdmin && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteRole(role.id, role.name);
-                      }}
-                      className="text-rose-500 hover:text-rose-700 p-1 rounded-md"
-                      title="Delete Custom Role"
+              {/* Roles List */}
+              <div className="space-y-2">
+                {roles.map((role) => {
+                  const isSelected = role.id === selectedRoleId;
+                  const isSystem = role.is_system_role || role.id <= 3;
+                  return (
+                    <div
+                      key={role.id}
+                      onClick={() => handleSelectRole(role)}
+                      className={`p-4 rounded-2xl cursor-pointer border transition-all duration-200 ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-[#00B8B0]/15 to-[#19D8E5]/15 border-[#00B8B0] shadow-md shadow-[#00B8B0]/10'
+                          : 'bg-slate-50/50 dark:bg-[#061B2C]/50 border-slate-200/70 dark:border-[#24566B]/50 hover:border-slate-300 dark:hover:border-[#24566B]'
+                      }`}
                     >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
-                </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className={`w-3 h-3 rounded-full ${
+                              role.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-slate-400'
+                            }`}
+                          />
+                          <div>
+                            <div className="text-xs font-bold text-slate-900 dark:text-white capitalize">
+                              {role.name.replace(/_/g, ' ')}
+                            </div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {role.user_count} User{role.user_count !== 1 ? 's' : ''} Assigned
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              isSystem
+                                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20'
+                                : 'bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20'
+                            }`}
+                          >
+                            {isSystem ? 'System' : 'Custom'}
+                          </span>
+                          {!isSystem && isSuperAdmin && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteRole(role.id, role.name);
+                              }}
+                              className="p-1 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
+                              title="Delete Role"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Permissions Configuration Area */}
-      {selectedRole && (
-        <div className="app-card shadow-sm p-6 space-y-6">
-          {/* Active Role Control Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#24566B]">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Configuring Permissions For:
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/30">
-                  {selectedRole.name.replace(/_/g, ' ')}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Granted <strong>{selectedPermissions.size}</strong> out of{' '}
-                <strong>{allPermissions.length}</strong> system permissions
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <button
-                onClick={() => setSelectedPermissions(new Set(selectedRole.permission_ids || []))}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-[#0B3047] hover:bg-slate-200 dark:hover:bg-[#082B40] text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition"
-              >
-                <RotateCcw size={14} />
-                <span>Reset</span>
-              </button>
-
-              {isSuperAdmin && (
-                <button
-                  onClick={handleSavePermissions}
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md transition-all active:scale-95"
-                >
-                  <Save size={15} />
-                  <span>{saving ? 'Saving...' : 'Save Role Permissions'}</span>
-                </button>
-              )}
             </div>
           </div>
 
-          {/* Module Permission Matrix */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Object.entries(permissionsGrouped).map(([moduleName, modulePerms]) => {
-              const Icon = MODULE_ICONS[moduleName] || Layers;
-              const gradient = MODULE_COLORS[moduleName] || 'from-slate-700 to-slate-900';
+          {/* Permissions Matrix Panel */}
+          <div className="lg:col-span-8 space-y-4">
+            <div className="app-card p-6 border border-slate-200 dark:border-[#24566B] rounded-3xl bg-white dark:bg-[#082B40] shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-[#24566B]">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#00B8B0]">
+                    Configuring Permissions For
+                  </div>
+                  <h2 className="text-xl font-black text-slate-900 dark:text-white capitalize">
+                    {selectedRole ? selectedRole.name.replace(/_/g, ' ') : 'Select a Role'}
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+                    {selectedRole?.description || 'Assign or revoke module capabilities'}
+                  </p>
+                </div>
 
-              const allModuleSelected = modulePerms.every((p) => selectedPermissions.has(p.id));
-              const someModuleSelected = modulePerms.some((p) => selectedPermissions.has(p.id));
+                {isSuperAdmin && (
+                  <button
+                    onClick={handleSavePermissions}
+                    disabled={saving}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg transition-all disabled:opacity-50 active:scale-95"
+                  >
+                    <Save size={16} />
+                    <span>{saving ? 'Saving...' : 'Save Role Permissions'}</span>
+                  </button>
+                )}
+              </div>
 
-              return (
-                <div
-                  key={moduleName}
-                  className="bg-slate-50/60 dark:bg-slate-800/40 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4.5 flex flex-col justify-between"
-                >
-                  <div>
-                    {/* Module Header */}
-                    <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/60 dark:border-slate-700/60">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-7 h-7 rounded-lg bg-gradient-to-br ${gradient} flex items-center justify-center text-white shadow-xs`}
-                        >
-                          <Icon size={15} />
+              {/* Grouped Modules */}
+              <div className="space-y-6">
+                {Object.keys(permissionsGrouped).map((moduleName) => {
+                  const modulePerms = permissionsGrouped[moduleName] || [];
+                  const Icon = MODULE_ICONS[moduleName] || Layers;
+                  const allSelected = modulePerms.every((p) => selectedPermissions.has(p.id));
+                  const someSelected = modulePerms.some((p) => selectedPermissions.has(p.id));
+
+                  return (
+                    <div
+                      key={moduleName}
+                      className="rounded-2xl border border-slate-200 dark:border-[#24566B]/60 p-4 bg-slate-50/50 dark:bg-[#061B2C]/40 space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
+                            <Icon size={18} />
+                          </div>
+                          <div>
+                            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                              {moduleName}
+                            </h3>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {modulePerms.filter((p) => selectedPermissions.has(p.id)).length} of{' '}
+                              {modulePerms.length} permissions active
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-extrabold text-sm text-slate-900 dark:text-white leading-tight">
-                            {moduleName}
-                          </h4>
-                          <span className="text-[10px] text-slate-400 font-semibold">
-                            {modulePerms.filter((p) => selectedPermissions.has(p.id)).length} /{' '}
-                            {modulePerms.length} Active
-                          </span>
-                        </div>
+
+                        {isSuperAdmin && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => toggleModulePermissions(moduleName, !allSelected)}
+                              className="text-[11px] font-bold text-[#00B8B0] hover:underline px-2 py-1 rounded-lg"
+                            >
+                              {allSelected ? 'Deselect All' : 'Select All'}
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      {isSuperAdmin && (
-                        <div className="flex items-center gap-1 text-[11px] font-bold">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleName, true)}
-                            className="px-2 py-0.5 rounded text-blue-600 hover:bg-blue-500/10 transition"
-                          >
-                            All
-                          </button>
-                          <span className="text-slate-300 dark:text-slate-700">|</span>
-                          <button
-                            onClick={() => toggleModulePermissions(moduleName, false)}
-                            className="px-2 py-0.5 rounded text-slate-400 hover:bg-slate-500/10 transition"
-                          >
-                            None
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Permission Items */}
-                    <div className="space-y-2">
-                      {modulePerms.map((perm) => {
-                        const isChecked = selectedPermissions.has(perm.id);
-                        const isSystemRestricted =
-                          perm.module === 'System Controls' &&
-                          selectedRole.name !== 'admin' &&
-                          selectedRole.name !== 'super_admin';
-
-                        return (
-                          <div
-                            key={perm.id}
-                            onClick={() => togglePermission(perm.id)}
-                            className={`flex items-start gap-2.5 p-2 rounded-xl transition-colors select-none ${
-                              isSuperAdmin
-                                ? 'cursor-pointer hover:bg-white dark:hover:bg-slate-700/50'
-                                : 'cursor-default'
-                            } ${isChecked ? 'bg-blue-500/5 dark:bg-blue-500/10' : ''}`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              disabled={!isSuperAdmin}
-                              onChange={() => togglePermission(perm.id)}
-                              className="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 dark:bg-slate-900 cursor-pointer"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-xs text-slate-900 dark:text-slate-200 truncate">
-                                  {perm.name.replace(/_/g, ' ')}
-                                </span>
-                                {isSystemRestricted && (
-                                  <Lock
-                                    size={11}
-                                    className="text-amber-500 shrink-0"
-                                    title="Super Admin Policy"
-                                  />
-                                )}
+                      {/* Checkboxes Grid */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                        {modulePerms.map((perm) => {
+                          const isChecked = selectedPermissions.has(perm.id);
+                          return (
+                            <div
+                              key={perm.id}
+                              onClick={() => togglePermission(perm.id)}
+                              className={`p-3 rounded-xl border cursor-pointer flex items-start gap-3 transition-all ${
+                                isChecked
+                                  ? 'bg-emerald-500/10 border-emerald-500/30 dark:bg-emerald-500/15'
+                                  : 'bg-white dark:bg-[#082B40] border-slate-200 dark:border-[#24566B]/50 hover:border-slate-300'
+                              }`}
+                            >
+                              <div
+                                className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                                  isChecked
+                                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                                    : 'border-slate-300 dark:border-slate-600 bg-transparent'
+                                }`}
+                              >
+                                {isChecked && <Check size={12} strokeWidth={3} />}
                               </div>
-                              <p className="text-[11px] text-slate-400 dark:text-slate-400 leading-tight mt-0.5">
-                                {perm.description || perm.name}
-                              </p>
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-900 dark:text-white font-mono">
+                                  {perm.name}
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+                                  {perm.description || `Permission to ${perm.name}`}
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Add Custom Role Modal */}
+      {/* ============================================================== */}
+      {/* TAB 2: USER ACCESS MANAGEMENT & INDIVIDUAL OVERRIDES          */}
+      {/* ============================================================== */}
+      {activeTab === 'users' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* User Search & Selection Column */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="app-card p-5 border border-slate-200 dark:border-[#24566B] rounded-3xl bg-white dark:bg-[#082B40] shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white">
+                    User Accounts Directory
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    Select a user to review inherited role permissions and configure individual overrides
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={exportUsersCSV}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-[11px] font-bold transition shadow-xs shrink-0"
+                  title="Export User Directory to CSV"
+                >
+                  <Download size={13} className="text-emerald-500" />
+                  <span>Export</span>
+                </button>
+              </div>
+
+              {/* Search Box */}
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-3 text-slate-400 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search user by name, email, or role..."
+                  value={userSearchQuery}
+                  onChange={(e) => setUserSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                />
+              </div>
+
+              {/* Status Filter Tabs */}
+              <div className="grid grid-cols-3 p-1 bg-slate-100 dark:bg-[#061B2C] rounded-xl border border-slate-200 dark:border-[#24566B]/60 gap-1 text-[11px] font-bold">
+                {['ALL', 'ACTIVE', 'INACTIVE'].map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setUserStatusFilter(tab)}
+                    className={`py-1 rounded-lg transition-all text-center ${
+                      userStatusFilter === tab
+                        ? 'bg-white dark:bg-[#082B40] text-slate-900 dark:text-white shadow-xs font-black'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+                    }`}
+                  >
+                    {tab === 'ALL' ? 'All Users' : tab}
+                  </button>
+                ))}
+              </div>
+
+              {/* Users List */}
+              <div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
+                {filteredUsers.map((u) => {
+                  const isSelected = u.id === selectedUserId;
+                  const isRootAdmin = u.id === 1;
+                  return (
+                    <div
+                      key={u.id}
+                      onClick={() => handleSelectUser(u.id)}
+                      className={`p-3.5 rounded-2xl cursor-pointer border transition-all duration-200 ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-[#00B8B0]/15 to-[#19D8E5]/15 border-[#00B8B0] shadow-md shadow-[#00B8B0]/10'
+                          : 'bg-slate-50/50 dark:bg-[#061B2C]/50 border-slate-200/70 dark:border-[#24566B]/50 hover:border-slate-300 dark:hover:border-[#24566B]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                              u.name
+                            )}&background=00B8B0&color=fff`}
+                            alt={u.name}
+                            className="w-8 h-8 rounded-full shrink-0 border border-[#00B8B0]/30"
+                          />
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {u.name}
+                            </div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                              {u.email}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0 flex items-center gap-2">
+                          <div className="flex flex-col items-end gap-1">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize ${
+                                u.role?.includes('admin')
+                                  ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20'
+                                  : 'bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20'
+                              }`}
+                            >
+                              {u.role?.replace(/_/g, ' ') || 'Employee'}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.2 rounded-md text-[9px] font-extrabold tracking-wide ${
+                                u.status === 'ACTIVE'
+                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
+                              }`}
+                            >
+                              {u.status || 'ACTIVE'}
+                            </span>
+                          </div>
+                          {!isRootAdmin && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteUser(u);
+                              }}
+                              className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                              title={`Delete user account ${u.email}`}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* User Overrides Configuration Panel */}
+          <div className="lg:col-span-8 space-y-4">
+            <div className="app-card p-6 border border-slate-200 dark:border-[#24566B] rounded-3xl bg-white dark:bg-[#082B40] shadow-sm space-y-6">
+              {loadingUserAccess ? (
+                <div className="py-20 text-center text-xs font-bold text-[#00B8B0]">
+                  Loading access configuration...
+                </div>
+              ) : userAccessData ? (
+                <>
+                  {/* User Profile Bar & Dedicated Status/Role Management Ribbon */}
+                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] space-y-4">
+                    {/* Top Row: User Identity & Role Selection */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                            userAccessData.user.name
+                          )}&background=00B8B0&color=fff`}
+                          alt={userAccessData.user.name}
+                          className="w-12 h-12 rounded-2xl border-2 border-[#00B8B0] shadow-sm shrink-0"
+                        />
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-base font-black text-slate-900 dark:text-white">
+                              {userAccessData.user.name}
+                            </h2>
+                            {userAccessData.is_super_admin && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                                Super Administrator
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {userAccessData.user.email} &bull; ID: #{userAccessData.user.id} &bull; Emp Code: EMP-
+                            {userAccessData.user.employee_id || userAccessData.user.id}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Assigned Role Reassignment */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <label className="text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0">
+                          Assigned Role:
+                        </label>
+                        <select
+                          value={selectedUserRole}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setSelectedUserRole(val);
+                            handleUserRoleChange(val);
+                          }}
+                          disabled={userAccessData.user.id === 1}
+                          className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-white dark:bg-[#082B40] text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0] disabled:opacity-50 cursor-pointer"
+                        >
+                          {roles.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.name.replace(/_/g, ' ')}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Bottom Status Ribbon: CURRENT STATUS & CHANGE STATUS */}
+                    <div className="p-3.5 rounded-xl bg-white dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+                      {/* Left: CURRENT STATUS DISPLAY */}
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-black text-slate-700 dark:text-slate-300">
+                          Current Status:
+                        </span>
+                        <div
+                          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border shadow-xs ${
+                            userAccessData.user.status === 'ACTIVE'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                              : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                          }`}
+                        >
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full ${
+                              userAccessData.user.status === 'ACTIVE'
+                                ? 'bg-emerald-500 animate-pulse'
+                                : 'bg-rose-500'
+                            }`}
+                          />
+                          <span>{userAccessData.user.status || 'ACTIVE'}</span>
+                        </div>
+                      </div>
+
+                      {/* Right: CHANGE STATUS CONTROLS */}
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <span className="text-xs font-black text-slate-700 dark:text-slate-300">
+                          Change Status:
+                        </span>
+                        {userAccessData.user.id === 1 ? (
+                          <span className="text-xs font-bold text-slate-400 italic bg-slate-100 dark:bg-[#061B2C] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#24566B]">
+                            Root Super Admin Protected
+                          </span>
+                        ) : (
+                          <div className="inline-flex items-center gap-2 flex-wrap">
+                            {/* Segmented Quick Status Pills */}
+                            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#061B2C] p-1 border border-slate-200 dark:border-[#24566B]">
+                              <button
+                                type="button"
+                                onClick={() => handleUserStatusChange('ACTIVE')}
+                                disabled={updatingStatus || userAccessData.user.status === 'ACTIVE'}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                                  userAccessData.user.status === 'ACTIVE'
+                                    ? 'bg-emerald-500 text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600 hover:bg-emerald-500/10'
+                                } disabled:opacity-60 disabled:cursor-not-allowed`}
+                                title="Set user status to ACTIVE"
+                              >
+                                <Check size={13} />
+                                <span>ACTIVE</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleUserStatusChange('INACTIVE')}
+                                disabled={updatingStatus || userAccessData.user.status === 'INACTIVE'}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                                  userAccessData.user.status === 'INACTIVE'
+                                    ? 'bg-rose-500 text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-300 hover:text-rose-600 hover:bg-rose-500/10'
+                                } disabled:opacity-60 disabled:cursor-not-allowed`}
+                                title="Set user status to INACTIVE"
+                              >
+                                <X size={13} />
+                                <span>INACTIVE</span>
+                              </button>
+                            </div>
+
+                            {/* Dynamic Action Button */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUserStatusChange(
+                                  userAccessData.user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+                                )
+                              }
+                              disabled={updatingStatus}
+                              className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all border shadow-xs flex items-center gap-1.5 cursor-pointer ${
+                                userAccessData.user.status === 'ACTIVE'
+                                  ? 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                            >
+                              {updatingStatus ? (
+                                <span>Updating...</span>
+                              ) : userAccessData.user.status === 'ACTIVE' ? (
+                                <>
+                                  <UserX size={13} />
+                                  <span>Deactivate Account</span>
+                                </>
+                              ) : (
+                                <>
+                                  <UserCheck size={13} />
+                                  <span>Activate Account</span>
+                                </>
+                              )}
+                            </button>
+
+                            {/* Delete User Button (Non-Root Accounts) */}
+                            {userAccessData.user.id !== 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(userAccessData.user)}
+                                className="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                                title="Delete user account"
+                              >
+                                <Trash2 size={13} />
+                                <span>Delete User</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Precedence Rules Info Note */}
+                  <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-start gap-3 text-xs text-sky-800 dark:text-sky-200">
+                    <Info size={18} className="shrink-0 text-sky-500 mt-0.5" />
+                    <div>
+                      <strong className="font-bold">5-Tier Precedence Engine Active:</strong>
+                      <span className="block mt-0.5 text-[11px] text-sky-700 dark:text-sky-300">
+                        Explicit <strong>DENY</strong> overrides a role's allow &bull; Explicit <strong>ALLOW</strong>{' '}
+                        grants permissions not in the role &bull; <strong>INHERIT</strong> adheres strictly to the
+                        assigned role.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions Header */}
+                  <div className="flex items-center justify-between pt-2 pb-1">
+                    <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Module Granular Permission Overrides
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={handleResetUserToInherit}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#061B2C] text-xs font-semibold transition-all"
+                      >
+                        <RotateCcw size={14} />
+                        <span>Reset All to Inherit</span>
+                      </button>
+                      <button
+                        onClick={handleSaveUserOverrides}
+                        disabled={savingUserAccess}
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-white text-xs font-bold transition-all cursor-pointer ${
+                          hasUnsavedOverrides
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 shadow-lg shadow-emerald-500/30 ring-2 ring-emerald-400 animate-pulse'
+                            : 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] shadow-md shadow-[#00B8B0]/25'
+                        } hover:shadow-xl disabled:opacity-50`}
+                      >
+                        <Save size={15} />
+                        <span>{savingUserAccess ? 'Saving...' : hasUnsavedOverrides ? 'Save Overrides Now' : 'Save User Access'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Overrides Table */}
+                  <div className="rounded-2xl border border-slate-200 dark:border-[#24566B] overflow-hidden">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 dark:bg-[#061B2C] text-slate-600 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-[#24566B]">
+                        <tr>
+                          <th className="py-3 px-4">Permission Name & Module</th>
+                          <th className="py-3 px-3 text-center">
+                            <div>Role Setting</div>
+                            <div className="text-[9px] font-normal text-slate-400">Inherited from Role</div>
+                          </th>
+                          <th className="py-3 px-3 text-center">
+                            <div>Individual Override</div>
+                            <div className="text-[9px] font-normal text-slate-400">INHERIT | ALLOW | DENY</div>
+                          </th>
+                          <th className="py-3 px-4 text-center">
+                            <div>Effective Access</div>
+                            <div className="text-[9px] font-normal text-slate-400">Live Active Result</div>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-[#24566B]/50 font-medium">
+                        {userAccessData.matrix.map((row) => {
+                          const overrideVal = userOverrides[row.permission_id] || 'INHERIT';
+
+                          // Compute effective status in real-time: explicit override always takes precedence!
+                          let liveEffective = row.role_state;
+                          if (overrideVal === 'DENY') {
+                            liveEffective = 'DENY';
+                          } else if (overrideVal === 'ALLOW') {
+                            liveEffective = 'ALLOW';
+                          } else if (userAccessData.is_super_admin) {
+                            liveEffective = 'ALLOW';
+                          } else {
+                            liveEffective = row.role_state;
+                          }
+
+                          return (
+                            <tr
+                              key={row.permission_id}
+                              className="hover:bg-slate-50/50 dark:hover:bg-[#061B2C]/30 transition-colors"
+                            >
+                              <td className="py-3 px-4">
+                                <div className="font-bold text-slate-900 dark:text-white font-mono text-[11px]">
+                                  {row.name}
+                                </div>
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                  {row.module} &bull; {row.description}
+                                </div>
+                              </td>
+
+                              {/* Inherited Role Default */}
+                              <td className="py-3 px-3 text-center">
+                                <span
+                                  className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    row.role_state === 'ALLOW'
+                                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                                      : 'bg-slate-500/10 text-slate-500 border border-slate-500/20'
+                                  }`}
+                                >
+                                  {row.role_state}
+                                </span>
+                              </td>
+
+                              {/* 3-State Controls (INHERIT | ALLOW | DENY) */}
+                              <td className="py-3 px-3 text-center">
+                                <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#061B2C] p-1 border border-slate-200 dark:border-[#24566B]">
+                                  <button
+                                    onClick={() => handleSetUserOverride(row.permission_id, 'INHERIT')}
+                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                                      overrideVal === 'INHERIT'
+                                        ? 'bg-white dark:bg-[#082B40] text-slate-900 dark:text-white shadow-xs font-black'
+                                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                                    }`}
+                                  >
+                                    INHERIT
+                                  </button>
+                                  <button
+                                    onClick={() => handleSetUserOverride(row.permission_id, 'ALLOW')}
+                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                                      overrideVal === 'ALLOW'
+                                        ? 'bg-emerald-500 text-white shadow-xs font-black'
+                                        : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
+                                    }`}
+                                  >
+                                    ALLOW
+                                  </button>
+                                  <button
+                                    onClick={() => handleSetUserOverride(row.permission_id, 'DENY')}
+                                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                                      overrideVal === 'DENY'
+                                        ? 'bg-rose-500 text-white shadow-xs font-black'
+                                        : 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
+                                    }`}
+                                  >
+                                    DENY
+                                  </button>
+                                </div>
+                              </td>
+
+                              {/* Live Effective Access */}
+                              <td className="py-3 px-4 text-center">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                                    liveEffective === 'ALLOW'
+                                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
+                                      : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30'
+                                  }`}
+                                >
+                                  {liveEffective === 'ALLOW' ? <Check size={12} /> : <X size={12} />}
+                                  {liveEffective}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <div className="py-20 text-center text-xs font-medium text-slate-500">
+                  Select a user from the directory on the left to configure access.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Custom Role Modal */}
       {showAddRoleModal && (
-        <div className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="app-card shadow-2xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 bg-[#061B2C]/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-[#082B40] rounded-3xl p-6 max-w-md w-full border border-slate-200 dark:border-[#24566B] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24566B]">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
-                  <ShieldCheck size={20} />
-                </div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
-                  Create New Custom Role
-                </h3>
+                <Plus size={18} className="text-[#00B8B0]" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Create Custom Role</h3>
               </div>
               <button
                 onClick={() => setShowAddRoleModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-white"
               >
                 <X size={18} />
               </button>
@@ -538,57 +1248,81 @@ const RolesPermissions = () => {
 
             <form onSubmit={handleCreateRole} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Identifier Name *
-                </label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Role Name *</label>
                 <input
                   type="text"
-                  required
-                  placeholder="e.g. branch_supervisor, payroll_officer"
+                  placeholder="e.g. Payroll Officer, Shift Lead"
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#082B40] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30"
+                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                  required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Role Description
-                </label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Description</label>
                 <textarea
-                  rows={3}
-                  placeholder="Describe the responsibilities and scope of this role..."
+                  placeholder="Explain duties and authorization scope"
                   value={newRoleDesc}
                   onChange={(e) => setNewRoleDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#082B40] text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30"
+                  rows={3}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
                 />
               </div>
 
-              <div className="flex items-start gap-2.5 p-3 bg-[#00B8B0]/10 border border-[#00B8B0]/30 rounded-xl text-xs text-teal-800 dark:text-teal-200">
-                <Info size={16} className="shrink-0 text-[#00B8B0] mt-0.5" />
-                <span>
-                  The new role will inherit the currently selected permissions (
-                  {selectedPermissions.size} items). You can further customize it at any time.
-                </span>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3">
+              <div className="pt-2 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowAddRoleModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#082B40] rounded-xl transition"
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#061B2C] text-xs font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingRole}
-                  className="px-5 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white font-extrabold text-xs rounded-xl shadow-md transition active:scale-95 disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg disabled:opacity-50"
                 >
                   {creatingRole ? 'Creating...' : 'Create Role'}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Save Ribbon for Unsaved Overrides */}
+      {hasUnsavedOverrides && (
+        <div className="fixed bottom-6 right-8 z-50 flex items-center gap-4 px-5 py-3 rounded-2xl bg-slate-900/95 dark:bg-[#061B2C]/95 text-white shadow-2xl border border-emerald-500/40 backdrop-blur-md animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            <span className="text-xs font-bold text-emerald-200">
+              Unsaved changes on {userAccessData?.user?.name}'s permissions!
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const reset = {};
+                userAccessData.matrix.forEach((m) => {
+                  reset[m.permission_id] = m.user_override || 'INHERIT';
+                });
+                setUserOverrides(reset);
+              }}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+            >
+              Discard
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveUserOverrides}
+              disabled={savingUserAccess}
+              className="px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Save size={14} />
+              <span>{savingUserAccess ? 'Saving...' : 'Save User Access'}</span>
+            </button>
           </div>
         </div>
       )}

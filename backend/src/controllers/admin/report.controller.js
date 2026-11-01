@@ -1,4 +1,4 @@
-const { Attendance, Employee, Department, Branch, Shift, Leave, Payroll } = require('../../models');
+const { Attendance, Employee, Department, Branch, Shift, Leave, Payroll, AuditLog } = require('../../models');
 const { successResponse, errorResponse } = require('../../utils/response');
 const { Op } = require('sequelize');
 
@@ -226,9 +226,147 @@ const getEmployeeReport = async (req, res, next) => {
 
 const exportReport = async (req, res, next) => {
   try {
-    const { format = 'csv' } = req.query;
-    return successResponse(res, `Report ready for download in ${format.toUpperCase()} format`, {
-      downloadUrl: `/api/reports/download?format=${format}`
+    const { format = 'csv', startDate, endDate } = req.query;
+    const where = {};
+    if (startDate && endDate) {
+      where.attendance_date = { [Op.between]: [startDate, endDate] };
+    }
+
+    const attendances = await Attendance.findAll({
+      where,
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          include: [{ model: Department, as: 'department' }]
+        }
+      ],
+      order: [['attendance_date', 'DESC']]
+    });
+
+    if (format === 'csv') {
+      const headers = ['Date', 'Employee Code', 'Employee Name', 'Department', 'Check In', 'Check Out', 'Status', 'Working Hours', 'Remarks'];
+      const rows = attendances.map(a => [
+        `"${a.attendance_date || ''}"`,
+        `"${a.employee?.employee_code || ''}"`,
+        `"${a.employee ? `${a.employee.first_name} ${a.employee.last_name}` : ''}"`,
+        `"${a.employee?.department?.name || ''}"`,
+        `"${a.check_in || ''}"`,
+        `"${a.check_out || ''}"`,
+        `"${a.status || ''}"`,
+        `"${a.working_hours || ''}"`,
+        `"${(a.remarks || '').replace(/"/g, '""')}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="attendance_report_${Date.now()}.csv"`);
+      return res.send(csvContent);
+    }
+
+    return successResponse(res, `Report data ready in ${format.toUpperCase()} format`, {
+      format,
+      count: attendances.length,
+      records: attendances
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const importAttendanceReport = async (req, res, next) => {
+  try {
+    const records = Array.isArray(req.body.records) ? req.body.records : [];
+    if (records.length === 0) {
+      return errorResponse(res, 'No attendance records provided for import', 400);
+    }
+
+    // Cache all employees for fast code/email/id lookup
+    const allEmployees = await Employee.findAll({
+      attributes: ['id', 'employee_code', 'first_name', 'last_name', 'email']
+    });
+    const empByCode = new Map();
+    const empByEmail = new Map();
+    const empById = new Map();
+    allEmployees.forEach(e => {
+      if (e.employee_code) empByCode.set(e.employee_code.toLowerCase().trim(), e);
+      if (e.email) empByEmail.set(e.email.toLowerCase().trim(), e);
+      empById.set(e.id, e);
+    });
+
+    const imported = [];
+    const skipped = [];
+
+    for (let i = 0; i < records.length; i++) {
+      const row = records[i];
+      const identifier = String(row.employee_code || row.email || row.employee_id || '').trim().toLowerCase();
+      const emp = empByCode.get(identifier) || empByEmail.get(identifier) || empById.get(Number(identifier));
+
+      if (!emp) {
+        skipped.push({ row: i + 1, reason: `Employee not found: "${row.employee_code || row.email || row.employee_id}"` });
+        continue;
+      }
+
+      const date = row.attendance_date || new Date().toISOString().split('T')[0];
+      const checkIn = row.check_in || '09:00:00 AM';
+      const checkOut = row.check_out || '06:00:00 PM';
+      const status = row.status || 'Present';
+      const remarks = row.remarks || row.notes || 'Imported via Admin Portal';
+
+      let workingHours = row.working_hours;
+      if (!workingHours && checkIn && checkOut) {
+        workingHours = '8h 30m';
+      }
+
+      let att = await Attendance.findOne({
+        where: { employee_id: emp.id, attendance_date: date }
+      });
+
+      if (att) {
+        await att.update({
+          check_in: checkIn,
+          check_out: checkOut,
+          status,
+          working_hours: workingHours,
+          remarks
+        });
+      } else {
+        att = await Attendance.create({
+          employee_id: emp.id,
+          attendance_date: date,
+          check_in: checkIn,
+          check_out: checkOut,
+          status,
+          working_hours: workingHours,
+          attendance_method: 'manual',
+          remarks
+        });
+      }
+
+      imported.push({
+        id: att.id,
+        employee_code: emp.employee_code,
+        employee_name: `${emp.first_name} ${emp.last_name}`,
+        date,
+        status
+      });
+    }
+
+    if (AuditLog) {
+      await AuditLog.create({
+        user_id: req.user?.id || 1,
+        action: 'IMPORT_ATTENDANCE',
+        table_name: 'attendances',
+        description: `Bulk imported ${imported.length} attendance records`,
+        ip_address: req.ip || '127.0.0.1'
+      }).catch(err => console.error('AuditLog error:', err));
+    }
+
+    return successResponse(res, `Successfully imported ${imported.length} attendance records`, {
+      importedCount: imported.length,
+      skippedCount: skipped.length,
+      imported,
+      skipped
     });
   } catch (error) {
     next(error);
@@ -248,5 +386,6 @@ module.exports = {
   getMissingCheckoutReport,
   getDepartmentReport,
   getEmployeeReport,
-  exportReport
+  exportReport,
+  importAttendanceReport
 };

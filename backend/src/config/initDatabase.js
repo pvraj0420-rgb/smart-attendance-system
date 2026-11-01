@@ -4,6 +4,7 @@ const {
   Role,
   Permission,
   RolePermission,
+  UserPermission,
   User,
   Department,
   Designation,
@@ -27,6 +28,88 @@ const {
   LoginLog
 } = require('../models');
 
+const {
+  SYSTEM_PERMISSIONS,
+  DEFAULT_HR_PERMISSIONS,
+  DEFAULT_EMPLOYEE_PERMISSIONS
+} = require('./permissions');
+
+const syncSystemPermissions = async () => {
+  try {
+    // 1. Ensure all system permissions exist
+    for (const p of SYSTEM_PERMISSIONS) {
+      const [perm, created] = await Permission.findOrCreate({
+        where: { name: p.name },
+        defaults: {
+          name: p.name,
+          module: p.module,
+          description: p.description
+        }
+      });
+      if (!created && (perm.module !== p.module || perm.description !== p.description)) {
+        perm.module = p.module;
+        perm.description = p.description;
+        await perm.save();
+      }
+    }
+
+    // 2. Fetch all permissions map
+    const allPerms = await Permission.findAll();
+    const permMap = {};
+    allPerms.forEach(p => { permMap[p.name] = p.id; });
+
+    // 3. Ensure Default Roles exist
+    const [adminRole] = await Role.findOrCreate({
+      where: { name: 'admin' },
+      defaults: { name: 'admin', description: 'System Super Administrator with full system control', status: 'ACTIVE' }
+    });
+    const [hrRole] = await Role.findOrCreate({
+      where: { name: 'hr_admin' },
+      defaults: { name: 'hr_admin', description: 'HR & Administrative Officer with management access', status: 'ACTIVE' }
+    });
+    const [empRole] = await Role.findOrCreate({
+      where: { name: 'employee' },
+      defaults: { name: 'employee', description: 'Standard Employee with attendance and self-service access', status: 'ACTIVE' }
+    });
+
+    // 4. Populate default RolePermissions if none assigned yet
+    // Admin gets all permissions
+    const adminPermCount = await RolePermission.count({ where: { role_id: adminRole.id } });
+    if (adminPermCount === 0) {
+      const adminRolePerms = allPerms.map(p => ({
+        role_id: adminRole.id,
+        permission_id: p.id
+      }));
+      await RolePermission.bulkCreate(adminRolePerms);
+    }
+
+    // 4. Ensure default RolePermissions are populated idempotently
+    // HR gets DEFAULT_HR_PERMISSIONS
+    for (const pName of DEFAULT_HR_PERMISSIONS) {
+      if (permMap[pName]) {
+        await RolePermission.findOrCreate({
+          where: { role_id: hrRole.id, permission_id: permMap[pName] },
+          defaults: { role_id: hrRole.id, permission_id: permMap[pName] }
+        });
+      }
+    }
+
+    // Employee gets DEFAULT_EMPLOYEE_PERMISSIONS
+    for (const pName of DEFAULT_EMPLOYEE_PERMISSIONS) {
+      if (permMap[pName]) {
+        await RolePermission.findOrCreate({
+          where: { role_id: empRole.id, permission_id: permMap[pName] },
+          defaults: { role_id: empRole.id, permission_id: permMap[pName] }
+        });
+      }
+    }
+
+    console.log('✅ Dynamic RBAC permissions registry and default role assignments synchronized.');
+  } catch (error) {
+    console.error('⚠️ Notice during permissions sync:', error.message);
+  }
+};
+
 const initDatabase = async () => {
   try {
     // Authenticate & Sync models
@@ -34,6 +117,9 @@ const initDatabase = async () => {
     console.log('✅ Sequelize Database connected successfully.');
     await sequelize.sync();
     console.log('✅ All Sequelize Models synced.');
+
+    // Always ensure permission registry & default role permissions are synchronized
+    await syncSystemPermissions();
 
     // Check if initial users exist, if not seed initial records
     const userCount = await User.count();

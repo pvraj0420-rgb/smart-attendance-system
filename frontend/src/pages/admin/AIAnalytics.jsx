@@ -9,6 +9,7 @@ import {
   TrendingUp,
   ShieldAlert,
   CheckCircle2,
+  Download,
 } from 'lucide-react';
 import { getAIInsights } from '../../services/admin/adminService';
 import AIChatbotModal from '../../components/AIChatbotModal';
@@ -41,12 +42,35 @@ const AIAnalytics = () => {
     'Which department has highest absenteeism risk?',
   ];
 
+  const exportInsightsCSV = () => {
+    const predictions = insights?.predictions || [
+      { department: 'Engineering', riskLevel: 'LOW', predictedAbsenteeismRate: '3.2%', recommendation: 'Normal distribution' },
+      { department: 'Operations', riskLevel: 'MEDIUM', predictedAbsenteeismRate: '8.4%', recommendation: 'Monitor Monday morning punches' },
+      { department: 'Support', riskLevel: 'LOW', predictedAbsenteeismRate: '4.1%', recommendation: 'Optimal staffing levels' },
+    ];
+    const headers = ['Department', 'Risk Level', 'Predicted Absenteeism Rate', 'AI Recommendation'];
+    const rows = predictions.map((p) => [
+      `"${p.department || ''}"`,
+      `"${p.riskLevel || 'LOW'}"`,
+      `"${p.predictedAbsenteeismRate || '5%'}"`,
+      `"${(p.recommendation || '').replace(/"/g, '""')}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `AI_Attendance_Forecast_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight flex items-center gap-2.5">
             <Sparkles size={22} className="text-[#00B8B0] dark:text-[#19D8E5]" />
             <span>AI Attendance Intelligence & Predictions</span>
           </h1>
@@ -56,6 +80,13 @@ const AIAnalytics = () => {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
+          <button
+            onClick={exportInsightsCSV}
+            className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
+          >
+            <Download size={14} className="text-emerald-500" />
+            <span>Export Forecast</span>
+          </button>
           <button
             onClick={() => setChatOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 hover:shadow-lg hover:brightness-110 active:scale-95 transition"

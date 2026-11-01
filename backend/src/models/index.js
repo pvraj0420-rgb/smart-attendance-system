@@ -3,6 +3,7 @@ const sequelize = require('../config/database');
 const Role = require('./Role');
 const Permission = require('./Permission');
 const RolePermission = require('./RolePermission');
+const UserPermission = require('./UserPermission');
 const User = require('./User');
 const Department = require('./Department');
 const Designation = require('./Designation');
@@ -32,6 +33,13 @@ Role.belongsToMany(Permission, { through: RolePermission, foreignKey: 'role_id',
 Permission.belongsToMany(Role, { through: RolePermission, foreignKey: 'permission_id', as: 'roles' });
 RolePermission.belongsTo(Role, { foreignKey: 'role_id', as: 'role' });
 RolePermission.belongsTo(Permission, { foreignKey: 'permission_id', as: 'permission' });
+
+// 1b. User Permissions Overrides (ALLOW / DENY)
+User.hasMany(UserPermission, { foreignKey: 'user_id', as: 'user_permissions' });
+UserPermission.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+Permission.hasMany(UserPermission, { foreignKey: 'permission_id', as: 'user_permissions' });
+UserPermission.belongsTo(Permission, { foreignKey: 'permission_id', as: 'permission' });
+UserPermission.belongsTo(User, { foreignKey: 'granted_by', as: 'granter' });
 
 // 2. Roles & Users
 Role.hasMany(User, { foreignKey: 'role_id', as: 'users' });
@@ -119,6 +127,7 @@ const models = {
   Role,
   Permission,
   RolePermission,
+  UserPermission,
   User,
   Department,
   Designation,
@@ -142,15 +151,19 @@ const models = {
   LoginLog
 };
 
-// Polyfill findByPk on Sequelize models for seamless compatibility
+// Polyfill findById and findByPk on Sequelize models for seamless compatibility
 Object.values(models).forEach(model => {
-  if (model && !model.findByPk) {
-    model.findByPk = function(id, options) {
-      if (typeof this.findById === 'function') {
-        return this.findById(id, options);
-      }
-      return this.findOne(Object.assign({ where: { id } }, options));
-    };
+  if (model) {
+    if (!model.findByPk) {
+      model.findByPk = function(id, options) {
+        return this.findOne(Object.assign({ where: { id } }, options));
+      };
+    }
+    if (!model.findById) {
+      model.findById = function(id, options) {
+        return this.findByPk(id, options);
+      };
+    }
   }
 });
 

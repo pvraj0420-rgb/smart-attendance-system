@@ -10,6 +10,7 @@ import {
   Search,
   Check,
   X,
+  Download,
 } from 'lucide-react';
 import {
   getMyNotifications,
@@ -79,6 +80,31 @@ const EmployeeNotifications = () => {
     return true;
   });
 
+  const exportMyNotificationsCSV = () => {
+    if (notifications.length === 0) {
+      alert('No notifications to export');
+      return;
+    }
+    const headers = ['Date', 'Title', 'Message', 'Sender', 'Category', 'Priority', 'Status'];
+    const rows = notifications.map((n) => [
+      `"${n.created_at ? new Date(n.created_at).toLocaleString() : ''}"`,
+      `"${(n.title || '').replace(/"/g, '""')}"`,
+      `"${(n.message || '').replace(/"/g, '""')}"`,
+      `"${n.sender_name || 'Management'}"`,
+      `"${n.category || 'GENERAL'}"`,
+      `"${n.priority || 'NORMAL'}"`,
+      `"${n.is_read ? 'Read' : 'Unread'}"`,
+    ]);
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `My_Notifications_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -93,13 +119,22 @@ const EmployeeNotifications = () => {
           </p>
         </div>
 
-        <button
-          onClick={handleMarkAllRead}
-          className="px-3 py-2 bg-[#00B8B0]/10 border border-[#00B8B0]/30 text-[#00B8B0] rounded-xl text-xs font-bold hover:bg-[#00B8B0]/20 transition flex items-center justify-center gap-1.5 self-start sm:self-auto"
-        >
-          <Check size={14} />
-          <span>Mark all as read</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={exportMyNotificationsCSV}
+            className="px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+          >
+            <Download size={14} className="text-emerald-500" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            onClick={handleMarkAllRead}
+            className="px-3 py-2 bg-[#00B8B0]/10 border border-[#00B8B0]/30 text-[#00B8B0] rounded-xl text-xs font-bold hover:bg-[#00B8B0]/20 transition flex items-center justify-center gap-1.5"
+          >
+            <Check size={14} />
+            <span>Mark all as read</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Tabs & Search */}

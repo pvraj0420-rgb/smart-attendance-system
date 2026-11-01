@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const verifyToken = require('../../middleware/auth.middleware');
-const { requireEmployee } = require('../../middleware/role.middleware');
+const { requireEmployee, checkPermission } = require('../../middleware/role.middleware');
 
 const dashboardController = require('../../controllers/employee/dashboard.controller');
 const attendanceController = require('../../controllers/attendance.controller');
@@ -13,51 +13,51 @@ const notificationController = require('../../controllers/notification.controlle
 const aiController = require('../../controllers/admin/ai.controller');
 const documentController = require('../../controllers/document.controller');
 
-// Guard all employee routes
+// Guard all employee routes with base authentication
 router.use(verifyToken, requireEmployee);
 
 // Dashboard
-router.get('/dashboard', dashboardController.getEmployeeDashboard);
+router.get('/dashboard', checkPermission('dashboard.view'), dashboardController.getEmployeeDashboard);
 
 // Attendance Punch & History
-router.post('/attendance/check-in', attendanceController.checkIn);
-router.post('/attendance/check-out', attendanceController.checkOut);
-router.post('/attendance/qr', attendanceController.punchQR);
-router.post('/attendance/gps', attendanceController.punchGPS);
-router.post('/attendance/rfid', attendanceController.punchRFID);
-router.get('/attendance/history', attendanceController.getMyAttendance);
-router.get('/attendance/today', attendanceController.getTodayAttendance);
-router.get('/attendance/my', attendanceController.getMyAttendance);
+router.post('/attendance/check-in', checkPermission('attendance.check_in'), attendanceController.checkIn);
+router.post('/attendance/check-out', checkPermission('attendance.check_out'), attendanceController.checkOut);
+router.post('/attendance/qr', checkPermission('attendance.check_in'), attendanceController.punchQR);
+router.post('/attendance/gps', checkPermission('attendance.check_in'), attendanceController.punchGPS);
+router.post('/attendance/rfid', checkPermission('attendance.check_in'), attendanceController.punchRFID);
+router.get('/attendance/history', checkPermission('attendance.view.self'), attendanceController.getMyAttendance);
+router.get('/attendance/today', checkPermission('attendance.view.self'), attendanceController.getTodayAttendance);
+router.get('/attendance/my', checkPermission('attendance.view.self'), attendanceController.getMyAttendance);
 
 // Attendance Corrections
-router.post('/attendance-corrections', attendanceCorrectionController.requestCorrection);
-router.get('/attendance-corrections/my', attendanceCorrectionController.getMyCorrections);
+router.post('/attendance-corrections', checkPermission('attendance.view.self'), attendanceCorrectionController.requestCorrection);
+router.get('/attendance-corrections/my', checkPermission('attendance.view.self'), attendanceCorrectionController.getMyCorrections);
 
 // Leaves
-router.get('/leaves', leaveController.getMyLeaves);
-router.get('/leaves/my', leaveController.getMyLeaves);
-router.post('/leaves', leaveController.applyLeave);
-router.post('/leaves/apply', leaveController.applyLeave);
-router.put('/leaves/:id/cancel', leaveController.cancelLeave);
+router.get('/leaves', checkPermission('leave.view.self'), leaveController.getMyLeaves);
+router.get('/leaves/my', checkPermission('leave.view.self'), leaveController.getMyLeaves);
+router.post('/leaves', checkPermission('leave.apply'), leaveController.applyLeave);
+router.post('/leaves/apply', checkPermission('leave.apply'), leaveController.applyLeave);
+router.put('/leaves/:id/cancel', checkPermission('leave.apply'), leaveController.cancelLeave);
 
 // Holidays (Live calendar query)
-router.get('/holidays', holidayController.getHolidays);
+router.get('/holidays', checkPermission('holiday.view'), holidayController.getHolidays);
 
-// Payroll
-router.get('/payroll', payrollController.getMyPayroll);
-router.get('/payroll/my', payrollController.getMyPayroll);
+// Payroll (Respects individual user override DENY)
+router.get('/payroll', checkPermission('payroll.view.self'), payrollController.getMyPayroll);
+router.get('/payroll/my', checkPermission('payroll.view.self'), payrollController.getMyPayroll);
 
 // Notifications
-router.get('/notifications/my', notificationController.getMyNotifications);
-router.get('/notifications/unread', notificationController.getUnreadNotifications);
+router.get('/notifications/my', checkPermission('notification.view.self'), notificationController.getMyNotifications);
+router.get('/notifications/unread', checkPermission('notification.view.self'), notificationController.getUnreadNotifications);
 router.get('/notifications/unread-count', notificationController.getUnreadCount);
 router.put('/notifications/:id/read', notificationController.markAsRead);
 router.put('/notifications/read-all', notificationController.markAllAsRead);
 
 // Documents
-router.get('/documents', documentController.getAllDocuments);
+router.get('/documents', checkPermission('employee.view.self'), documentController.getAllDocuments);
 
 // AI Chatbot Assistant for employee queries
-router.post('/ai/chat', aiController.handleAIChat);
+router.post('/ai/chat', checkPermission('dashboard.view'), aiController.handleAIChat);
 
 module.exports = router;

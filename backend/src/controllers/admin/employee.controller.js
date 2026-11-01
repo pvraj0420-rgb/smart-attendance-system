@@ -7,6 +7,7 @@ const {
   EmployeeDocument,
   AuditLog
 } = require('../../models');
+const permissionService = require('../../services/permissionService');
 const { successResponse, errorResponse } = require('../../utils/response');
 
 const getAllEmployees = async (req, res, next) => {
@@ -58,6 +59,15 @@ const getAllEmployees = async (req, res, next) => {
 const getEmployeeById = async (req, res, next) => {
   try {
     const { id } = req.params;
+
+    // Data-level authorization
+    const isOwner = req.user?.employee_id && Number(req.user.employee_id) === Number(id);
+    const hasOrgView = await permissionService.hasPermission(req.user?.id, 'employee.view');
+
+    if (!hasOrgView && !isOwner) {
+      return errorResponse(res, 'Forbidden: You do not have permission to view other employee records.', 403);
+    }
+
     const employee = await Employee.findByPk(id, {
       include: [
         { model: Department, as: 'department' },
@@ -199,39 +209,57 @@ const bulkImportEmployees = async (req, res, next) => {
 
     for (let i = 0; i < records.length; i++) {
       const rec = records[i];
-      if (!rec.first_name || !rec.last_name || !rec.email) continue;
+      const firstName = rec.first_name || rec['First Name'] || rec['firstName'] || rec['first name'] || '';
+      const lastName = rec.last_name || rec['Last Name'] || rec['lastName'] || rec['last name'] || '';
+      const email = rec.email || rec['Email'] || rec['email'] || '';
+      const phone = rec.phone || rec['Phone'] || rec['phone'] || null;
+      const salary = rec.salary || rec['Salary'] || rec['salary'] || 50000;
+      const empType = rec.employment_type || rec['Employment Type'] || rec['employment_type'] || 'Full-Time';
 
-      const employee_code = rec.employee_code || `EMP-${String(baseCount + 1).padStart(3, '0')}`;
+      if (!firstName || !lastName || !email) continue;
+
+      // Check if employee already exists by email
+      const existing = await Employee.findOne({ where: { email } });
+      if (existing) continue;
+
+      const employee_code =
+        rec.employee_code ||
+        rec['Employee ID'] ||
+        rec['Employee Code'] ||
+        rec['employee_code'] ||
+        `EMP-${String(baseCount + 1).padStart(3, '0')}`;
       baseCount++;
 
       const emp = await Employee.create({
         employee_code,
-        first_name: rec.first_name,
-        last_name: rec.last_name,
-        email: rec.email,
-        phone: rec.phone || null,
-        joining_date: rec.joining_date || new Date().toISOString().split('T')[0],
-        department_id: rec.department_id || null,
-        designation_id: rec.designation_id || null,
-        branch_id: rec.branch_id || null,
-        shift_id: rec.shift_id || null,
-        salary: rec.salary ? parseFloat(rec.salary) : 0,
-        employment_type: rec.employment_type || 'Full-Time',
-        emergency_contact: rec.emergency_contact || null,
-        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(rec.first_name + ' ' + rec.last_name)}&background=2563eb&color=fff`,
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        phone,
+        joining_date: rec.joining_date || rec['Joining Date'] || new Date().toISOString().split('T')[0],
+        department_id: rec.department_id || rec['Department ID'] || null,
+        designation_id: rec.designation_id || rec['Designation ID'] || null,
+        branch_id: rec.branch_id || rec['Branch ID'] || null,
+        shift_id: rec.shift_id || rec['Shift ID'] || null,
+        salary: salary ? parseFloat(salary) : 50000,
+        employment_type: empType,
+        emergency_contact: rec.emergency_contact || rec['Emergency Contact'] || null,
+        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName + ' ' + lastName)}&background=2563eb&color=fff`,
         rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
         status: 'ACTIVE'
       });
       createdList.push(emp);
     }
 
-    await AuditLog.create({
-      user_id: req.user?.id || null,
-      user_name: req.user?.name || 'Admin',
-      action: 'BULK_IMPORT_EMPLOYEES',
-      module: 'EMPLOYEES',
-      description: `Bulk imported ${createdList.length} employee records`
-    });
+    if (AuditLog) {
+      await AuditLog.create({
+        user_id: req.user?.id || null,
+        user_name: req.user?.name || 'Admin',
+        action: 'BULK_IMPORT_EMPLOYEES',
+        module: 'EMPLOYEES',
+        description: `Bulk imported ${createdList.length} employee records`
+      }).catch((e) => console.error(e));
+    }
 
     return successResponse(res, `Successfully imported ${createdList.length} employees`, { count: createdList.length, createdList });
   } catch (error) {
