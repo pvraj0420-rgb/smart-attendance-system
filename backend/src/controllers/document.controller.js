@@ -30,8 +30,9 @@ const getAllDocuments = async (req, res, next) => {
 const createDocument = async (req, res, next) => {
   try {
     const { employee_id, document_name, document_type, file_path } = req.body;
-    const targetEmpId = employee_id || req.user?.employee_id || 2;
+    const targetEmpId = employee_id || req.user?.employee_id;
 
+    if (!targetEmpId) return errorResponse(res, 'Employee ID is required', 400);
     if (!document_name) return errorResponse(res, 'Document name is required', 400);
 
     const doc = await EmployeeDocument.create({

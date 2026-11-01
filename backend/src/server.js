@@ -1,9 +1,12 @@
+process.env.TZ = 'Asia/Kolkata';
+require('dotenv').config();
+require('./config/database');
+
 const app = require('./app');
 const initDatabase = require('./config/initDatabase');
 const { initScheduler } = require('./jobs/attendanceScheduler');
-require('dotenv').config();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
 const startServer = async () => {
   try {

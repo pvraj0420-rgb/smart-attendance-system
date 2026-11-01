@@ -5,7 +5,11 @@ const holidayService = require('../../services/holidayService');
 
 const getEmployeeDashboard = async (req, res, next) => {
   try {
-    const employeeId = req.user?.employee_id || 2;
+    const employeeId = req.user?.employee_id;
+    if (!employeeId) {
+      return errorResponse(res, 'No employee record associated with this account.', 404);
+    }
+
     const now = new Date();
     const today = now.toISOString().split('T')[0];
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
@@ -16,6 +20,10 @@ const getEmployeeDashboard = async (req, res, next) => {
         { model: Shift, as: 'shift' }
       ]
     });
+
+    if (!employee) {
+      return errorResponse(res, 'Employee not found', 404);
+    }
 
     const todayAttendance = await Attendance.findOne({
       where: { employee_id: employeeId, attendance_date: today }
@@ -50,10 +58,10 @@ const getEmployeeDashboard = async (req, res, next) => {
 
     // Leave balance calculation (Total allowance across leave types - approved leaves taken this year)
     const leaveTypes = await LeaveType.findAll({ where: { status: 'ACTIVE' } });
-    const totalAllowed = leaveTypes.reduce((sum, lt) => sum + (lt.default_days || 12), 0) || 24;
+    const totalAllowed = leaveTypes.reduce((sum, lt) => sum + (lt.default_days || 0), 0);
     const usedLeaves = leaves
       .filter(l => l.status === 'Approved')
-      .reduce((sum, l) => sum + (l.total_days || 1), 0);
+      .reduce((sum, l) => sum + (l.total_days || 0), 0);
     const leaveBalance = Math.max(0, totalAllowed - usedLeaves);
 
     // Working hours sum for this month
@@ -84,15 +92,15 @@ const getEmployeeDashboard = async (req, res, next) => {
 
     return successResponse(res, 'Employee dashboard retrieved', {
       employee: {
-        id: employee?.id,
-        name: employee ? `${employee.first_name} ${employee.last_name}` : req.user?.name || 'Staff Member',
-        code: employee?.employee_code || 'EMP-001',
-        email: employee?.email || req.user?.email,
-        branch: employee?.branch?.name || 'Ahmedabad Headquarters',
-        branch_latitude: employee?.branch?.latitude || 23.0338,
-        branch_longitude: employee?.branch?.longitude || 72.5126,
-        geofence_radius: employee?.branch?.geofence_radius || 300,
-        shift: employee?.shift?.name || 'Standard Morning Shift (09:00 AM - 06:00 PM)'
+        id: employee.id,
+        name: `${employee.first_name} ${employee.last_name}`,
+        code: employee.employee_code,
+        email: employee.email,
+        branch: employee.branch?.name || null,
+        branch_latitude: employee.branch?.latitude ? parseFloat(employee.branch.latitude) : null,
+        branch_longitude: employee.branch?.longitude ? parseFloat(employee.branch.longitude) : null,
+        geofence_radius: employee.branch?.geofence_radius || 300,
+        shift: employee.shift?.name ? `${employee.shift.name} (${employee.shift.start_time} - ${employee.shift.end_time})` : null
       },
       stats,
       todayAttendance,

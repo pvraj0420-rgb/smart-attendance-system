@@ -1,6 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Users, Building2, GitBranch, Calendar, DollarSign, Clock, X, ArrowRight } from 'lucide-react';
+import {
+  Search,
+  Users,
+  Building2,
+  GitBranch,
+  Calendar,
+  DollarSign,
+  Clock,
+  X,
+  ArrowRight,
+} from 'lucide-react';
 import { getEmployees, getDepartments, getBranches } from '../services/admin/adminService';
 
 const GlobalSearchModal = ({ isOpen, onClose }) => {
@@ -17,7 +27,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
           const [empRes, deptRes, branchRes] = await Promise.all([
             getEmployees(),
             getDepartments(),
-            getBranches()
+            getBranches(),
           ]);
           if (empRes?.data) setEmployees(empRes.data);
           if (deptRes?.data) setDepartments(deptRes.data);
@@ -49,26 +59,47 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
   const q = query.toLowerCase().trim();
 
   const filteredEmployees = q
-    ? employees.filter(
-        (e) =>
-          e.name?.toLowerCase().includes(q) ||
-          e.employee_code?.toLowerCase().includes(q) ||
-          e.email?.toLowerCase().includes(q)
-      ).slice(0, 4)
+    ? employees
+        .filter(
+          (e) =>
+            e.name?.toLowerCase().includes(q) ||
+            e.employee_code?.toLowerCase().includes(q) ||
+            e.email?.toLowerCase().includes(q)
+        )
+        .slice(0, 4)
     : employees.slice(0, 3);
 
   const filteredDepartments = q
-    ? departments.filter((d) => d.name?.toLowerCase().includes(q) || d.code?.toLowerCase().includes(q)).slice(0, 3)
+    ? departments
+        .filter((d) => d.name?.toLowerCase().includes(q) || d.code?.toLowerCase().includes(q))
+        .slice(0, 3)
     : departments.slice(0, 2);
 
   const filteredBranches = q
-    ? branches.filter((b) => b.name?.toLowerCase().includes(q) || b.city?.toLowerCase().includes(q)).slice(0, 3)
+    ? branches
+        .filter((b) => b.name?.toLowerCase().includes(q) || b.city?.toLowerCase().includes(q))
+        .slice(0, 3)
     : branches.slice(0, 2);
 
   const quickNav = [
-    { title: 'Live Attendance Monitor', path: '/admin/attendance', icon: Clock, desc: 'Real-time punches & QR generator' },
-    { title: 'Leave Approvals Queue', path: '/admin/leaves', icon: Calendar, desc: 'Review staff time-off requests' },
-    { title: 'Monthly Payroll Engine', path: '/admin/payroll', icon: DollarSign, desc: 'Generate salaries & payslips' }
+    {
+      title: 'Live Attendance Monitor',
+      path: '/admin/attendance',
+      icon: Clock,
+      desc: 'Real-time punches & QR generator',
+    },
+    {
+      title: 'Leave Approvals Queue',
+      path: '/admin/leaves',
+      icon: Calendar,
+      desc: 'Review staff time-off requests',
+    },
+    {
+      title: 'Monthly Payroll Engine',
+      path: '/admin/payroll',
+      icon: DollarSign,
+      desc: 'Generate salaries & payslips',
+    },
   ];
 
   const handleNavigate = (path) => {
@@ -123,9 +154,13 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <Icon size={16} className="text-blue-600 dark:text-blue-400" />
-                        <span className="font-bold text-slate-900 dark:text-white">{item.title}</span>
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          {item.title}
+                        </span>
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{item.desc}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {item.desc}
+                      </span>
                     </div>
                   );
                 })}
@@ -154,9 +189,15 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                         className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"
                       />
                       <div>
-                        <span className="font-bold text-slate-900 dark:text-white mr-2">{emp.name}</span>
-                        <span className="text-[10px] text-blue-600 font-extrabold">{emp.employee_code}</span>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">{emp.department} • {emp.designation}</div>
+                        <span className="font-bold text-slate-900 dark:text-white mr-2">
+                          {emp.name}
+                        </span>
+                        <span className="text-[10px] text-blue-600 font-extrabold">
+                          {emp.employee_code}
+                        </span>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                          {emp.department} • {emp.designation}
+                        </div>
                       </div>
                     </div>
                     <ArrowRight size={14} className="text-slate-400" />
@@ -185,7 +226,9 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                       <span className="font-bold text-slate-900 dark:text-white">{dept.name}</span>
                       <span className="text-[10px] text-slate-400">({dept.code})</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-medium">{dept.employee_count || 0} Staff</span>
+                    <span className="text-[10px] text-slate-500 font-medium">
+                      {dept.employee_count || 0} Staff
+                    </span>
                   </div>
                 ))}
               </div>
@@ -211,7 +254,9 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                       <span className="font-bold text-slate-900 dark:text-white">{b.name}</span>
                       <span className="text-[10px] text-slate-500">{b.city}</span>
                     </div>
-                    <span className="text-[10px] text-blue-600 font-bold">{b.geofence_radius}m Geofence</span>
+                    <span className="text-[10px] text-blue-600 font-bold">
+                      {b.geofence_radius}m Geofence
+                    </span>
                   </div>
                 ))}
               </div>
@@ -222,7 +267,9 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
         {/* Footer info */}
         <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
           <span>Navigate with mouse or keyboard</span>
-          <span className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px] font-mono">ESC to close</span>
+          <span className="bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px] font-mono">
+            ESC to close
+          </span>
         </div>
       </div>
     </div>

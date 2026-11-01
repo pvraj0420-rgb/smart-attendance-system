@@ -65,11 +65,11 @@ const createShift = async (req, res, next) => {
       type: type || 'Morning',
       start_time,
       end_time,
-      grace_minutes: grace_minutes || 15,
-      break_minutes: break_minutes || 60,
-      half_day_time: half_day_time || '13:00:00',
-      absent_cutoff_time: absent_cutoff_time || '10:00:00',
-      overtime_start_time: overtime_start_time || '18:30:00',
+      grace_minutes: grace_minutes !== undefined ? grace_minutes : 15,
+      break_minutes: break_minutes !== undefined ? break_minutes : 60,
+      half_day_time: half_day_time || null,
+      absent_cutoff_time: absent_cutoff_time || null,
+      overtime_start_time: overtime_start_time || null,
       status: 'ACTIVE'
     });
 

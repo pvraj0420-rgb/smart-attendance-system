@@ -224,11 +224,11 @@ const initDatabase = async () => {
         {
           id: 1,
           employee_id: 1,
-          role_id: 1,
-          name: 'Sarah Admin (HR Officer)',
+          role_id: 3,
+          name: 'Super Administrator',
           email: 'admin@hrm.com',
           password: hashedPassword,
-          role: 'hr_admin',
+          role: 'admin',
           status: 'ACTIVE'
         },
         {
@@ -255,7 +255,7 @@ const initDatabase = async () => {
           id: 4,
           employee_id: 4,
           role_id: 1,
-          name: 'John Doe (HR Admin)',
+          name: 'John Doe (HR Manager)',
           email: 'hr@example.com',
           password: hashedPassword,
           role: 'hr_admin',

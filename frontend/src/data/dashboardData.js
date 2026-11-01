@@ -52,17 +52,15 @@ export const initialDashboardStats = [
     subtextColor: 'text-cyan-500',
     icon: 'Home',
     iconBg: 'bg-cyan-50 text-cyan-500',
-  }
+  },
 ];
 
-export const monthlyAttendanceOverviewData = [
-  { day: '01', present: 0, absent: 0, late: 0 }
-];
+export const monthlyAttendanceOverviewData = [{ day: '01', present: 0, absent: 0, late: 0 }];
 
 export const attendanceStatusPieData = [
   { name: 'Present', value: 0, percentage: '0%', color: '#10b981' },
   { name: 'Absent', value: 0, percentage: '0%', color: '#ef4444' },
-  { name: 'On Leave', value: 0, percentage: '0%', color: '#f59e0b' }
+  { name: 'On Leave', value: 0, percentage: '0%', color: '#f59e0b' },
 ];
 
 export const departmentAttendanceData = [];
@@ -77,7 +75,7 @@ export const attendanceInsightsData = {
   growth: { value: '0%', text: 'Calculating attendance trends...', color: 'text-emerald-500' },
   late: { value: '0%', text: 'No late arrival issues today', color: 'text-rose-500' },
   wfh: { value: '0%', text: 'Remote attendance logged', color: 'text-cyan-500' },
-  sparkNote: "System initialized. Live attendance sync active."
+  sparkNote: 'System initialized. Live attendance sync active.',
 };
 
 export const employeesByDepartmentData = [];

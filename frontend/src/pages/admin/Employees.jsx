@@ -1,6 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, Search, Eye, Trash2, X, Phone, Mail, MapPin, UploadCloud, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
-import { getEmployees, createEmployee, deleteEmployee, bulkImportEmployees, getDepartments, getBranches, getShifts } from '../../services/admin/adminService';
+import {
+  UserPlus,
+  Search,
+  Eye,
+  Trash2,
+  X,
+  Phone,
+  Mail,
+  MapPin,
+  UploadCloud,
+  FileSpreadsheet,
+  CheckCircle2,
+} from 'lucide-react';
+import {
+  getEmployees,
+  createEmployee,
+  deleteEmployee,
+  bulkImportEmployees,
+  getDepartments,
+  getBranches,
+  getShifts,
+} from '../../services/admin/adminService';
 
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
@@ -24,7 +44,7 @@ const Employees = () => {
     shift_id: '',
     salary: 50000,
     employment_type: 'Full-Time',
-    emergency_contact: ''
+    emergency_contact: '',
   });
 
   const fetchData = async () => {
@@ -33,7 +53,7 @@ const Employees = () => {
         getEmployees(),
         getDepartments(),
         getBranches(),
-        getShifts()
+        getShifts(),
       ]);
       if (empRes?.data) setEmployees(empRes.data);
       if (deptRes?.data) setDepartments(deptRes.data);
@@ -63,7 +83,7 @@ const Employees = () => {
         shift_id: '',
         salary: 50000,
         employment_type: 'Full-Time',
-        emergency_contact: ''
+        emergency_contact: '',
       });
       fetchData();
     } catch (err) {
@@ -90,16 +110,23 @@ const Employees = () => {
     try {
       // Parse CSV / Line format: firstName, lastName, email, phone, salary
       const lines = importText.trim().split('\n');
-      const records = lines.map((line) => {
-        const parts = line.split(',').map((p) => p.trim());
-        return {
-          first_name: parts[0] || 'Staff',
-          last_name: parts[1] || 'Member',
-          email: parts[2] || `user${Math.floor(Math.random() * 1000)}@example.com`,
-          phone: parts[3] || '+1 555 010 0000',
-          salary: parts[4] ? parseFloat(parts[4]) : 50000
-        };
-      });
+      const records = lines
+        .map((line) => {
+          const parts = line.split(',').map((p) => p.trim());
+          return {
+            first_name: parts[0] || '',
+            last_name: parts[1] || '',
+            email: parts[2] || '',
+            phone: parts[3] || '',
+            salary: parts[4] ? parseFloat(parts[4]) : 0,
+          };
+        })
+        .filter((r) => r.first_name && r.email);
+
+      if (records.length === 0) {
+        alert('No valid employee records found. Format: FirstName, LastName, Email, Phone, Salary');
+        return;
+      }
 
       const res = await bulkImportEmployees(records);
       setImportMsg(res?.message || 'Bulk import successful!');
@@ -187,73 +214,98 @@ const Employees = () => {
 
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Employee</th>
-              <th className="pb-3 font-medium">Code</th>
-              <th className="pb-3 font-medium">Department</th>
-              <th className="pb-3 font-medium">Designation</th>
-              <th className="pb-3 font-medium">Branch</th>
-              <th className="pb-3 font-medium">Shift</th>
-              <th className="pb-3 font-medium">Status</th>
-              <th className="pb-3 font-medium text-right">Actions</th>
+              <th className="pb-3.5 font-semibold text-left">Employee</th>
+              <th className="pb-3.5 font-semibold text-left">Code</th>
+              <th className="pb-3.5 font-semibold text-left">Department</th>
+              <th className="pb-3.5 font-semibold text-left">Designation</th>
+              <th className="pb-3.5 font-semibold text-left">Branch</th>
+              <th className="pb-3.5 font-semibold text-center">Shift</th>
+              <th className="pb-3.5 font-semibold text-center">Status</th>
+              <th className="pb-3.5 font-semibold text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {filtered.map((emp) => (
-              <tr key={emp.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 flex items-center gap-3">
-                  <img
-                    src={emp.avatar}
-                    alt=""
-                    className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-900 dark:text-white leading-tight">{emp.name}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{emp.email}</div>
-                  </div>
-                </td>
-                <td className="py-3 font-extrabold text-blue-600 dark:text-blue-400">{emp.employee_code}</td>
-                <td className="py-3 text-slate-700 dark:text-slate-300 font-medium">{emp.department}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400">{emp.designation}</td>
-                <td className="py-3 text-slate-600 dark:text-slate-400">{emp.branch}</td>
-                <td className="py-3">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {emp.shift}
-                  </span>
-                </td>
-                <td className="py-3">
-                  <span
-                    className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
-                      emp.status === 'ACTIVE'
-                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
-                    }`}
-                  >
-                    {emp.status}
-                  </span>
-                </td>
-                <td className="py-3 text-right">
-                  <div className="flex items-center justify-end gap-1">
-                    <button
-                      onClick={() => setViewEmployee(emp)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition"
-                      title="View Profile"
-                    >
-                      <Eye size={15} />
-                    </button>
-                    <button
-                      onClick={() => handleDeactivate(emp.id)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
-                      title="Deactivate"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-8 text-center text-slate-400 font-medium">
+                  No employees found matching your criteria.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((emp) => (
+                <tr
+                  key={emp.id}
+                  className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition"
+                >
+                  <td className="py-3.5 align-middle">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={emp.avatar}
+                        alt=""
+                        className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white leading-tight">
+                          {emp.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {emp.email}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3.5 align-middle font-extrabold text-blue-600 dark:text-blue-400">
+                    {emp.employee_code}
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-700 dark:text-slate-300 font-medium">
+                    {emp.department}
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400">
+                    {emp.designation}
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400">
+                    {emp.branch}
+                  </td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                      {emp.shift}
+                    </span>
+                  </td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span
+                      className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${
+                        emp.status === 'ACTIVE'
+                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                          : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                      }`}
+                    >
+                      {emp.status}
+                    </span>
+                  </td>
+                  <td className="py-3.5 align-middle text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => setViewEmployee(emp)}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition"
+                        title="View Profile"
+                      >
+                        <Eye size={15} />
+                      </button>
+                      <button
+                        onClick={() => handleDeactivate(emp.id)}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                        title="Deactivate"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -269,7 +321,9 @@ const Employees = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Add New Employee</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Add New Employee
+              </h3>
               <button
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
@@ -281,7 +335,9 @@ const Employees = () => {
             <form onSubmit={handleCreate} className="space-y-4 mt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Name</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    First Name
+                  </label>
                   <input
                     type="text"
                     required
@@ -291,7 +347,9 @@ const Employees = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Last Name</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Last Name
+                  </label>
                   <input
                     type="text"
                     required
@@ -301,7 +359,9 @@ const Employees = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Email</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Email
+                  </label>
                   <input
                     type="email"
                     required
@@ -311,7 +371,9 @@ const Employees = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Phone</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Phone
+                  </label>
                   <input
                     type="text"
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
@@ -320,7 +382,9 @@ const Employees = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Department</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Department
+                  </label>
                   <select
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
                     value={formData.department_id}
@@ -328,12 +392,16 @@ const Employees = () => {
                   >
                     <option value="">Select Department</option>
                     {departments.map((d) => (
-                      <option key={d.id} value={d.id}>{d.name}</option>
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Branch</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Branch
+                  </label>
                   <select
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
                     value={formData.branch_id}
@@ -341,12 +409,16 @@ const Employees = () => {
                   >
                     <option value="">Select Branch</option>
                     {branches.map((b) => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Assigned Shift</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Assigned Shift
+                  </label>
                   <select
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
                     value={formData.shift_id}
@@ -354,12 +426,16 @@ const Employees = () => {
                   >
                     <option value="">Select Shift</option>
                     {shifts.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Monthly Salary ($)</label>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Monthly Salary (₹)
+                  </label>
                   <input
                     type="number"
                     className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
@@ -400,7 +476,9 @@ const Employees = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Employee Profile</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Employee Profile
+              </h3>
               <button
                 onClick={() => setViewEmployee(null)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
@@ -415,8 +493,12 @@ const Employees = () => {
                 alt=""
                 className="w-16 h-16 rounded-full object-cover border-2 border-blue-500 mx-auto mb-2"
               />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{viewEmployee.name}</h3>
-              <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">{viewEmployee.designation}</div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                {viewEmployee.name}
+              </h3>
+              <div className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                {viewEmployee.designation}
+              </div>
               <span className="inline-block mt-2 px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-emerald-50 text-emerald-600 border border-emerald-200">
                 {viewEmployee.status}
               </span>
@@ -424,24 +506,42 @@ const Employees = () => {
               <div className="mt-5 text-left bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Employee ID:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.employee_code}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {viewEmployee.employee_code}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Email:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.email}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {viewEmployee.email}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Department:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.department}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {viewEmployee.department}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Branch:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.branch}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {viewEmployee.branch}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">Shift:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{viewEmployee.shift}</span>
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    {viewEmployee.shift}
+                  </span>
                 </div>
+                {viewEmployee.salary ? (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500 dark:text-slate-400">Monthly Salary:</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      ₹{parseFloat(viewEmployee.salary).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
@@ -461,7 +561,9 @@ const Employees = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet size={20} className="text-blue-600 dark:text-blue-400" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Bulk Import Employees</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Bulk Import Employees
+                </h3>
               </div>
               <button
                 onClick={() => setImportModalOpen(false)}

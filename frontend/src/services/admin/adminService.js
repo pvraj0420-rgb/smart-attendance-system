@@ -160,18 +160,24 @@ export const getLeaveTypes = async () => {
 
 // Holidays
 export const getHolidays = async (year) => {
-  const url = year ? `/holidays?year=${year}` : '/holidays';
-  const response = await api.get(url);
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.get(`/holidays?year=${targetYear}`);
   return response.data;
 };
 
 export const createHoliday = async (data) => {
-  const response = await api.post('/admin/holidays', data);
+  const response = await api.post('/holidays/custom', data);
   return response.data;
 };
 
 export const deleteHoliday = async (id) => {
-  const response = await api.delete(`/admin/holidays/${id}`);
+  const response = await api.delete(`/holidays/${id}`);
+  return response.data;
+};
+
+export const syncHolidays = async (year) => {
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.post('/holidays/sync', { year: targetYear });
   return response.data;
 };
 
@@ -209,7 +215,7 @@ export const getAIInsights = async () => {
 };
 
 export const sendAIChatQuery = async (query) => {
-  const response = await api.post('/admin/ai/chat', { query });
+  const response = await api.post('/ai/chat', { query });
   return response.data;
 };
 
@@ -236,13 +242,38 @@ export const getLoginLogs = async () => {
 };
 
 // Notifications & Announcements
-export const getNotifications = async () => {
-  const response = await api.get('/admin/notifications');
+export const getNotifications = async (params = {}) => {
+  const response = await api.get('/admin/notifications', { params });
+  return response.data;
+};
+
+export const getMyNotifications = async (params = {}) => {
+  const response = await api.get('/notifications/my', { params });
+  return response.data;
+};
+
+export const getUnreadNotificationCount = async () => {
+  const response = await api.get('/notifications/unread-count');
+  return response.data;
+};
+
+export const validateEmployeeCode = async (code) => {
+  const response = await api.get(`/notifications/validate-employee/${encodeURIComponent(code)}`);
   return response.data;
 };
 
 export const createNotification = async (data) => {
   const response = await api.post('/admin/notifications', data);
+  return response.data;
+};
+
+export const markNotificationRead = async (id) => {
+  const response = await api.put(`/notifications/${id}/read`);
+  return response.data;
+};
+
+export const markAllNotificationsRead = async () => {
+  const response = await api.put('/notifications/read-all');
   return response.data;
 };
 
@@ -262,9 +293,46 @@ export const triggerScheduler = async (type) => {
     type === 'late'
       ? '/admin/scheduler/mark-late'
       : type === 'cutoff'
-      ? '/admin/scheduler/cutoff-absent'
-      : '/admin/scheduler/calc-hours';
+        ? '/admin/scheduler/cutoff-absent'
+        : '/admin/scheduler/calc-hours';
   const response = await api.post(endpoint);
   return response.data;
 };
 
+// Roles & Permissions Management
+export const getRoles = async () => {
+  const response = await api.get('/admin/roles');
+  return response.data;
+};
+
+export const createRole = async (data) => {
+  const response = await api.post('/admin/roles', data);
+  return response.data;
+};
+
+export const updateRole = async (id, data) => {
+  const response = await api.put(`/admin/roles/${id}`, data);
+  return response.data;
+};
+
+export const deleteRole = async (id) => {
+  const response = await api.delete(`/admin/roles/${id}`);
+  return response.data;
+};
+
+export const getPermissions = async () => {
+  const response = await api.get('/admin/permissions');
+  return response.data;
+};
+
+export const getRolePermissions = async (roleId) => {
+  const response = await api.get(`/admin/roles/${roleId}/permissions`);
+  return response.data;
+};
+
+export const updateRolePermissions = async (roleId, permissionIds) => {
+  const response = await api.put(`/admin/roles/${roleId}/permissions`, {
+    permission_ids: permissionIds,
+  });
+  return response.data;
+};

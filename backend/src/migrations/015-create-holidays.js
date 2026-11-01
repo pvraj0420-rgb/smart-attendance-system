@@ -10,7 +10,7 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       name: {
-        type: Sequelize.STRING(100),
+        type: Sequelize.STRING(150),
         allowNull: false
       },
       holiday_date: {
@@ -19,6 +19,10 @@ module.exports = {
       },
       day: {
         type: Sequelize.STRING(20),
+        allowNull: true
+      },
+      day_name: {
+        type: Sequelize.STRING(30),
         allowNull: true
       },
       month: {
@@ -30,18 +34,26 @@ module.exports = {
         allowNull: true
       },
       type: {
-        type: Sequelize.STRING(50),
+        type: Sequelize.STRING(150),
         defaultValue: 'Public Holiday'
       },
       source: {
-        type: Sequelize.STRING(50),
-        defaultValue: 'calendar_api'
+        type: Sequelize.STRING(150),
+        defaultValue: 'calendar_provider'
       },
-      calendar_region: {
-        type: Sequelize.STRING(20),
+      country: {
+        type: Sequelize.STRING(150),
         defaultValue: 'IN'
       },
+      calendar_region: {
+        type: Sequelize.STRING(150),
+        defaultValue: 'GJ'
+      },
       is_optional: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false
+      },
+      is_custom: {
         type: Sequelize.BOOLEAN,
         defaultValue: false
       },
@@ -62,7 +74,13 @@ module.exports = {
     });
 
     await queryInterface.addIndex('holidays', ['holiday_date']);
+    await queryInterface.addIndex('holidays', ['country']);
     await queryInterface.addIndex('holidays', ['calendar_region']);
+    await queryInterface.addIndex('holidays', ['type']);
+    await queryInterface.addIndex('holidays', ['holiday_date', 'name', 'country', 'calendar_region'], {
+      unique: true,
+      name: 'unique_holiday_date_name_country_region'
+    });
   },
 
   down: async (queryInterface) => {

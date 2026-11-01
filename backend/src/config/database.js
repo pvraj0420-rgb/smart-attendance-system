@@ -1,6 +1,33 @@
-const { Sequelize } = require('sequelize');
+const Sequelize = require('sequelize');
 const path = require('path');
 require('dotenv').config();
+
+// Polyfill Op operators for Sequelize v3 compatibility
+const Op = {
+  eq: '$eq',
+  ne: '$ne',
+  gte: '$gte',
+  gt: '$gt',
+  lte: '$lte',
+  lt: '$lt',
+  not: '$not',
+  is: '$is',
+  in: '$in',
+  notIn: '$notIn',
+  like: '$like',
+  notLike: '$notLike',
+  iLike: '$iLike',
+  notILike: '$notILike',
+  between: '$between',
+  notBetween: '$notBetween',
+  and: '$and',
+  or: '$or'
+};
+
+Sequelize.Op = Op;
+if (!Sequelize.Sequelize) {
+  Sequelize.Sequelize = Sequelize;
+}
 
 const dialect = process.env.DB_DIALECT || 'mysql';
 let sequelize;

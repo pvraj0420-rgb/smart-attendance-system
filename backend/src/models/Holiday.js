@@ -8,7 +8,7 @@ const Holiday = sequelize.define('Holiday', {
     primaryKey: true
   },
   name: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(150),
     allowNull: false
   },
   holiday_date: {
@@ -16,11 +16,15 @@ const Holiday = sequelize.define('Holiday', {
     allowNull: false
   },
   day: {
-    type: DataTypes.STRING(20), // e.g. 'Monday' or '26'
+    type: DataTypes.STRING(20), // '26'
+    allowNull: true
+  },
+  day_name: {
+    type: DataTypes.STRING(30), // 'Monday'
     allowNull: true
   },
   month: {
-    type: DataTypes.STRING(20), // e.g. 'JAN'
+    type: DataTypes.STRING(20), // 'JAN'
     allowNull: true
   },
   description: {
@@ -28,23 +32,67 @@ const Holiday = sequelize.define('Holiday', {
     allowNull: true
   },
   type: {
-    type: DataTypes.STRING(50), // Public Holiday, National Holiday, Religious Holiday, Company Holiday, Optional Holiday
+    type: DataTypes.STRING(150), // 'Public Holiday', 'Optional Holiday', 'Company Holiday', 'National Holiday'
     defaultValue: 'Public Holiday'
   },
+  category: {
+    type: DataTypes.STRING(100), // 'International Observance', 'Public Holiday', 'National Holiday', 'Religious Holiday', 'Regional/State Holiday', 'Company Holiday', 'Optional Holiday'
+    defaultValue: 'Public Holiday'
+  },
+  scope: {
+    type: DataTypes.STRING(50), // 'Global / International', 'Country', 'State / Province', 'Region / City', 'Company'
+    defaultValue: 'State / Province'
+  },
+  state: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
+  region_city: {
+    type: DataTypes.STRING(100),
+    allowNull: true
+  },
+  classification: {
+    type: DataTypes.STRING(20), // 'FIXED', 'VARIABLE'
+    defaultValue: 'FIXED'
+  },
+  verification_status: {
+    type: DataTypes.STRING(50), // 'VERIFIED', 'PENDING_VERIFICATION'
+    defaultValue: 'VERIFIED'
+  },
+  publish_status: {
+    type: DataTypes.STRING(30), // 'DRAFT', 'PUBLISHED'
+    defaultValue: 'PUBLISHED'
+  },
+  announced: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false
+  },
+  announced_at: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
   source: {
-    type: DataTypes.STRING(50), // calendar_api, system, company
-    defaultValue: 'calendar_api'
+    type: DataTypes.STRING(150), // 'calendar_provider', 'system', 'company', 'un_observance'
+    defaultValue: 'calendar_provider'
+  },
+  country: {
+    type: DataTypes.STRING(150), // 'IN', 'US', etc.
+    defaultValue: 'IN'
   },
   calendar_region: {
-    type: DataTypes.STRING(20), // e.g. 'IN', 'US'
-    defaultValue: 'IN'
+    type: DataTypes.STRING(150), // 'GJ', 'MH', 'DL', etc.
+    defaultValue: 'GJ'
   },
   is_optional: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
+  is_custom: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false
+  },
   status: {
-    type: DataTypes.STRING(20),
+    type: DataTypes.STRING(20), // 'ACTIVE', 'INACTIVE'
     defaultValue: 'ACTIVE'
   }
 }, {
@@ -52,10 +100,16 @@ const Holiday = sequelize.define('Holiday', {
   timestamps: true,
   indexes: [
     { fields: ['holiday_date'] },
+    { fields: ['country'] },
     { fields: ['calendar_region'] },
+    { fields: ['type'] },
+    { fields: ['category'] },
+    { fields: ['scope'] },
+    { fields: ['verification_status'] },
+    { fields: ['publish_status'] },
     {
       unique: true,
-      fields: ['holiday_date', 'name', 'calendar_region']
+      fields: ['holiday_date', 'name', 'country', 'calendar_region']
     }
   ]
 });

@@ -13,7 +13,7 @@ const getAllDepartments = async (req, res, next) => {
       code: d.code || (d.name ? d.name.substring(0, 3).toUpperCase() : 'DEP'),
       description: d.description,
       manager_id: d.manager_id,
-      manager: 'Assigned Head',
+      manager: d.manager_id ? `Manager #${d.manager_id}` : 'Unassigned',
       employee_count: d.employees?.length || 0,
       status: d.status || 'ACTIVE'
     }));

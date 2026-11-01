@@ -35,7 +35,34 @@ export const getMyPayroll = async () => {
   return response.data;
 };
 
+export const getHolidays = async (year) => {
+  const targetYear = year || new Date().getFullYear();
+  const response = await api.get(`/holidays?year=${targetYear}`);
+  return response.data;
+};
+
 export const sendAIChatQuery = async (query) => {
-  const response = await api.post('/employee/ai/chat', { query });
+  const response = await api.post('/ai/chat', { query });
+  return response.data;
+};
+
+// Notifications
+export const getMyNotifications = async (params = {}) => {
+  const response = await api.get('/notifications/my', { params });
+  return response.data;
+};
+
+export const getUnreadNotificationCount = async () => {
+  const response = await api.get('/notifications/unread-count');
+  return response.data;
+};
+
+export const markNotificationRead = async (id) => {
+  const response = await api.put(`/notifications/${id}/read`);
+  return response.data;
+};
+
+export const markAllNotificationsRead = async () => {
+  const response = await api.put('/notifications/read-all');
   return response.data;
 };

@@ -22,5 +22,7 @@ router.get('/meta', authController.getAuthMeta);
 // Protected session endpoints
 router.post('/logout', authController.logout);
 router.get('/me', verifyToken, authController.getMe);
+router.put('/profile', verifyToken, authController.updateProfile);
+router.put('/change-password', verifyToken, authController.changePassword);
 
 module.exports = router;

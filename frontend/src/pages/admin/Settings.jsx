@@ -9,7 +9,7 @@ const Settings = () => {
     GRACE_PERIOD_MINS: '15',
     CUTOFF_ABSENT_TIME: '10:00 AM',
     HALF_DAY_TIME: '01:00 PM',
-    AI_INSIGHTS_ENABLED: 'true'
+    AI_INSIGHTS_ENABLED: 'true',
   });
   const [saved, setSaved] = useState(false);
 
@@ -36,7 +36,7 @@ const Settings = () => {
     try {
       const payload = Object.keys(settings).map((k) => ({
         setting_key: k,
-        setting_value: settings[k]
+        setting_value: settings[k],
       }));
       await updateSettings(payload);
       setSaved(true);
@@ -56,12 +56,13 @@ const Settings = () => {
             System Settings & Policies
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Configure organization corporate details, automated attendance rules, grace periods, and AI thresholds.
+            Configure organization corporate details, automated attendance rules, grace periods, and
+            AI thresholds.
           </p>
         </div>
         <button
           onClick={handleSave}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
+          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
         >
           <Save size={16} /> Save Changes
         </button>
@@ -76,9 +77,9 @@ const Settings = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Company Info */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
-            <Building size={18} className="text-blue-600" />
+        <div className="app-card p-5 shadow-sm space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-[#24566B] font-bold text-sm text-slate-900 dark:text-white">
+            <Building size={18} className="text-[#00B8B0]" />
             <span>Company Identity & Branding</span>
           </div>
           <div className="space-y-3">
@@ -88,7 +89,7 @@ const Settings = () => {
               </label>
               <input
                 type="text"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                 value={settings.COMPANY_NAME}
                 onChange={(e) => setSettings({ ...settings, COMPANY_NAME: e.target.value })}
               />
@@ -99,7 +100,7 @@ const Settings = () => {
               </label>
               <input
                 type="email"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                 defaultValue="hr-support@smarthrm.com"
               />
             </div>
@@ -107,9 +108,9 @@ const Settings = () => {
         </div>
 
         {/* Attendance Timing Policies */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
-            <Clock size={18} className="text-amber-500" />
+        <div className="app-card p-5 shadow-sm space-y-4">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-[#24566B] font-bold text-sm text-slate-900 dark:text-white">
+            <Clock size={18} className="text-[#00B8B0]" />
             <span>Automatic Attendance Engine Rules</span>
           </div>
           <div className="space-y-3">
@@ -120,7 +121,7 @@ const Settings = () => {
                 </label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={settings.OFFICE_START_TIME}
                   onChange={(e) => setSettings({ ...settings, OFFICE_START_TIME: e.target.value })}
                 />
@@ -131,7 +132,7 @@ const Settings = () => {
                 </label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={settings.GRACE_PERIOD_MINS}
                   onChange={(e) => setSettings({ ...settings, GRACE_PERIOD_MINS: e.target.value })}
                 />
@@ -144,7 +145,7 @@ const Settings = () => {
                 </label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={settings.CUTOFF_ABSENT_TIME}
                   onChange={(e) => setSettings({ ...settings, CUTOFF_ABSENT_TIME: e.target.value })}
                 />
@@ -155,7 +156,7 @@ const Settings = () => {
                 </label>
                 <input
                   type="text"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={settings.HALF_DAY_TIME}
                   onChange={(e) => setSettings({ ...settings, HALF_DAY_TIME: e.target.value })}
                 />

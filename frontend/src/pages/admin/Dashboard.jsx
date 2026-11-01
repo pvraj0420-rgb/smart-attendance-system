@@ -24,8 +24,10 @@ import {
   upcomingHolidaysData,
   attendanceInsightsData,
   employeesByDepartmentData,
-  leaveRequestsData
+  leaveRequestsData,
 } from '../../data/dashboardData';
+
+import { getTimeGreeting } from '../../utils/greeting';
 
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
@@ -57,42 +59,42 @@ const Dashboard = () => {
         return {
           ...item,
           value: data.stats.totalEmployees.toLocaleString(),
-          subtext: data.stats.totalGrowth || item.subtext
+          subtext: data.stats.totalGrowth || item.subtext,
         };
       }
       if (item.id === 'present' && data.stats.presentToday !== undefined) {
         return {
           ...item,
           value: data.stats.presentToday.toLocaleString(),
-          subtext: data.stats.presentPercentage || item.subtext
+          subtext: data.stats.presentPercentage || item.subtext,
         };
       }
       if (item.id === 'absent' && data.stats.absentToday !== undefined) {
         return {
           ...item,
           value: data.stats.absentToday.toLocaleString(),
-          subtext: data.stats.absentPercentage || item.subtext
+          subtext: data.stats.absentPercentage || item.subtext,
         };
       }
       if (item.id === 'leave' && data.stats.onLeave !== undefined) {
         return {
           ...item,
           value: data.stats.onLeave.toLocaleString(),
-          subtext: data.stats.leavePercentage || item.subtext
+          subtext: data.stats.leavePercentage || item.subtext,
         };
       }
       if (item.id === 'late' && data.stats.lateToday !== undefined) {
         return {
           ...item,
           value: data.stats.lateToday.toLocaleString(),
-          subtext: data.stats.latePercentage || item.subtext
+          subtext: data.stats.latePercentage || item.subtext,
         };
       }
       if (item.id === 'wfh' && data.stats.workFromHome !== undefined) {
         return {
           ...item,
           value: data.stats.workFromHome.toLocaleString(),
-          subtext: data.stats.wfhPercentage || item.subtext
+          subtext: data.stats.wfhPercentage || item.subtext,
         };
       }
     }
@@ -109,23 +111,24 @@ const Dashboard = () => {
   const leaveRequests = data?.leaveRequests || leaveRequestsData;
   const attendanceInsights = data?.attendanceInsights || attendanceInsightsData;
 
-  const adminGreetingName = user?.name ? user.name.split(' ')[0] : 'Admin';
+  const timeGreeting = getTimeGreeting(user?.name || 'Administrator');
   const todayFormatted = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
   });
 
   return (
     <div className="space-y-6">
-      {/* 1. Greeting & Date Filter Header */}
+      {/* 1. Dynamic Time Greeting & Date Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Good Morning, {adminGreetingName}! 👋
+            {timeGreeting.title}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Here's what's happening with your organization today.
+            {timeGreeting.subtitle}
           </p>
         </div>
 

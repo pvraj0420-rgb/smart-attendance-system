@@ -1,0 +1,7 @@
+node_modules
+dist
+package-lock.json
+src/pages/Auth/Login.jsx
+src/pages/Auth/Register.jsx
+src/pages/Auth/CorporateBrandPanel.jsx
+src/pages/Auth/auth-theme.css

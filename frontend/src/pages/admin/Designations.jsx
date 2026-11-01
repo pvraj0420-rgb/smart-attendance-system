@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Briefcase, Plus, X } from 'lucide-react';
-import { getDesignations, getDepartments, createDesignation } from '../../services/admin/adminService';
+import {
+  getDesignations,
+  getDepartments,
+  createDesignation,
+} from '../../services/admin/adminService';
 
 const Designations = () => {
   const [designations, setDesignations] = useState([]);
@@ -48,45 +52,62 @@ const Designations = () => {
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
+          className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
         >
           <Plus size={16} /> Add Designation
         </button>
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
-        <table className="w-full text-left text-xs">
+      <div className="app-card p-5 shadow-sm overflow-x-auto">
+        <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 font-medium">Designation Title</th>
-              <th className="pb-3 font-medium">Associated Department</th>
-              <th className="pb-3 font-medium">Description</th>
-              <th className="pb-3 font-medium">Active Employees</th>
-              <th className="pb-3 font-medium">Status</th>
+            <tr className="text-slate-400 dark:text-slate-500 font-semibold border-b border-slate-100 dark:border-[#24566B]">
+              <th className="pb-3.5 font-semibold text-left">Designation Title</th>
+              <th className="pb-3.5 font-semibold text-left">Associated Department</th>
+              <th className="pb-3.5 font-semibold text-left">Description</th>
+              <th className="pb-3.5 font-semibold text-center">Active Employees</th>
+              <th className="pb-3.5 font-semibold text-center">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {designations.map((des) => (
-              <tr key={des.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition">
-                <td className="py-3 flex items-center gap-2.5 font-bold text-slate-900 dark:text-white">
-                  <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center">
-                    <Briefcase size={14} />
-                  </div>
-                  <span>{des.name}</span>
-                </td>
-                <td className="py-3 text-slate-700 dark:text-slate-300 font-medium">{des.department}</td>
-                <td className="py-3 text-slate-500 dark:text-slate-400 max-w-[240px] truncate">
-                  {des.description || 'Standard job role'}
-                </td>
-                <td className="py-3 font-extrabold text-slate-900 dark:text-white">{des.employee_count} Staff</td>
-                <td className="py-3">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                    {des.status}
-                  </span>
+          <tbody className="divide-y divide-slate-100 dark:divide-[#24566B]/60">
+            {designations.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-slate-400 font-medium">
+                  No designations found.
                 </td>
               </tr>
-            ))}
+            ) : (
+              designations.map((des) => (
+                <tr
+                  key={des.id}
+                  className="hover:bg-slate-50/60 dark:hover:bg-[#082B40]/40 transition"
+                >
+                  <td className="py-3.5 align-middle">
+                    <div className="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white">
+                      <div className="w-7 h-7 rounded-lg bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center shrink-0">
+                        <Briefcase size={14} />
+                      </div>
+                      <span>{des.name}</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-700 dark:text-slate-300 font-medium">
+                    {des.department}
+                  </td>
+                  <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400 max-w-[240px] truncate">
+                    {des.description || 'Standard job role'}
+                  </td>
+                  <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">
+                    {des.employee_count} Staff
+                  </td>
+                  <td className="py-3.5 align-middle text-center">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                      {des.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -94,15 +115,17 @@ const Designations = () => {
       {/* Add Designation Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-xs z-50 flex items-center justify-center p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl relative animate-pop-in"
+            className="app-card p-6 w-full max-w-md shadow-2xl relative animate-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Add Designation</h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Add Designation
+              </h3>
               <button
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
@@ -120,7 +143,7 @@ const Designations = () => {
                   type="text"
                   required
                   placeholder="e.g. Senior Software Engineer"
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
@@ -131,13 +154,15 @@ const Designations = () => {
                   Department
                 </label>
                 <select
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={formData.department_id}
                   onChange={(e) => setFormData({ ...formData, department_id: e.target.value })}
                 >
                   <option value="">Select Department</option>
                   {departments.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -149,23 +174,23 @@ const Designations = () => {
                 <textarea
                   rows={3}
                   placeholder="Responsibilities..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#24566B]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+                  className="px-3.5 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#082B40] rounded-xl transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition"
+                  className="px-3.5 py-1.5 text-xs font-bold bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition"
                 >
                   Save Role
                 </button>

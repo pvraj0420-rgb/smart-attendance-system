@@ -13,10 +13,10 @@ const getAllBranches = async (req, res, next) => {
       name: b.name,
       address: b.address,
       city: b.city,
-      latitude: parseFloat(b.latitude),
-      longitude: parseFloat(b.longitude),
+      latitude: b.latitude ? parseFloat(b.latitude) : null,
+      longitude: b.longitude ? parseFloat(b.longitude) : null,
       geofence_radius: b.geofence_radius,
-      manager: 'Campus Director',
+      manager: b.manager_id ? `Manager #${b.manager_id}` : 'Unassigned',
       employee_count: b.employees?.length || 0,
       status: b.status
     }));
@@ -55,9 +55,9 @@ const createBranch = async (req, res, next) => {
       name,
       code: branchCode,
       address,
-      city: city || 'Ahmedabad',
-      latitude: latitude || 23.0225050,
-      longitude: longitude || 72.5713621,
+      city: city || null,
+      latitude: latitude !== undefined && latitude !== null ? parseFloat(latitude) : null,
+      longitude: longitude !== undefined && longitude !== null ? parseFloat(longitude) : null,
       geofence_radius: geofence_radius || 300,
       manager_id: manager_id || null,
       status: 'ACTIVE'

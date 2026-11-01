@@ -9,7 +9,12 @@ const crypto = require('crypto');
  */
 const generateQR = async (req, res, next) => {
   try {
-    const branchId = req.body.branch_id || 1;
+    let branchId = req.body.branch_id;
+    if (!branchId) {
+      const b = await Branch.findOne({ where: { status: 'ACTIVE' } });
+      if (!b) return errorResponse(res, 'No active branch configured', 400);
+      branchId = b.id;
+    }
     const expiryMinutes = req.body.expiry_minutes || 5;
 
     const token = crypto.randomBytes(24).toString('hex');

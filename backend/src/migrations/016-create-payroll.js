@@ -88,9 +88,8 @@ module.exports = {
       }
     });
 
-    await queryInterface.addConstraint('payroll', {
-      fields: ['employee_id', 'month', 'year'],
-      type: 'unique',
+    await queryInterface.addIndex('payroll', ['employee_id', 'month', 'year'], {
+      unique: true,
       name: 'unique_employee_payroll_month_year'
     });
     await queryInterface.addIndex('payroll', ['month', 'year']);

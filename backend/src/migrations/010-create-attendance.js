@@ -2,6 +2,10 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
+    try {
+      await queryInterface.dropTable('attendance');
+    } catch (e) {}
+
     await queryInterface.createTable('attendance', {
       id: {
         allowNull: false,
@@ -76,9 +80,8 @@ module.exports = {
       }
     });
 
-    await queryInterface.addConstraint('attendance', {
-      fields: ['employee_id', 'attendance_date'],
-      type: 'unique',
+    await queryInterface.addIndex('attendance', ['employee_id', 'attendance_date'], {
+      unique: true,
       name: 'unique_employee_attendance_date'
     });
     await queryInterface.addIndex('attendance', ['attendance_date']);

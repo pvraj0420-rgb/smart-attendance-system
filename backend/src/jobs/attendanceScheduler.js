@@ -1,10 +1,20 @@
 const cron = require('node-cron');
 const { Attendance, Employee, Notification, AuditLog } = require('../models');
+const holidayService = require('../services/holidayService');
+const { initHolidaySyncJob } = require('./holidaySyncJob');
 
 // Scheduler tasks
 const markLateArrivals = async () => {
   try {
     const today = new Date().toISOString().split('T')[0];
+    
+    // Check if today is an official holiday
+    const isHoliday = await holidayService.isHoliday(today);
+    if (isHoliday) {
+      console.log(`[Scheduler ${new Date().toLocaleTimeString()}]: Today (${today}) is an Official Public Holiday. Skipping Late Marking.`);
+      return { status: 'HOLIDAY_SKIPPED' };
+    }
+
     console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Running Auto Late Marking for ${today}...`);
     // Logic: Anyone with check-in after 09:15 AM
     const attendances = await Attendance.findAll({ where: { attendance_date: today, status: 'Present' } });
@@ -26,6 +36,21 @@ const markLateArrivals = async () => {
 const markCutoffAbsents = async () => {
   try {
     const today = new Date().toISOString().split('T')[0];
+
+    // Priority Check 1: Is today an official public or company holiday?
+    const isHoliday = await holidayService.isHoliday(today);
+    if (isHoliday) {
+      console.log(`[Scheduler ${new Date().toLocaleTimeString()}]: Today (${today}) is an Official Holiday. Skipping Cut-off Absent Marking.`);
+      return { status: 'HOLIDAY_SKIPPED' };
+    }
+
+    // Priority Check 2: Weekly Off (Sunday)
+    const dayOfWeek = new Date().getDay();
+    if (dayOfWeek === 0) {
+      console.log(`[Scheduler ${new Date().toLocaleTimeString()}]: Today is Sunday (Weekly Off). Skipping Cut-off Absent Marking.`);
+      return { status: 'WEEKLY_OFF_SKIPPED' };
+    }
+
     console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Running Cut-Off Absent Marking for ${today}...`);
     const allEmployees = await Employee.findAll({ where: { status: 'ACTIVE' } });
     let markedAbsent = 0;
@@ -83,22 +108,27 @@ const calculateOvertimeAndHours = async () => {
 };
 
 const initScheduler = () => {
-  // 1. At 09:15 AM: Mark Late
+  const cronOptions = { timezone: 'Asia/Kolkata' };
+
+  // 1. Initialize Automatic Holiday Sync & Reminder Scheduler
+  initHolidaySyncJob();
+
+  // 2. At 09:15 AM IST: Mark Late
   cron.schedule('15 9 * * *', () => {
     markLateArrivals();
-  });
+  }, cronOptions);
 
-  // 2. At 10:00 AM: Cut-off Absent
+  // 3. At 10:00 AM IST: Cut-off Absent
   cron.schedule('0 10 * * *', () => {
     markCutoffAbsents();
-  });
+  }, cronOptions);
 
-  // 3. At 06:00 PM: Overtime & Working Hours
+  // 4. At 06:00 PM IST: Overtime & Working Hours
   cron.schedule('0 18 * * *', () => {
     calculateOvertimeAndHours();
-  });
+  }, cronOptions);
 
-  console.log('⏰ Attendance Scheduler Jobs initialized (Cron: 09:15 AM, 10:00 AM, 06:00 PM).');
+  console.log('⏰ Attendance Scheduler Jobs initialized for IST (Asia/Kolkata) (Cron: 09:15 AM, 10:00 AM, 06:00 PM IST).');
 };
 
 module.exports = {

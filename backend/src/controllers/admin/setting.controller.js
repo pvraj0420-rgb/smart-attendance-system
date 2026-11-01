@@ -90,8 +90,8 @@ const updateSettings = async (req, res, next) => {
     }
 
     await AuditLog.create({
-      user_id: req.user?.id || 1,
-      user_name: req.user?.name || 'Super Admin',
+      user_id: req.user?.id || null,
+      user_name: req.user?.name || 'Admin',
       action: 'UPDATE_SETTINGS',
       module: 'SETTINGS',
       description: `Updated ${settings.length} system configuration parameters`

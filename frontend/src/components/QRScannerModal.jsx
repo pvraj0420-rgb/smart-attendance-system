@@ -16,7 +16,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           company: 'Smart HRM',
           branch_id: 1,
           timestamp: Date.now(),
-          token: 'QR_AUTH_PASS_' + Math.random().toString(36).substring(7)
+          token: 'QR_AUTH_PASS_' + Math.random().toString(36).substring(7),
         });
         setScannedData(mockQR);
         setScanning(false);
@@ -37,7 +37,11 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '440px' }}>
+      <div
+        className="modal-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: '440px' }}
+      >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Camera size={20} color="var(--primary)" />
@@ -69,13 +73,17 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                 <div style={{ animation: 'popIn 0.3s ease-out' }}>
                   <CheckCircle2 size={72} color="#10b981" />
                   <h4 style={{ color: '#10b981', marginTop: '10px' }}>QR Verified!</h4>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Branch: HQ Tech Park</span>
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Branch: HQ Tech Park
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '16px' }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '16px' }}
+          >
             <button
               className="btn-pill-secondary"
               onClick={() => setFlashlight(!flashlight)}
@@ -95,7 +103,10 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           </div>
         </div>
 
-        <div className="modal-footer" style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+        <div
+          className="modal-footer"
+          style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}
+        >
           <button className="btn-secondary" onClick={onClose}>
             Cancel
           </button>
