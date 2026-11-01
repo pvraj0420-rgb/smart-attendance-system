@@ -16,7 +16,7 @@ const getAllDepartments = async (req, res, next) => {
       manager_id: d.manager_id,
       manager: d.manager_id ? `Manager #${d.manager_id}` : 'Unassigned',
       employee_count: d.employees?.length || 0,
-      status: d.status
+      status: d.status || 'ACTIVE'
     }));
 
     return successResponse(res, 'Departments retrieved', formatted);

@@ -17,7 +17,12 @@ const documentController = require('../../controllers/document.controller');
 router.use(verifyToken, requireEmployee);
 
 // Dashboard
+<<<<<<< HEAD
 router.get('/dashboard', checkPermission('dashboard.view'), dashboardController.getEmployeeDashboard);
+=======
+router.get('/dashboard', dashboardController.getEmployeeDashboard);
+router.get('/dashboard/stats', dashboardController.getEmployeeDashboard);
+>>>>>>> origin/che
 
 // Attendance Punch & History
 router.post('/attendance/check-in', checkPermission('attendance.check_in'), attendanceController.checkIn);
@@ -36,6 +41,7 @@ router.get('/attendance-corrections/my', checkPermission('attendance.view.self')
 // Leaves
 router.get('/leaves', checkPermission('leave.view.self'), leaveController.getMyLeaves);
 router.get('/leaves/my', checkPermission('leave.view.self'), leaveController.getMyLeaves);
+router.get('/leaves/balances', checkPermission('leave.view.self'), leaveController.getMyLeaves);
 router.post('/leaves', checkPermission('leave.apply'), leaveController.applyLeave);
 router.post('/leaves/apply', checkPermission('leave.apply'), leaveController.applyLeave);
 router.put('/leaves/:id/cancel', checkPermission('leave.apply'), leaveController.cancelLeave);
