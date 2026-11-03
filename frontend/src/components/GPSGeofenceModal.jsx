@@ -6,6 +6,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
   const [location, setLocation] = useState(null);
   const [distance, setDistance] = useState(0);
   const [isInside, setIsInside] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
 
   const branch = branchData || {
     name: 'Headquarters Campus',
@@ -29,6 +30,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
 
   const fetchLocation = () => {
     setLoading(true);
+    setErrorMsg(null);
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -39,30 +41,30 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             longitude: userLng,
             accuracy: Math.round(pos.coords.accuracy),
           });
-          const dist = calculateDistance(userLat, userLng, branch.latitude, branch.longitude);
-          // For demo testing, ensure distance is calibrated inside geofence if outside
-          const displayDist = dist > 5000 ? 45 : dist;
-          setDistance(displayDist);
-          setIsInside(displayDist <= branch.geofence_radius);
+          const branchLat = Number(branch.latitude);
+          const branchLng = Number(branch.longitude);
+          const radius = Number(branch.geofence_radius) || 300;
+          if (branchLat && branchLng) {
+            const dist = calculateDistance(userLat, userLng, branchLat, branchLng);
+            setDistance(dist);
+            setIsInside(dist <= radius);
+          } else {
+            setDistance(0);
+            setIsInside(true);
+          }
           setLoading(false);
         },
-        () => {
-          // Fallback simulation: inside geofence
-          const mockLat = branch.latitude + 0.00015;
-          const mockLng = branch.longitude + 0.0001;
-          setLocation({ latitude: mockLat, longitude: mockLng, accuracy: 5 });
-          const dist = 38;
-          setDistance(dist);
-          setIsInside(true);
+        (err) => {
           setLoading(false);
+          setIsInside(false);
+          setErrorMsg(err.message || 'Location permission denied. Please enable GPS permissions.');
         },
-        { enableHighAccuracy: true, timeout: 5000 }
+        { enableHighAccuracy: true, timeout: 8000 }
       );
     } else {
-      setLocation({ latitude: branch.latitude, longitude: branch.longitude, accuracy: 10 });
-      setDistance(25);
-      setIsInside(true);
       setLoading(false);
+      setIsInside(false);
+      setErrorMsg('Geolocation is not supported by your current browser.');
     }
   };
 
@@ -127,7 +129,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
               textAlign: 'left',
             }}
           >
-            {isInside ? (
+            {isInside && !errorMsg ? (
               <CheckCircle2 size={24} color="#10b981" />
             ) : (
               <AlertTriangle size={24} color="#ef4444" />
@@ -137,19 +139,23 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
                 style={{
                   fontWeight: 700,
                   fontSize: '0.88rem',
-                  color: isInside ? '#065f46' : '#991b1b',
+                  color: isInside && !errorMsg ? '#065f46' : '#991b1b',
                 }}
               >
                 {loading
                   ? 'Acquiring GPS Signal...'
-                  : isInside
-                    ? 'Within Branch Geofence'
-                    : 'Out of Geofence Range'}
+                  : errorMsg
+                    ? 'GPS Error'
+                    : isInside
+                      ? 'Within Branch Geofence'
+                      : 'Out of Geofence Range'}
               </div>
-              <div style={{ fontSize: '0.75rem', color: isInside ? '#047857' : '#b91c1c' }}>
+              <div style={{ fontSize: '0.75rem', color: isInside && !errorMsg ? '#047857' : '#b91c1c' }}>
                 {loading
                   ? 'Calculating distance...'
-                  : `Distance: ~${distance}m away (Accuracy ±${location?.accuracy || 5}m)`}
+                  : errorMsg
+                    ? errorMsg
+                    : `Distance: ~${distance}m away (Accuracy ±${location?.accuracy || 5}m)`}
               </div>
             </div>
           </div>
@@ -173,7 +179,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             </button>
             <button
               className="btn-primary"
-              disabled={loading || !isInside}
+              disabled={loading || !isInside || Boolean(errorMsg) || !location}
               onClick={() => {
                 onPunchSuccess({
                   latitude: location.latitude,

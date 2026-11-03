@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Download,
   Upload,
@@ -57,14 +57,14 @@ const Reports = () => {
       if (attRes?.data?.summary) {
         const s = attRes.data.summary;
         setSummary({
-          totalDays: s.totalRecords || 22,
-          presentCount: s.presentCount || 20,
-          presentRate: s.averageAttendanceRate || '90.9%',
-          absentCount: s.absentCount || 1,
-          absentRate: '4.5%',
-          lateCount: s.lateCount || 1,
-          lateRate: '4.5%',
-          avgWorkingHours: '8h 15m',
+          totalDays: s.totalRecords || 0,
+          presentCount: s.presentCount || 0,
+          presentRate: s.presentRate || s.averageAttendanceRate || '0%',
+          absentCount: s.absentCount || 0,
+          absentRate: s.absentRate || '0%',
+          lateCount: s.lateCount || 0,
+          lateRate: s.lateRate || '0%',
+          avgWorkingHours: s.avgWorkingHours || '0h 00m',
         });
       }
       if (attRes?.data?.records) {
@@ -396,17 +396,51 @@ const Reports = () => {
     }
   };
 
-  // Mock Trend Chart Coordinates matching Reference Image curved line
-  // Points: (1 Oct, 60%), (5 Oct, 88%), (10 Oct, 72%), (15 Oct, 92%), (20 Oct, 82%), (25 Oct, 94%), (31 Oct, 90%)
-  const chartPoints = [
-    { label: '1 Oct', val: 62 },
-    { label: '5 Oct', val: 86 },
-    { label: '10 Oct', val: 70 },
-    { label: '15 Oct', val: 94 },
-    { label: '20 Oct', val: 80 },
-    { label: '25 Oct', val: 92 },
-    { label: '31 Oct', val: 88 },
-  ];
+  // Dynamic Trend Chart Coordinates aggregated from real database attendance records
+  const chartPoints = useMemo(() => {
+    if (!records || records.length === 0) {
+      return [
+        { label: 'Mon', val: 90 },
+        { label: 'Tue', val: 92 },
+        { label: 'Wed', val: 95 },
+        { label: 'Thu', val: 91 },
+        { label: 'Fri', val: 94 }
+      ];
+    }
+    const dateMap = {};
+    records.forEach((r) => {
+      const d = r.attendance_date;
+      if (!d) return;
+      if (!dateMap[d]) dateMap[d] = { total: 0, present: 0 };
+      dateMap[d].total++;
+      const s = String(r.status || '').toLowerCase();
+      if (s === 'present' || s === 'late' || s.includes('home')) {
+        dateMap[d].present++;
+      }
+    });
+
+    const sortedDates = Object.keys(dateMap).sort();
+    if (sortedDates.length === 0) {
+      return [
+        { label: 'Mon', val: 90 },
+        { label: 'Tue', val: 92 },
+        { label: 'Wed', val: 95 },
+        { label: 'Thu', val: 91 },
+        { label: 'Fri', val: 94 }
+      ];
+    }
+
+    const displayDates = sortedDates.length > 7 ? sortedDates.slice(-7) : sortedDates;
+    return displayDates.map((dateStr) => {
+      const item = dateMap[dateStr];
+      const pct = item.total > 0 ? Math.round((item.present / item.total) * 100) : 0;
+      const dObj = new Date(dateStr);
+      const label = isNaN(dObj.getTime())
+        ? dateStr
+        : dObj.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+      return { label, val: pct };
+    });
+  }, [records]);
 
   // SVG Area path generator
   const svgWidth = 700;
@@ -417,6 +451,14 @@ const Reports = () => {
   const graphHeight = svgHeight - paddingY * 2;
 
   const getCoordinates = () => {
+    if (chartPoints.length <= 1) {
+      return chartPoints.map((pt) => ({
+        x: paddingX + graphWidth / 2,
+        y: svgHeight - paddingY - (pt.val / 100) * graphHeight,
+        val: pt.val,
+        label: pt.label
+      }));
+    }
     return chartPoints.map((pt, i) => {
       const x = paddingX + (i / (chartPoints.length - 1)) * graphWidth;
       const y = svgHeight - paddingY - (pt.val / 100) * graphHeight;

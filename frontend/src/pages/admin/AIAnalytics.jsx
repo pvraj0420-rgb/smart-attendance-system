@@ -43,17 +43,17 @@ const AIAnalytics = () => {
   ];
 
   const exportInsightsCSV = () => {
-    const predictions = insights?.predictions || [
-      { department: 'Engineering', riskLevel: 'LOW', predictedAbsenteeismRate: '3.2%', recommendation: 'Normal distribution' },
-      { department: 'Operations', riskLevel: 'MEDIUM', predictedAbsenteeismRate: '8.4%', recommendation: 'Monitor Monday morning punches' },
-      { department: 'Support', riskLevel: 'LOW', predictedAbsenteeismRate: '4.1%', recommendation: 'Optimal staffing levels' },
-    ];
+    const predictions = Array.isArray(insights?.predictions) ? insights.predictions : [];
+    if (predictions.length === 0) {
+      alert('No AI forecast data available to export.');
+      return;
+    }
     const headers = ['Department', 'Risk Level', 'Predicted Absenteeism Rate', 'AI Recommendation'];
     const rows = predictions.map((p) => [
       `"${p.department || ''}"`,
       `"${p.riskLevel || 'LOW'}"`,
-      `"${p.predictedAbsenteeismRate || '5%'}"`,
-      `"${(p.recommendation || '').replace(/"/g, '""')}"`,
+      `"${p.absenteeismProbability || p.predictedAbsenteeismRate || '0%'}"`,
+      `"${(p.recommendation || p.reason || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

@@ -34,12 +34,14 @@ const createDocument = async (req, res, next) => {
 
     if (!targetEmpId) return errorResponse(res, 'Employee ID is required', 400);
     if (!document_name) return errorResponse(res, 'Document name is required', 400);
+    const resolvedPath = req.file ? `/uploads/${req.file.filename}` : file_path;
+    if (!resolvedPath) return errorResponse(res, 'File or document file path is required', 400);
 
     const doc = await EmployeeDocument.create({
       employee_id: targetEmpId,
       document_name,
       document_type: document_type || 'ID_PROOF',
-      file_path: file_path || (req.file ? `/uploads/${req.file.filename}` : '/uploads/sample_doc.pdf')
+      file_path: resolvedPath
     });
 
     return successResponse(res, 'Document uploaded successfully', doc, 201);

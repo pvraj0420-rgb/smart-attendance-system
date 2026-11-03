@@ -1,36 +1,49 @@
 import React, { useState, useEffect } from 'react';
-import { QrCode, Camera, X, CheckCircle2, RefreshCw, Zap } from 'lucide-react';
+import { QrCode, Camera, X, CheckCircle2, RefreshCw, Zap, KeyRound } from 'lucide-react';
+import api from '../services/api';
 
 const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   const [scanning, setScanning] = useState(true);
-  const [scannedData, setScannedData] = useState(null);
+  const [scannedData, setScannedData] = useState('');
+  const [branchName, setBranchName] = useState('Office Branch');
+  const [manualToken, setManualToken] = useState('');
   const [flashlight, setFlashlight] = useState(false);
+
+  const fetchActiveQR = async () => {
+    setScanning(true);
+    try {
+      const res = await api.get('/qr/active');
+      const activeList = Array.isArray(res.data?.data) ? res.data.data : [];
+      if (activeList.length > 0) {
+        const active = activeList[0];
+        setScannedData(active.token);
+        setManualToken(active.token);
+        if (active.branch?.name) {
+          setBranchName(active.branch.name);
+        }
+        setScanning(false);
+      } else {
+        setScanning(false);
+      }
+    } catch (err) {
+      setScanning(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
-      setScanning(true);
-      setScannedData(null);
-      // Simulate automatic camera barcode detection after 2.5 seconds
-      const timer = setTimeout(() => {
-        const mockQR = JSON.stringify({
-          company: 'Smart HRM',
-          branch_id: 1,
-          timestamp: Date.now(),
-          token: 'QR_AUTH_PASS_' + Math.random().toString(36).substring(7),
-        });
-        setScannedData(mockQR);
-        setScanning(false);
-      }, 2400);
-
-      return () => clearTimeout(timer);
+      setScannedData('');
+      setManualToken('');
+      fetchActiveQR();
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   const handleConfirm = () => {
-    if (scannedData) {
-      onScanSuccess(scannedData);
+    const finalToken = scannedData || manualToken;
+    if (finalToken.trim()) {
+      onScanSuccess(finalToken.trim());
       onClose();
     }
   };
@@ -66,23 +79,47 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                 <div>
                   <QrCode size={90} className="qr-pulse-icon" />
                   <p style={{ marginTop: '12px', fontSize: '0.82rem', color: '#94a3b8' }}>
-                    Align QR code within the frame...
+                    Scanning camera / fetching active QR code...
                   </p>
                 </div>
-              ) : (
+              ) : scannedData ? (
                 <div style={{ animation: 'popIn 0.3s ease-out' }}>
                   <CheckCircle2 size={72} color="#10b981" />
                   <h4 style={{ color: '#10b981', marginTop: '10px' }}>QR Verified!</h4>
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Branch: HQ Tech Park
+                    Branch: {branchName}
                   </span>
+                </div>
+              ) : (
+                <div>
+                  <KeyRound size={72} color="#94a3b8" />
+                  <p style={{ marginTop: '10px', fontSize: '0.82rem', color: '#64748b' }}>
+                    Enter or paste office QR token below
+                  </p>
                 </div>
               )}
             </div>
           </div>
 
+          <div style={{ marginTop: '16px', textAlign: 'left' }}>
+            <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+              QR Token Code
+            </label>
+            <input
+              type="text"
+              className="form-input"
+              style={{ marginTop: '4px', textAlign: 'center', letterSpacing: '0.5px', fontSize: '0.85rem' }}
+              placeholder="Paste or enter QR token..."
+              value={manualToken}
+              onChange={(e) => {
+                setManualToken(e.target.value);
+                setScannedData(e.target.value);
+              }}
+            />
+          </div>
+
           <div
-            style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '16px' }}
+            style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '14px' }}
           >
             <button
               className="btn-pill-secondary"
@@ -93,12 +130,9 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
             </button>
             <button
               className="btn-pill-secondary"
-              onClick={() => {
-                setScanning(true);
-                setScannedData(null);
-              }}
+              onClick={fetchActiveQR}
             >
-              <RefreshCw size={14} /> Rescan
+              <RefreshCw size={14} /> Refresh QR
             </button>
           </div>
         </div>
@@ -112,7 +146,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           </button>
           <button
             className="btn-primary"
-            disabled={scanning || !scannedData}
+            disabled={scanning || (!scannedData && !manualToken.trim())}
             onClick={handleConfirm}
           >
             Confirm & Punch

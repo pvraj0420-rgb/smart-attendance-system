@@ -1,11 +1,18 @@
+process.env.DB_DIALECT = process.env.DB_DIALECT || 'sqlite';
 const http = require('http');
 const { User, Role, Permission, RolePermission, UserPermission, Employee, Payroll, AuditLog } = require('./src/models');
 const permissionService = require('./src/services/permissionService');
 
 const PORT = 8000;
 const HOST = 'localhost';
+let internalServer = null;
 
 async function makeRequest(options, postData = null) {
+  if (process.env.TEST_PIPE) {
+    options.socketPath = process.env.TEST_PIPE;
+    delete options.hostname;
+    delete options.port;
+  }
   return new Promise((resolve, reject) => {
     const req = http.request(options, (res) => {
       let data = '';
@@ -110,6 +117,14 @@ async function runCompleteRBACSuite() {
   console.log('======================================================================');
 
   try {
+    if (!process.env.TEST_PIPE && !process.env.REMOTE_SERVER) {
+      const pipe = '\\\\.\\pipe\\hrm_rbac_' + Date.now();
+      process.env.TEST_PIPE = pipe;
+      const app = require('./src/app');
+      internalServer = app.listen(pipe);
+      await new Promise(r => setTimeout(r, 200));
+    }
+
     // -------------------------------------------------------------------------
     // SCENARIO 1: Admin Full Authorized Access
     // -------------------------------------------------------------------------
@@ -439,11 +454,15 @@ async function runCompleteRBACSuite() {
     console.log(`🎉 TEST SUMMARY: ${passedTests} / ${totalTests} SCENARIOS PASSED (${Math.round((passedTests / totalTests) * 100)}%)`);
     console.log('======================================================================\n');
 
+    if (internalServer) internalServer.close();
     process.exit(passedTests === totalTests ? 0 : 1);
   } catch (err) {
+    if (internalServer) internalServer.close();
     console.error('❌ Test suite fatal error:', err);
     process.exit(1);
   }
 }
 
 runCompleteRBACSuite();
+
+

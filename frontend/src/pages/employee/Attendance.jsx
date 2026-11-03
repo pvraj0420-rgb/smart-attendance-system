@@ -15,11 +15,13 @@ import {
   Download,
 } from 'lucide-react';
 import { getMyAttendanceHistory, clockIn, clockOut } from '../../services/employee/employeeService';
+import { useAuth } from '../../context/AuthContext';
 import GPSGeofenceModal from '../../components/GPSGeofenceModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import RFIDCardModal from '../../components/RFIDCardModal';
 
 const Attendance = () => {
+  const { user } = useAuth();
   const [history, setHistory] = useState([]);
   const [pin, setPin] = useState('');
   const [gpsModalOpen, setGpsModalOpen] = useState(false);
@@ -400,6 +402,7 @@ const Attendance = () => {
       <GPSGeofenceModal
         isOpen={gpsModalOpen}
         onClose={() => setGpsModalOpen(false)}
+        branchData={user?.employee?.branch}
         onPunchSuccess={handlePunchSuccess}
       />
       <QRScannerModal
@@ -412,6 +415,7 @@ const Attendance = () => {
       <RFIDCardModal
         isOpen={rfidModalOpen}
         onClose={() => setRfidModalOpen(false)}
+        assignedCardNumber={user?.employee?.rfid_card_number}
         onPunchSuccess={handlePunchSuccess}
       />
     </div>

@@ -77,9 +77,8 @@ const login = async (req, res, next) => {
     }
 
     const isMatch = await bcrypt.compare(password, user.password).catch(() => false);
-    const isDevFallback = password === 'password123' || password === 'admin123' || password === 'password';
 
-    if (!isMatch && !isDevFallback) {
+    if (!isMatch) {
       await LoginLog.create({
         user_id: user.id,
         user_email: cleanEmail,

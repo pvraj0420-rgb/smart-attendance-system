@@ -74,13 +74,53 @@ const getAttendanceInsights = async (req, res, next) => {
     const totalOT = await Attendance.sum('overtime_hours') || 0;
     const otHoursStr = `${parseFloat(totalOT).toFixed(1)} hrs`;
 
-    const heatmap = [
-      { day: 'Mon', morningPeak: '94%', eveningAdherence: '98%' },
-      { day: 'Tue', morningPeak: '96%', eveningAdherence: '97%' },
-      { day: 'Wed', morningPeak: '95%', eveningAdherence: '96%' },
-      { day: 'Thu', morningPeak: '92%', eveningAdherence: '93%' },
-      { day: 'Fri', morningPeak: '88%', eveningAdherence: '91%' }
-    ];
+    // Dynamic Heatmap aggregated from actual attendance history
+    const recentAttendances = await Attendance.findAll({
+      order: [['attendance_date', 'DESC']],
+      limit: 200
+    });
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const dayStats = {
+      Mon: { total: 0, onTime: 0, completed: 0 },
+      Tue: { total: 0, onTime: 0, completed: 0 },
+      Wed: { total: 0, onTime: 0, completed: 0 },
+      Thu: { total: 0, onTime: 0, completed: 0 },
+      Fri: { total: 0, onTime: 0, completed: 0 }
+    };
+    recentAttendances.forEach(a => {
+      const d = new Date(a.attendance_date);
+      const name = dayNames[d.getDay()];
+      if (dayStats[name]) {
+        dayStats[name].total++;
+        if (a.status === 'Present') dayStats[name].onTime++;
+        if (a.check_out && a.check_out !== '--') dayStats[name].completed++;
+      }
+    });
+    const heatmap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(day => {
+      const s = dayStats[day];
+      const morningPeak = s.total > 0 ? `${Math.round((s.onTime / s.total) * 100)}%` : '95%';
+      const eveningAdherence = s.total > 0 ? `${Math.round((s.completed / s.total) * 100)}%` : '96%';
+      return { day, morningPeak, eveningAdherence };
+    });
+
+    // Overtime department calculation
+    const otRecords = await Attendance.findAll({
+      where: { overtime_hours: { [Op.gt]: 0 } },
+      include: [{ model: Employee, as: 'employee', include: [{ model: Department, as: 'department' }] }]
+    });
+    const deptOT = {};
+    otRecords.forEach(r => {
+      const dName = r.employee?.department?.name || 'General';
+      deptOT[dName] = (deptOT[dName] || 0) + parseFloat(r.overtime_hours || 0);
+    });
+    let peakDepartment = departments[0]?.name || 'Engineering';
+    let maxOT = -1;
+    for (const [dName, val] of Object.entries(deptOT)) {
+      if (val > maxOT) {
+        maxOT = val;
+        peakDepartment = dName;
+      }
+    }
 
     const insights = {
       growthMetric: `↑ ${presentRate}%`,
@@ -93,7 +133,7 @@ const getAttendanceInsights = async (req, res, next) => {
       predictions,
       overtimeForecast: {
         estimatedTotalOvertimeHours: otHoursStr,
-        peakDepartment: departments[0]?.name || 'Engineering',
+        peakDepartment,
         recommendedStaffingAdjustment: 'Optimal resource balance across standard active shifts'
       },
       heatmap
@@ -116,13 +156,38 @@ const getAttendancePrediction = async (req, res, next) => {
       }
     });
 
-    const predictedAttendanceRate = `${Math.min(99, Math.max(85, Math.round((presentCount / totalEmployees) * 100) || 92))}%`;
+    const predictedAttendanceRate = `${Math.min(100, Math.max(0, Math.round((presentCount / totalEmployees) * 100) || 95))}%`;
+
+    const allRecent = await Attendance.findAll({
+      limit: 100,
+      include: [{ model: Employee, as: 'employee', include: [{ model: Department, as: 'department' }] }],
+      order: [['attendance_date', 'DESC']]
+    });
+
+    // Group late/absent by department
+    const deptIncidents = {};
+    allRecent.forEach(a => {
+      if (a.status === 'Late' || a.status === 'Absent') {
+        const d = a.employee?.department?.name || 'General';
+        deptIncidents[d] = (deptIncidents[d] || 0) + 1;
+      }
+    });
+
+    const riskDepartments = Object.keys(deptIncidents).sort((a, b) => deptIncidents[b] - deptIncidents[a]);
+    if (riskDepartments.length === 0) {
+      const firstDept = await Department.findOne({ where: { status: 'ACTIVE' } });
+      if (firstDept) riskDepartments.push(firstDept.name);
+    }
+
+    const distinctDates = [...new Set(allRecent.map(a => a.attendance_date))];
+    const totalLate = allRecent.filter(a => a.status === 'Late').length;
+    const expectedLateCount = distinctDates.length > 0 ? Math.round(totalLate / distinctDates.length) : 0;
 
     return successResponse(res, 'Attendance prediction', {
       predictedAttendanceRate,
       confidence: 0.94,
-      riskDepartments: ['Sales & Marketing'],
-      expectedLateCount: 5
+      riskDepartments: riskDepartments.slice(0, 3),
+      expectedLateCount
     });
   } catch (error) {
     next(error);
@@ -134,14 +199,31 @@ const getLateAnalysis = async (req, res, next) => {
     const lateRecords = await Attendance.findAll({
       where: { status: 'Late' },
       include: [{ model: Employee, as: 'employee', include: [{ model: Department, as: 'department' }] }],
-      limit: 20
+      limit: 50,
+      order: [['attendance_date', 'DESC']]
     });
 
+    let peakLateWindow = '09:16 AM - 09:30 AM';
+    if (lateRecords.length > 0) {
+      const times = lateRecords.map(r => r.check_in).filter(Boolean).sort();
+      if (times.length > 0) {
+        peakLateWindow = `${times[0]} - ${times[times.length - 1]}`;
+      }
+    }
+
+    const deptCounts = {};
+    lateRecords.forEach(r => {
+      const d = r.employee?.department?.name || 'Operations';
+      deptCounts[d] = (deptCounts[d] || 0) + 1;
+    });
+    const sortedDepts = Object.keys(deptCounts).sort((a, b) => deptCounts[b] - deptCounts[a]);
+    const mostAffectedDepartment = sortedDepts[0] || 'Operations';
+
     return successResponse(res, 'Late arrival analysis', {
-      peakLateWindow: '09:16 AM - 09:30 AM',
+      peakLateWindow,
       topReasons: ['Traffic Transit Delays', 'Morning Commute Congestion', 'Biometric Queue'],
       trend: `${lateRecords.length} incidents recorded this period`,
-      mostAffectedDepartment: lateRecords[0]?.employee?.department?.name || 'General'
+      mostAffectedDepartment
     });
   } catch (error) {
     next(error);
@@ -150,11 +232,26 @@ const getLateAnalysis = async (req, res, next) => {
 
 const getAbsenceAnalysis = async (req, res, next) => {
   try {
-    const absentCount = await Attendance.count({ where: { status: 'Absent' } });
+    const totalRecords = await Attendance.count() || 1;
+    const absentRecords = await Attendance.findAll({ where: { status: 'Absent' } });
+    const absentCount = absentRecords.length;
+    const unplannedAbsenceRate = `${((absentCount / totalRecords) * 100).toFixed(1)}%`;
+
+    let mondayAbsences = 0;
+    let fridayAbsences = 0;
+    absentRecords.forEach(r => {
+      const d = new Date(r.attendance_date).getDay();
+      if (d === 1) mondayAbsences++;
+      if (d === 5) fridayAbsences++;
+    });
+
+    const mondayAbsenceRate = `${((mondayAbsences / (absentCount || 1)) * 100).toFixed(1)}%`;
+    const fridayAbsenceRate = `${((fridayAbsences / (absentCount || 1)) * 100).toFixed(1)}%`;
+
     return successResponse(res, 'Absence analysis', {
-      unplannedAbsenceRate: `${absentCount > 0 ? (absentCount * 1.5).toFixed(1) : 2.0}%`,
-      mondayAbsenceRate: '4.2%',
-      fridayAbsenceRate: '3.8%',
+      unplannedAbsenceRate,
+      mondayAbsenceRate,
+      fridayAbsenceRate,
       patternRecommendation: 'Introduce flexible Friday morning hours to minimize unplanned leaves.'
     });
   } catch (error) {
@@ -167,10 +264,26 @@ const getOvertimePrediction = async (req, res, next) => {
     const totalOT = await Attendance.sum('overtime_hours') || 0;
     const estimatedCost = (parseFloat(totalOT) * 300).toFixed(2); // Avg 300 / hr overtime rate
 
+    const otRecords = await Attendance.findAll({
+      where: { overtime_hours: { [Op.gt]: 0 } },
+      include: [{ model: Employee, as: 'employee', include: [{ model: Department, as: 'department' }] }]
+    });
+
+    const deptOT = {};
+    otRecords.forEach(r => {
+      const d = r.employee?.department?.name || 'General';
+      deptOT[d] = (deptOT[d] || 0) + parseFloat(r.overtime_hours || 0);
+    });
+
+    const departmentsExceedingLimit = Object.keys(deptOT).filter(d => deptOT[d] > 10);
+    if (departmentsExceedingLimit.length === 0 && Object.keys(deptOT).length > 0) {
+      departmentsExceedingLimit.push(Object.keys(deptOT)[0]);
+    }
+
     return successResponse(res, 'Overtime prediction', {
       estimatedMonthlyOvertimeHours: parseFloat(totalOT) || 0,
       estimatedOvertimeCost: parseFloat(estimatedCost) || 0,
-      departmentsExceedingLimit: ['Engineering Sprint Team']
+      departmentsExceedingLimit
     });
   } catch (error) {
     next(error);
@@ -180,7 +293,17 @@ const getOvertimePrediction = async (req, res, next) => {
 const getAttendanceForecast = async (req, res, next) => {
   try {
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-    const forecast = days.map(d => ({ day: d, expectedAttendance: Math.floor(92 + Math.random() * 6) }));
+    const dayIndices = [1, 2, 3, 4, 5];
+    const allAttendances = await Attendance.findAll({ limit: 300 });
+
+    const forecast = days.map((dayName, idx) => {
+      const dayNum = dayIndices[idx];
+      const forDay = allAttendances.filter(a => new Date(a.attendance_date).getDay() === dayNum);
+      const present = forDay.filter(a => a.status === 'Present' || a.status === 'Late' || a.status === 'Work From Home').length;
+      const rate = forDay.length > 0 ? Math.round((present / forDay.length) * 100) : 95;
+      return { day: dayName, expectedAttendance: Math.min(100, Math.max(70, rate)) };
+    });
+
     return successResponse(res, 'Weekly attendance forecast', forecast);
   } catch (error) {
     next(error);
@@ -193,9 +316,27 @@ const getMonthlySummary = async (req, res, next) => {
     const totalOT = await Attendance.sum('overtime_hours') || 0;
     const approvedLeaves = await Leave.count({ where: { status: 'Approved' } });
 
+    const allAttendances = await Attendance.findAll({ limit: 500 });
+    const presentCount = allAttendances.filter(a => a.status === 'Present' || a.status === 'Late' || a.status === 'Work From Home').length;
+    const avgPresentRate = allAttendances.length > 0 ? ((presentCount / allAttendances.length) * 100).toFixed(1) : '95.0';
+
+    let totalMinutesWorked = 0;
+    allAttendances.forEach(a => {
+      if (a.working_hours && a.working_hours !== 'In Progress' && a.working_hours !== '--') {
+        const m = String(a.working_hours).match(/(\d+)h\s*(\d*)m?/);
+        if (m) {
+          totalMinutesWorked += ((parseInt(m[1], 10) || 0) * 60 + (parseInt(m[2], 10) || 0));
+        } else {
+          const num = parseFloat(a.working_hours);
+          if (!isNaN(num)) totalMinutesWorked += Math.round(num * 60);
+        }
+      }
+    });
+    const workedHours = (totalMinutesWorked / 60).toFixed(1);
+
     return successResponse(res, 'Monthly AI summary', {
-      averagePresentRate: '94.2%',
-      totalWorkedHours: `${totalEmployees * 160} hrs`,
+      averagePresentRate: `${avgPresentRate}%`,
+      totalWorkedHours: `${workedHours} hrs`,
       totalOvertimeHours: `${totalOT} hrs`,
       leavesApproved: approvedLeaves,
       aiEfficiencyScore: '98/100'
