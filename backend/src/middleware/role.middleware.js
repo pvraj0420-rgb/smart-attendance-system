@@ -119,14 +119,28 @@ const requireHR = async (req, res, next) => {
 
   // Allow custom roles if they have any operational HR/admin permission
   const userPerms = await permissionService.getEffectivePermissions(req.user.id);
+  const selfServicePerms = new Set([
+    'employee.view.self',
+    'attendance.view.self',
+    'attendance.check_in',
+    'attendance.check_out',
+    'leave.view.self',
+    'leave.apply',
+    'payroll.view.self',
+    'notification.view.self',
+    'holiday.view'
+  ]);
   const hasManagementPermission = userPerms.some(p =>
-    p.startsWith('employee.') ||
-    p.startsWith('attendance.') ||
-    p.startsWith('leave.') ||
-    p.startsWith('payroll.') ||
-    p.startsWith('reports.') ||
-    p.startsWith('role.') ||
-    p.startsWith('user.')
+    !selfServicePerms.has(p) && (
+      p.startsWith('employee.') ||
+      p.startsWith('attendance.') ||
+      p.startsWith('leave.') ||
+      p.startsWith('payroll.') ||
+      p.startsWith('reports.') ||
+      p.startsWith('role.') ||
+      p.startsWith('user.') ||
+      p.startsWith('settings.')
+    )
   );
 
   if (hasManagementPermission) {

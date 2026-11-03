@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { Attendance, Employee, Notification, AuditLog } = require('../models');
+const { Attendance, Employee, Shift, Setting, Notification, AuditLog } = require('../models');
 const holidayService = require('../services/holidayService');
 const { initHolidaySyncJob } = require('./holidaySyncJob');
 
@@ -16,11 +16,34 @@ const markLateArrivals = async () => {
     }
 
     console.log(`[Scheduler ${new Date().toLocaleTimeString()}] Running Auto Late Marking for ${today}...`);
-    // Logic: Anyone with check-in after 09:15 AM
-    const attendances = await Attendance.findAll({ where: { attendance_date: today, status: 'Present' } });
+    
+    const defaultGraceSetting = await Setting.findOne({ where: { setting_key: 'grace_period' } });
+    const defaultGraceMins = parseInt(defaultGraceSetting?.setting_value, 10) || 15;
+
+    const attendances = await Attendance.findAll({
+      where: { attendance_date: today, status: 'Present' },
+      include: [
+        {
+          model: Employee,
+          as: 'employee',
+          include: [{ model: Shift, as: 'shift' }]
+        }
+      ]
+    });
+
     let updated = 0;
     for (const att of attendances) {
-      if (att.check_in && att.check_in > '09:15:00' && att.check_in <= '10:00:00') {
+      if (!att.check_in) continue;
+      const shift = att.employee?.shift;
+      const startTime = shift?.start_time || '09:00:00';
+      const graceMins = shift?.grace_minutes ?? defaultGraceMins;
+      const cutoffTime = shift?.absent_cutoff_time || '10:00:00';
+
+      const [sH, sM, sS] = startTime.split(':').map(Number);
+      const graceDate = new Date(1970, 0, 1, sH || 9, (sM || 0) + graceMins, sS || 0);
+      const lateThreshold = graceDate.toTimeString().split(' ')[0];
+
+      if (att.check_in > lateThreshold && att.check_in <= cutoffTime) {
         att.status = 'Late';
         await att.save();
         updated++;

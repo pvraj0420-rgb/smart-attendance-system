@@ -17,12 +17,8 @@ const documentController = require('../../controllers/document.controller');
 router.use(verifyToken, requireEmployee);
 
 // Dashboard
-<<<<<<< HEAD
 router.get('/dashboard', checkPermission('dashboard.view'), dashboardController.getEmployeeDashboard);
-=======
-router.get('/dashboard', dashboardController.getEmployeeDashboard);
-router.get('/dashboard/stats', dashboardController.getEmployeeDashboard);
->>>>>>> origin/che
+router.get('/dashboard/stats', checkPermission('dashboard.view'), dashboardController.getEmployeeDashboard);
 
 // Attendance Punch & History
 router.post('/attendance/check-in', checkPermission('attendance.check_in'), attendanceController.checkIn);

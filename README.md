@@ -13,7 +13,8 @@ The **Smart Attendance & HRM System** is an enterprise-grade, full-stack human r
 ### 🌟 Key Modalities & System Highlights:
 
 1. **Option 6 — Teal-Blue Corporate Theme & Reference Image-Based UI/UX**:
-   - **Unified Corporate Palette**: Navigation and backgrounds (`#061B2C`), dark navy surfaces (`#082B40`), secondary dark surfaces (`#0B3047`), teal primary accent (`#00B8B0`), bright cyan accent highlights (`#19D8E5`), border tokens (`#24566B`), and light surface contrast (`#F2FAFD`).
+   - **Unified Corporate
+   tte**: Navigation and backgrounds (`#061B2C`), dark navy surfaces (`#082B40`), secondary dark surfaces (`#0B3047`), teal primary accent (`#00B8B0`), bright cyan accent highlights (`#19D8E5`), border tokens (`#24566B`), and light surface contrast (`#F2FAFD`).
    - **Strict Visual Isolation**:
      - **Login & Registration Pages**: 100% preserved and untouched using `.corporate-auth-root` and `auth-theme.css`, featuring split branding card layouts and quick role autofill buttons (`👑 Admin`, `🛡️ HR`, `👤 Employee`).
      - **Authenticated Internal Pages**: Scoped via `.authenticated-app-root` and `authenticated-theme.css`, ensuring zero style leakage between auth and internal portals.

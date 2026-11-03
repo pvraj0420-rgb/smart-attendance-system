@@ -31,13 +31,43 @@ const getAttendanceReport = async (req, res, next) => {
       return s.includes('home') || s === 'wfh';
     }).length;
 
+    let totalMinutes = 0;
+    let completedCount = 0;
+    attendances.forEach(a => {
+      if (a.working_hours && a.working_hours !== 'In Progress' && a.working_hours !== '--') {
+        const match = String(a.working_hours).match(/(\d+)h\s*(\d*)m?/);
+        if (match) {
+          const h = parseInt(match[1], 10) || 0;
+          const m = parseInt(match[2], 10) || 0;
+          totalMinutes += (h * 60 + m);
+          completedCount++;
+        } else {
+          const num = parseFloat(a.working_hours);
+          if (!isNaN(num) && num > 0) {
+            totalMinutes += Math.round(num * 60);
+            completedCount++;
+          }
+        }
+      }
+    });
+
+    const avgMinutes = completedCount > 0 ? Math.round(totalMinutes / completedCount) : 0;
+    const avgH = Math.floor(avgMinutes / 60);
+    const avgM = avgMinutes % 60;
+    const avgWorkingHours = `${avgH}h ${avgM.toString().padStart(2, '0')}m`;
+
     const summary = {
       totalRecords: attendances.length,
       presentCount,
       lateCount,
       absentCount,
       wfhCount,
-      averageAttendanceRate: `${Math.round(((presentCount + lateCount) / total) * 100)}%`
+      presentRate: `${((presentCount / total) * 100).toFixed(1)}%`,
+      absentRate: `${((absentCount / total) * 100).toFixed(1)}%`,
+      lateRate: `${((lateCount / total) * 100).toFixed(1)}%`,
+      wfhRate: `${((wfhCount / total) * 100).toFixed(1)}%`,
+      averageAttendanceRate: `${Math.round(((presentCount + lateCount) / total) * 100)}%`,
+      avgWorkingHours
     };
 
     return successResponse(res, 'Attendance report generated', {
@@ -317,8 +347,17 @@ const importAttendanceReport = async (req, res, next) => {
       const remarks = row.remarks || row.notes || 'Imported via Admin Portal';
 
       let workingHours = row.working_hours;
-      if (!workingHours && checkIn && checkOut) {
-        workingHours = '8h 30m';
+      if (!workingHours && checkIn && checkOut && checkOut !== '--') {
+        const dIn = new Date(`1970-01-01 ${checkIn}`);
+        const dOut = new Date(`1970-01-01 ${checkOut}`);
+        if (!isNaN(dIn.getTime()) && !isNaN(dOut.getTime()) && dOut > dIn) {
+          const diffMins = Math.round((dOut - dIn) / 60000);
+          const h = Math.floor(diffMins / 60);
+          const m = diffMins % 60;
+          workingHours = `${h}h ${m.toString().padStart(2, '0')}m`;
+        } else {
+          workingHours = '8h 00m';
+        }
       }
 
       let att = await Attendance.findOne({

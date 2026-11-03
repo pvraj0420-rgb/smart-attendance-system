@@ -58,18 +58,18 @@ const syncSystemPermissions = async () => {
     const permMap = {};
     allPerms.forEach(p => { permMap[p.name] = p.id; });
 
-    // 3. Ensure Default Roles exist
-    const [adminRole] = await Role.findOrCreate({
-      where: { name: 'admin' },
-      defaults: { name: 'admin', description: 'System Super Administrator with full system control', status: 'ACTIVE' }
-    });
+    // 3. Ensure Default Roles exist (1: hr_admin, 2: employee, 3: admin)
     const [hrRole] = await Role.findOrCreate({
       where: { name: 'hr_admin' },
-      defaults: { name: 'hr_admin', description: 'HR & Administrative Officer with management access', status: 'ACTIVE' }
+      defaults: { id: 1, name: 'hr_admin', description: 'HR & Administrative Officer with management access', status: 'ACTIVE' }
     });
     const [empRole] = await Role.findOrCreate({
       where: { name: 'employee' },
-      defaults: { name: 'employee', description: 'Standard Employee with attendance and self-service access', status: 'ACTIVE' }
+      defaults: { id: 2, name: 'employee', description: 'Standard Employee with attendance and self-service access', status: 'ACTIVE' }
+    });
+    const [adminRole] = await Role.findOrCreate({
+      where: { name: 'admin' },
+      defaults: { id: 3, name: 'admin', description: 'System Super Administrator with full system control', status: 'ACTIVE' }
     });
 
     // 4. Populate default RolePermissions if none assigned yet
@@ -129,10 +129,10 @@ const initDatabase = async () => {
       const hashedPassword = await bcrypt.hash('password123', 10);
       const now = new Date();
 
-      // 1. Roles
-      const hrAdminRole = await Role.create({ id: 1, name: 'hr_admin', description: 'HR & Administrative Officer with full management access', status: 'ACTIVE' });
-      const employeeRole = await Role.create({ id: 2, name: 'employee', description: 'Standard Employee with attendance and self-service access', status: 'ACTIVE' });
-      const adminRole = await Role.create({ id: 3, name: 'admin', description: 'System Super Administrator', status: 'ACTIVE' });
+      // 1. Roles (ensured by syncSystemPermissions)
+      const [hrAdminRole] = await Role.findOrCreate({ where: { name: 'hr_admin' }, defaults: { id: 1, name: 'hr_admin', description: 'HR & Administrative Officer with full management access', status: 'ACTIVE' } });
+      const [employeeRole] = await Role.findOrCreate({ where: { name: 'employee' }, defaults: { id: 2, name: 'employee', description: 'Standard Employee with attendance and self-service access', status: 'ACTIVE' } });
+      const [adminRole] = await Role.findOrCreate({ where: { name: 'admin' }, defaults: { id: 3, name: 'admin', description: 'System Super Administrator', status: 'ACTIVE' } });
 
       // 2. Departments
       const depts = await Department.bulkCreate([
