@@ -1,8 +1,5 @@
 const path = require('path');
-require('dotenv').config();
-
-const dialect = process.env.DB_DIALECT || 'mysql';
-const storage = process.env.DB_STORAGE || path.resolve(__dirname, '../../database.sqlite');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
 module.exports = {
   development: {
@@ -11,8 +8,7 @@ module.exports = {
     database: process.env.DB_NAME || 'attendance_system',
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT, 10) || 3306,
-    dialect,
-    storage,
+    dialect: 'mysql',
     logging: false
   },
   test: {
@@ -21,8 +17,7 @@ module.exports = {
     database: process.env.DB_NAME || 'attendance_system_test',
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT, 10) || 3306,
-    dialect,
-    storage,
+    dialect: 'mysql',
     logging: false
   },
   production: {
@@ -31,8 +26,7 @@ module.exports = {
     database: process.env.DB_NAME || 'attendance_system',
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT, 10) || 3306,
-    dialect,
-    storage,
+    dialect: 'mysql',
     logging: false
   }
 };

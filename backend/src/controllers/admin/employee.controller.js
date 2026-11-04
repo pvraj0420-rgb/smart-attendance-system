@@ -116,7 +116,7 @@ const createEmployee = async (req, res, next) => {
     const employee_code = `EMP-${String(count + 1).padStart(3, '0')}`;
 
     const rfidCardNumber = req.body.rfid_card_number || `RFID-${Math.floor(1000 + Math.random() * 9000)}-X`;
-    const attendancePin = req.body.attendance_pin || '1234';
+    const attendancePin = req.body.attendance_pin || Math.floor(1000 + Math.random() * 9000).toString();
 
     const newEmp = await Employee.create({
       employee_code,

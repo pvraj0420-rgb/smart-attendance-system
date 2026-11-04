@@ -32,6 +32,7 @@ import {
   getRecipientSummary,
   getNotificationRecipients,
 } from '../../services/admin/adminService';
+import { formatDate, formatDateTime } from '../../utils/dateUtils';
 
 const Notifications = () => {
   const { user, isSuperAdmin } = useContext(AuthContext);
@@ -244,7 +245,7 @@ const Notifications = () => {
       'Category',
     ];
     const rows = notifications.map((n) => [
-      `"${n.created_at ? new Date(n.created_at).toLocaleString() : ''}"`,
+      `"${formatDateTime(n.created_at)}"`,
       `"${(n.title || '').replace(/"/g, '""')}"`,
       `"${(n.message || '').replace(/"/g, '""')}"`,
       `"${n.sender_name || 'System'}"`,
@@ -690,12 +691,7 @@ const Notifications = () => {
                         )}
                       </div>
                       <span className="text-[10px] font-semibold text-slate-400 shrink-0">
-                        {n.created_at
-                          ? new Date(n.created_at).toLocaleDateString([], {
-                              month: 'short',
-                              day: 'numeric',
-                            })
-                          : 'Recent'}
+                        {formatDate(n.created_at)}
                       </span>
                     </div>
 
@@ -794,7 +790,7 @@ const Notifications = () => {
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">
                   Sent by <span className="font-semibold text-slate-600 dark:text-slate-300">{selectedNotif.sender_name || 'System'}</span> on{' '}
-                  {selectedNotif.created_at ? new Date(selectedNotif.created_at).toLocaleString() : 'N/A'}
+                  {formatDateTime(selectedNotif.created_at)}
                 </p>
               </div>
               <button

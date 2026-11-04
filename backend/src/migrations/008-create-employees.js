@@ -96,6 +96,10 @@ module.exports = {
         allowNull: true,
         unique: true
       },
+      attendance_pin: {
+        type: Sequelize.STRING(10),
+        defaultValue: '1234'
+      },
       status: {
         type: Sequelize.STRING(20),
         defaultValue: 'ACTIVE'

@@ -393,6 +393,11 @@ export const getUsers = async () => {
   return response.data;
 };
 
+export const createUserAccount = async (userData) => {
+  const response = await api.post('/admin/users', userData);
+  return response.data;
+};
+
 export const getUserAccessDetails = async (userId) => {
   const response = await api.get(`/admin/users/${userId}/access`);
   return response.data;

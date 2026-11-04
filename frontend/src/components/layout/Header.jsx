@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { AuthContext } from '../../context/AuthContext';
+import { formatDate } from '../../utils/dateUtils';
 
 const Header = ({
   onToggleSidebar,
@@ -302,10 +303,7 @@ const Header = ({
                               <span>•</span>
                               <span>
                                 {notif.created_at
-                                  ? new Date(notif.created_at).toLocaleDateString([], {
-                                      month: 'short',
-                                      day: 'numeric',
-                                    })
+                                  ? formatDate(notif.created_at)
                                   : 'Recently'}
                               </span>
                             </div>
@@ -337,13 +335,8 @@ const Header = ({
               onClick={() => navigate(isHRorAdmin ? '/admin/profile' : '/employee/profile')}
               className="flex items-center gap-2.5 pl-1 py-1 cursor-pointer group"
             >
-              <div className="relative">
-                <img
-                  src={userAvatar}
-                  alt={userName}
-                  className="w-8 h-8 rounded-full object-cover border border-[#00B8B0]/50 group-hover:ring-2 group-hover:ring-[#00B8B0]/50 transition"
-                />
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#082B40]" />
+              <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] flex items-center justify-center text-[#00B8B0] shrink-0 overflow-hidden group-hover:border-[#00B8B0]/60 transition">
+                <User size={16} />
               </div>
               <div className="hidden md:block text-left">
                 <div className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
@@ -436,11 +429,7 @@ const Header = ({
                   <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Clock size={13} className="text-emerald-500" />
                     {selectedNotif.created_at
-                      ? new Date(selectedNotif.created_at).toLocaleDateString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
+                      ? formatDate(selectedNotif.created_at)
                       : 'Today'}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">

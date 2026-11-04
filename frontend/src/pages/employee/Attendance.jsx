@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { getMyAttendanceHistory, clockIn, clockOut } from '../../services/employee/employeeService';
 import { useAuth } from '../../context/AuthContext';
+import { formatDate } from '../../utils/dateUtils';
 import GPSGeofenceModal from '../../components/GPSGeofenceModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import RFIDCardModal from '../../components/RFIDCardModal';
@@ -130,7 +131,7 @@ const Attendance = () => {
     }
     const headers = ['Date', 'Check In', 'Check Out', 'Working Hours', 'Method', 'Status', 'Remarks'];
     const rows = history.map((rec) => [
-      `"${rec.attendance_date || ''}"`,
+      `"${formatDate(rec.attendance_date)}"`,
       `"${rec.check_in || ''}"`,
       `"${rec.check_out || ''}"`,
       `"${rec.working_hours || ''}"`,
@@ -393,7 +394,7 @@ const Attendance = () => {
                     className="hover:bg-slate-50/60 dark:hover:bg-[#0B3047]/50 transition"
                   >
                     <td className="py-3.5 align-middle font-bold text-[#082B40] dark:text-white whitespace-nowrap">
-                      {rec.attendance_date}
+                      {formatDate(rec.attendance_date)}
                     </td>
                     <td className="py-3.5 align-middle text-[#082B40] dark:text-white font-extrabold">
                       {rec.check_in || '--'}

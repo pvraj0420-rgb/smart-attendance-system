@@ -1,4 +1,4 @@
-process.env.DB_DIALECT = process.env.DB_DIALECT || 'sqlite';
+process.env.DB_DIALECT = process.env.DB_DIALECT || 'mysql';
 const http = require('http');
 const { User, Role, Permission, RolePermission, UserPermission, Employee, Payroll, AuditLog } = require('./src/models');
 const permissionService = require('./src/services/permissionService');

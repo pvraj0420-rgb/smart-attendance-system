@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { formatDate } from './dateUtils';
 
 /**
  * Generates and downloads a clean, professional PDF Payslip.
@@ -32,7 +33,7 @@ export const downloadPayslipPDF = (p) => {
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(169, 196, 213);
     doc.text('Corporate Headquarters • Human Resources & Payroll Division', 14, 22);
-    doc.text(`Official Salary Statement • Generated: ${new Date().toLocaleDateString()}`, 14, 28);
+    doc.text(`Official Salary Statement • Generated: ${formatDate(new Date())}`, 14, 28);
 
     // Payslip Badge
     doc.setFillColor(0, 184, 176);

@@ -7,6 +7,7 @@ import {
   createRole,
   deleteRole,
   getUsers,
+  createUserAccount,
   getUserAccessDetails,
   updateUserRole,
   updateUserPermissions,
@@ -109,6 +110,17 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDesc, setNewRoleDesc] = useState('');
   const [creatingRole, setCreatingRole] = useState(false);
+
+  // Create User modal
+  const [showCreateUserModal, setShowCreateUserModal] = useState(false);
+  const [createUserForm, setCreateUserForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role_id: '',
+    phone: '',
+  });
+  const [creatingUser, setCreatingUser] = useState(false);
 
   // --- User Access Tab State ---
   const [usersList, setUsersList] = useState([]);
@@ -414,6 +426,42 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
       });
     } finally {
       setSavingUserAccess(false);
+    }
+  };
+
+  const handleCreateUserSubmit = async (e) => {
+    e.preventDefault();
+    if (!createUserForm.name || !createUserForm.email || !createUserForm.password) {
+      setMessage({ text: 'Please fill in name, email, and password.', type: 'error' });
+      return;
+    }
+    if (createUserForm.password.length < 6) {
+      setMessage({ text: 'Password must be at least 6 characters long.', type: 'error' });
+      return;
+    }
+    setCreatingUser(true);
+    try {
+      const res = await createUserAccount({
+        name: createUserForm.name.trim(),
+        email: createUserForm.email.trim().toLowerCase(),
+        password: createUserForm.password,
+        role_id: createUserForm.role_id ? parseInt(createUserForm.role_id, 10) : undefined,
+        phone: createUserForm.phone || undefined,
+      });
+      setMessage({
+        text: res?.message || 'New user account successfully provisioned in MySQL!',
+        type: 'success',
+      });
+      setShowCreateUserModal(false);
+      setCreateUserForm({ name: '', email: '', password: '', role_id: '', phone: '' });
+      await fetchUsers();
+    } catch (err) {
+      setMessage({
+        text: err?.response?.data?.message || 'Failed to create user account.',
+        type: 'error',
+      });
+    } finally {
+      setCreatingUser(false);
     }
   };
 
@@ -762,15 +810,35 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                     Select a user to review inherited role permissions and configure individual overrides
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={exportUsersCSV}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-[11px] font-bold transition shadow-xs shrink-0"
-                  title="Export User Directory to CSV"
-                >
-                  <Download size={13} className="text-emerald-500" />
-                  <span>Export</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCreateUserForm({
+                        name: '',
+                        email: '',
+                        password: '',
+                        role_id: roles.find((r) => r.name === 'employee')?.id || '',
+                        phone: '',
+                      });
+                      setShowCreateUserModal(true);
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white rounded-xl text-[11px] font-bold shadow-md shadow-[#00B8B0]/20 hover:shadow-lg transition cursor-pointer"
+                    title="Provision New Account"
+                  >
+                    <Plus size={13} />
+                    <span>Create User</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportUsersCSV}
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-[11px] font-bold transition shadow-xs shrink-0 cursor-pointer"
+                    title="Export User Directory to CSV"
+                  >
+                    <Download size={13} className="text-emerald-500" />
+                    <span>Export</span>
+                  </button>
+                </div>
               </div>
 
               {/* Search Box */}
@@ -1284,6 +1352,128 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                   className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg disabled:opacity-50"
                 >
                   {creatingRole ? 'Creating...' : 'Create Role'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create User Account (Admin, HR, or Employee) */}
+      {showCreateUserModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24566B]">
+              <div>
+                <h3 className="text-base font-black text-slate-900 dark:text-white">
+                  Create User Account
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  Provision an authorized Admin, HR, or Employee account in MySQL
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateUserModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateUserSubmit} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Full Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Priya Sharma"
+                  value={createUserForm.name}
+                  onChange={(e) => setCreateUserForm({ ...createUserForm, name: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Work Email Address <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="name@company.com"
+                  value={createUserForm.email}
+                  onChange={(e) => setCreateUserForm({ ...createUserForm, email: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Password <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="Minimum 6 characters"
+                  value={createUserForm.password}
+                  onChange={(e) => setCreateUserForm({ ...createUserForm, password: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Assigned System Role <span className="text-rose-500">*</span>
+                </label>
+                <select
+                  value={createUserForm.role_id}
+                  onChange={(e) => setCreateUserForm({ ...createUserForm, role_id: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                >
+                  {roles.map((r) => {
+                    const isAdminRole = r.name === 'admin';
+                    // Only Super Admin can create Admin role
+                    if (isAdminRole && !isSuperAdmin) return null;
+                    return (
+                      <option key={r.id} value={r.id}>
+                        {r.name.replace(/_/g, ' ').toUpperCase()} ({r.description || 'System Role'})
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Phone Number (Optional)
+                </label>
+                <input
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  value={createUserForm.phone}
+                  onChange={(e) => setCreateUserForm({ ...createUserForm, phone: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] bg-slate-50 dark:bg-[#061B2C] text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#00B8B0]"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateUserModal(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#061B2C] text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingUser}
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                >
+                  {creatingUser ? 'Provisioning...' : 'Provision Account'}
                 </button>
               </div>
             </form>

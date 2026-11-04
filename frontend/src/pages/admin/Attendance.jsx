@@ -26,6 +26,7 @@ import {
 import ManualPunchModal from '../../components/ManualPunchModal';
 import BulkImportModal from '../../components/common/BulkImportModal';
 import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
+import { formatDate } from '../../utils/dateUtils';
 
 const Attendance = () => {
   const [attendances, setAttendances] = useState([]);
@@ -145,7 +146,7 @@ const Attendance = () => {
     }
 
     const data = attendances.map((att) => ({
-      'Date': att.date || '',
+      'Date': formatDate(att.date || att.attendance_date),
       'Employee Code': att.employee_code || '',
       'Employee Name': att.employee_name || '',
       'Department': att.department || '',
@@ -395,7 +396,7 @@ const Attendance = () => {
                     </div>
                   </td>
                   <td className="py-3.5 align-middle text-slate-600 dark:text-slate-300 font-medium">
-                    {att.date}
+                    {formatDate(att.date || att.attendance_date)}
                   </td>
                   <td className="py-3.5 align-middle text-slate-900 dark:text-white font-extrabold">
                     {att.check_in || '--'}
@@ -473,7 +474,7 @@ const Attendance = () => {
                 </h3>
                 <p className="text-xs text-slate-400">
                   {editingAttendance.employee_name} ({editingAttendance.employee_code}) -{' '}
-                  {editingAttendance.date}
+                  {formatDate(editingAttendance.date || editingAttendance.attendance_date)}
                 </p>
               </div>
               <button

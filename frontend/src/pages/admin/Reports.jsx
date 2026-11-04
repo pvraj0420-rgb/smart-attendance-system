@@ -25,6 +25,7 @@ import {
   importAttendanceReport,
 } from '../../services/admin/adminService';
 import BulkImportModal from '../../components/common/BulkImportModal';
+import { formatDate } from '../../utils/dateUtils';
 
 const Reports = () => {
   const [reportMonth, setReportMonth] = useState('October 2026');
@@ -190,7 +191,7 @@ const Reports = () => {
         { attendance_date: '2026-10-25', employee: { employee_code: 'EMP003', first_name: 'Amit', last_name: 'Verma', department: { name: 'Operations' } }, check_in: '09:20 AM', check_out: '06:30 PM', status: 'Late', working_hours: '8h 10m' },
         { attendance_date: '2026-10-25', employee: { employee_code: 'EMP004', first_name: 'Sneha', last_name: 'Rao', department: { name: 'Design' } }, check_in: '09:00 AM', check_out: '06:05 PM', status: 'Present', working_hours: '8h 30m' }
       ]).slice(0, 30).map(r => [
-        r.attendance_date || '',
+        formatDate(r.attendance_date),
         r.employee?.employee_code || r.employee_code || 'EMP',
         r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
         r.employee?.department?.name || r.department || 'General',
@@ -261,7 +262,7 @@ const Reports = () => {
         { attendance_date: '2026-10-25', employee: { employee_code: 'EMP003', first_name: 'Amit', last_name: 'Verma', department: { name: 'Operations' } }, check_in: '09:20 AM', check_out: '06:30 PM', status: 'Late', working_hours: '8h 10m', remarks: 'Traffic delay' },
         { attendance_date: '2026-10-25', employee: { employee_code: 'EMP004', first_name: 'Sneha', last_name: 'Rao', department: { name: 'Design' } }, check_in: '09:00 AM', check_out: '06:05 PM', status: 'Present', working_hours: '8h 30m', remarks: 'On time' }
       ]).map(r => ({
-        'Date': r.attendance_date || '',
+        'Date': formatDate(r.attendance_date),
         'Employee Code': r.employee?.employee_code || r.employee_code || 'EMP',
         'Employee Name': r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
         'Department': r.employee?.department?.name || r.department || 'General',
@@ -349,7 +350,7 @@ const Reports = () => {
         const empName = r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member');
         const deptName = r.employee?.department?.name || r.department || 'General';
         const remarks = (r.remarks || 'Standard shift').replace(/"/g, '""');
-        csv += `"${r.attendance_date || ''}","${empCode}","${empName}","${deptName}","${r.check_in || '--'}","${r.check_out || '--'}","${r.status || 'Present'}","${r.working_hours || '8h 00m'}","${remarks}"\n`;
+        csv += `"${formatDate(r.attendance_date)}","${empCode}","${empName}","${deptName}","${r.check_in || '--'}","${r.check_out || '--'}","${r.status || 'Present'}","${r.working_hours || '8h 00m'}","${remarks}"\n`;
       });
 
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });

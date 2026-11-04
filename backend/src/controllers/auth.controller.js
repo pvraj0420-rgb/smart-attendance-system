@@ -204,7 +204,7 @@ const register = async (req, res, next) => {
     // Auto-generate employee code, attendance PIN, and RFID badge
     const empCount = await Employee.count();
     const employeeCode = `EMP-${1001 + empCount}`;
-    const attendancePin = req.body.attendance_pin || '1234';
+    const attendancePin = req.body.attendance_pin || Math.floor(1000 + Math.random() * 9000).toString();
     const rfidCardNumber = req.body.rfid_card_number || `RFID-${98000 + empCount + 1}-X`;
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -355,7 +355,7 @@ const googleAuth = async (req, res, next) => {
 
       const empCount = await Employee.count();
       const employeeCode = `EMP-${1001 + empCount}`;
-      const attendancePin = '1234';
+      const attendancePin = Math.floor(1000 + Math.random() * 9000).toString();
       const rfidCardNumber = `RFID-${98000 + empCount + 1}-X`;
       const randomPassword = await bcrypt.hash(`google_${googleId || Date.now()}`, 10);
       const now = new Date();

@@ -12,7 +12,10 @@
     "seed": "sequelize-cli db:seed:all",
     "seed:undo": "sequelize-cli db:seed:undo:all",
     "migration:create": "sequelize-cli migration:generate --name",
+    "test": "node test_rbac.js",
+    "test:all": "node test_all_features.js",
     "db:sync": "node -e \"require('./src/config/initDatabase')().then(() => { console.log('Database synced & seeded!'); process.exit(0); });\"",
+    "db:repair": "node src/scripts/fixAttendancePin.js",
     "db:backup": "mysqldump -u root -proot1234 --databases attendance_system --routines --triggers --events --result-file=../database_backup.sql"
   },
   "dependencies": {
@@ -30,8 +33,7 @@
     "node-cron": "^3.0.3",
     "nodemailer": "^6.9.13",
     "qrcode": "^1.5.3",
-    "sequelize": "^6.37.5",
-    "sqlite3": "^5.1.7"
+    "sequelize": "^6.37.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.2",

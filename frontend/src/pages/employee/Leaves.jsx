@@ -18,6 +18,7 @@ import {
   cancelLeave,
   getHolidays,
 } from '../../services/employee/employeeService';
+import { formatDate } from '../../utils/dateUtils';
 
 const Leaves = () => {
   const [data, setData] = useState({ leaves: [], balances: {} });
@@ -128,8 +129,8 @@ const Leaves = () => {
     const headers = ['Leave Type', 'Start Date', 'End Date', 'Days', 'Reason', 'Status'];
     const rows = data.leaves.map((lv) => [
       `"${lv.leaveType?.name || 'Leave'}"`,
-      `"${lv.start_date || ''}"`,
-      `"${lv.end_date || ''}"`,
+      `"${formatDate(lv.start_date)}"`,
+      `"${formatDate(lv.end_date)}"`,
       lv.total_days || 1,
       `"${(lv.reason || '').replace(/"/g, '""')}"`,
       `"${lv.status || 'Pending'}"`,
@@ -462,10 +463,10 @@ const Leaves = () => {
                     {lv.leaveType?.name || 'Leave'}
                   </td>
                   <td className="py-3.5 align-middle text-center text-slate-600 dark:text-[#A9C4D5] whitespace-nowrap">
-                    {lv.start_date}
+                    {formatDate(lv.start_date)}
                   </td>
                   <td className="py-3.5 align-middle text-center text-slate-600 dark:text-[#A9C4D5] whitespace-nowrap">
-                    {lv.end_date}
+                    {formatDate(lv.end_date)}
                   </td>
                   <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">
                     {lv.total_days} day(s)
@@ -583,7 +584,7 @@ const Leaves = () => {
                     <ul className="list-disc list-inside mt-1 space-y-0.5">
                       {detectedHolidaysInSelection.map((h, i) => (
                         <li key={i}>
-                          {h.holiday_date || h.date} : <strong>{h.name}</strong> (Public Holiday)
+                          {formatDate(h.holiday_date || h.date)} : <strong>{h.name}</strong> (Public Holiday)
                         </li>
                       ))}
                     </ul>

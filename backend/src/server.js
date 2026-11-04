@@ -1,5 +1,6 @@
 process.env.TZ = 'Asia/Kolkata';
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 require('./config/database');
 
 const app = require('./app');

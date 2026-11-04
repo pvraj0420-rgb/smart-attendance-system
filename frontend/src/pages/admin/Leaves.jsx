@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, CheckCircle2, XCircle, Search, X, Download } from 'lucide-react';
 import { getLeaves, updateLeaveStatus, getLeaveTypes } from '../../services/admin/adminService';
 import { useAuth } from '../../context/AuthContext';
+import { formatDate } from '../../utils/dateUtils';
 
 const Leaves = () => {
   const { hasPermission } = useAuth();
@@ -75,8 +76,8 @@ const Leaves = () => {
       `"${lv.name || ''}"`,
       `"${lv.department || ''}"`,
       `"${lv.leaveType || ''}"`,
-      `"${lv.from || ''}"`,
-      `"${lv.to || ''}"`,
+      `"${formatDate(lv.from)}"`,
+      `"${formatDate(lv.to)}"`,
       lv.total_days || 1,
       `"${(lv.reason || '').replace(/"/g, '""')}"`,
       `"${lv.status || 'Pending'}"`,
@@ -218,7 +219,7 @@ const Leaves = () => {
                     {lv.leaveType}
                   </td>
                   <td className="py-3.5 align-middle text-center text-slate-600 dark:text-[#A9C4D5] font-medium">
-                    {lv.from} <span className="text-slate-400 dark:text-[#6A8EAA]">to</span> {lv.to}
+                    {formatDate(lv.from)} <span className="text-slate-400 dark:text-[#6A8EAA]">to</span> {formatDate(lv.to)}
                   </td>
                   <td className="py-3.5 align-middle text-center font-extrabold text-slate-900 dark:text-white">
                     {lv.total_days} day(s)
