@@ -80,7 +80,7 @@ async function runTestSuite() {
     assert(hrLogin.status === 200 && hrLogin.data?.data?.token, 'HR Admin Login', `status: ${hrLogin.status}`);
     const hrToken = hrLogin.data?.data?.token;
 
-    const empLogin = await api('POST', '/api/auth/login', { email: 'emp@example.com', password: 'password123' });
+    const empLogin = await api('POST', '/api/auth/login', { email: 'alex@hrm.com', password: 'password123' });
     assert(empLogin.status === 200 && empLogin.data?.data?.token, 'Employee Login', `status: ${empLogin.status}`);
     const empToken = empLogin.data?.data?.token;
 

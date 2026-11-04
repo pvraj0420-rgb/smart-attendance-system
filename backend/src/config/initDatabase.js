@@ -362,24 +362,6 @@ const initDatabase = async () => {
           rfid_card_number: 'RFID-1004-C',
           attendance_pin: '1234',
           status: 'ACTIVE'
-        },
-        {
-          id: 5,
-          employee_code: 'EMP-1005',
-          first_name: 'Alex',
-          last_name: 'Johnson',
-          email: 'emp@example.com',
-          phone: '+1 555 019 9942',
-          address: '77 Silicon Way, Innovation Hub',
-          joining_date: '2022-03-01',
-          department_id: 1,
-          designation_id: 2,
-          branch_id: 1,
-          shift_id: 1,
-          salary: 78000.00,
-          rfid_card_number: 'RFID-1005-D',
-          attendance_pin: '1234',
-          status: 'ACTIVE'
         }
       ]);
 
@@ -424,16 +406,6 @@ const initDatabase = async () => {
           password: hashedPassword,
           role: 'hr_admin',
           status: 'ACTIVE'
-        },
-        {
-          id: 5,
-          employee_id: 5,
-          role_id: 2,
-          name: 'Alex Johnson',
-          email: 'emp@example.com',
-          password: hashedPassword,
-          role: 'employee',
-          status: 'ACTIVE'
         }
       ]);
 
@@ -451,8 +423,7 @@ const initDatabase = async () => {
         { id: 1, employee_id: 1, card_uid: 'RFID-1001-A', status: 'ACTIVE', assigned_at: now },
         { id: 2, employee_id: 2, card_uid: 'RFID-98472-X', status: 'ACTIVE', assigned_at: now },
         { id: 3, employee_id: 3, card_uid: 'RFID-11234-Y', status: 'ACTIVE', assigned_at: now },
-        { id: 4, employee_id: 4, card_uid: 'RFID-1004-C', status: 'ACTIVE', assigned_at: now },
-        { id: 5, employee_id: 5, card_uid: 'RFID-1005-D', status: 'ACTIVE', assigned_at: now }
+        { id: 4, employee_id: 4, card_uid: 'RFID-1004-C', status: 'ACTIVE', assigned_at: now }
       ]);
 
       // 9b. Seed Active QR Token for Office Check-In

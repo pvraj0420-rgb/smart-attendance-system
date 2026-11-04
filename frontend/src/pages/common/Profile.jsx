@@ -274,7 +274,7 @@ const Profile = () => {
             <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-left space-y-3 text-xs">
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
                 <Mail size={15} className="text-slate-400 shrink-0" />
-                <span className="truncate font-semibold">{user?.email || 'emp@example.com'}</span>
+                <span className="truncate font-semibold">{user?.email || 'N/A'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">

@@ -53,7 +53,8 @@ const createShift = async (req, res, next) => {
       break_minutes,
       half_day_time,
       absent_cutoff_time,
-      overtime_start_time
+      overtime_start_time,
+      status
     } = req.body;
 
     if (!name || !start_time || !end_time) {
@@ -70,7 +71,7 @@ const createShift = async (req, res, next) => {
       half_day_time: half_day_time || null,
       absent_cutoff_time: absent_cutoff_time || null,
       overtime_start_time: overtime_start_time || null,
-      status: 'ACTIVE'
+      status: status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE'
     });
 
     return successResponse(res, 'Shift created successfully', shift, 201);
@@ -85,7 +86,31 @@ const updateShift = async (req, res, next) => {
     const shift = await Shift.findByPk(id);
     if (!shift) return errorResponse(res, 'Shift not found', 404);
 
-    await shift.update(req.body);
+    const {
+      name,
+      type,
+      start_time,
+      end_time,
+      grace_minutes,
+      break_minutes,
+      half_day_time,
+      absent_cutoff_time,
+      overtime_start_time,
+      status
+    } = req.body;
+
+    await shift.update({
+      ...(name !== undefined && { name }),
+      ...(type !== undefined && { type }),
+      ...(start_time !== undefined && { start_time }),
+      ...(end_time !== undefined && { end_time }),
+      ...(grace_minutes !== undefined && { grace_minutes }),
+      ...(break_minutes !== undefined && { break_minutes }),
+      ...(half_day_time !== undefined && { half_day_time }),
+      ...(absent_cutoff_time !== undefined && { absent_cutoff_time }),
+      ...(overtime_start_time !== undefined && { overtime_start_time }),
+      ...(status !== undefined && { status })
+    });
     return successResponse(res, 'Shift updated successfully', shift);
   } catch (error) {
     next(error);
@@ -95,11 +120,21 @@ const updateShift = async (req, res, next) => {
 const deleteShift = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const shift = await Shift.findByPk(id);
+    const shift = await Shift.findByPk(id, {
+      include: [{ model: Employee, as: 'employees', attributes: ['id'] }]
+    });
     if (!shift) return errorResponse(res, 'Shift not found', 404);
 
-    await shift.update({ status: 'INACTIVE' });
-    return successResponse(res, 'Shift deactivated successfully');
+    if (shift.employees && shift.employees.length > 0) {
+      return errorResponse(
+        res,
+        `Cannot delete shift '${shift.name}' because ${shift.employees.length} employee(s) are currently assigned to it. Please reassign those employees or set shift status to Inactive instead.`,
+        400
+      );
+    }
+
+    await shift.destroy();
+    return successResponse(res, 'Shift deleted successfully');
   } catch (error) {
     next(error);
   }

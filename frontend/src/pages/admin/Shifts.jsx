@@ -26,6 +26,7 @@ const Shifts = () => {
     grace_minutes: 15,
     half_day_time: '13:00:00',
     absent_cutoff_time: '10:00:00',
+    status: 'ACTIVE',
   });
 
   const showToast = (msg) => {
@@ -56,6 +57,7 @@ const Shifts = () => {
       grace_minutes: 15,
       half_day_time: '13:00:00',
       absent_cutoff_time: '10:00:00',
+      status: 'ACTIVE',
     });
     setModalOpen(true);
   };
@@ -70,8 +72,21 @@ const Shifts = () => {
       grace_minutes: s.grace_minutes !== undefined ? s.grace_minutes : 15,
       half_day_time: s.half_day_time || '13:00:00',
       absent_cutoff_time: s.absent_cutoff_time || '10:00:00',
+      status: s.status || 'ACTIVE',
     });
     setModalOpen(true);
+  };
+
+  const handleToggleStatus = async (shift) => {
+    const newStatus = shift.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    try {
+      await updateShift(shift.id, { status: newStatus });
+      showToast(`Shift '${shift.name}' status set to ${newStatus}`);
+      fetchShifts();
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Failed to update shift status');
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -94,14 +109,18 @@ const Shifts = () => {
   };
 
   const handleDelete = async (shift) => {
-    if (window.confirm(`Are you sure you want to deactivate shift '${shift.name}'?`)) {
+    if (
+      window.confirm(
+        `Are you sure you want to permanently delete shift '${shift.name}'?\n\nTip: To deactivate this shift without deleting it, please set its status to 'Inactive' using the Edit button.`
+      )
+    ) {
       try {
         await deleteShift(shift.id);
-        showToast(`Shift '${shift.name}' deactivated successfully!`);
+        showToast(`Shift '${shift.name}' deleted successfully!`);
         fetchShifts();
       } catch (err) {
         console.error(err);
-        alert(err.response?.data?.message || 'Failed to deactivate shift');
+        alert(err.response?.data?.message || 'Failed to delete shift');
       }
     }
   };
@@ -204,15 +223,19 @@ const Shifts = () => {
                     <span className="text-[11px] font-semibold text-slate-400">Type: {s.type}</span>
                   </div>
                 </div>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(s)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition flex items-center gap-1.5 cursor-pointer ${
                     s.status === 'ACTIVE'
-                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                      : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40'
+                      : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/40'
                   }`}
+                  title="Click to toggle Active / Inactive status"
                 >
-                  {s.status}
-                </span>
+                  <span className={`w-1.5 h-1.5 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                  <span>{s.status === 'ACTIVE' ? 'Active' : 'Inactive'}</span>
+                </button>
               </div>
 
               <div className="bg-slate-50 dark:bg-[#082B40] border border-slate-100 dark:border-[#24566B] p-3 rounded-xl text-xs space-y-2 mb-4">
@@ -256,7 +279,7 @@ const Shifts = () => {
                 <button
                   onClick={() => handleDelete(s)}
                   className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
-                  title="Deactivate Shift"
+                  title="Permanently Delete Shift"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -324,6 +347,41 @@ const Shifts = () => {
                   <option value="General">General</option>
                   <option value="Rotational">Rotational</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Shift Status
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, status: 'ACTIVE' })}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 cursor-pointer ${
+                      formData.status === 'ACTIVE'
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700 shadow-xs ring-1 ring-emerald-400/30'
+                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-500 border-slate-200 dark:border-[#24566B] hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span>Active</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, status: 'INACTIVE' })}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 cursor-pointer ${
+                      formData.status === 'INACTIVE'
+                        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-400 dark:border-rose-700 shadow-xs ring-1 ring-rose-400/30'
+                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-500 border-slate-200 dark:border-[#24566B] hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    <span>Inactive</span>
+                  </button>
+                </div>
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+                  Active shifts can be assigned to employees. Inactive shifts are paused without deleting.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

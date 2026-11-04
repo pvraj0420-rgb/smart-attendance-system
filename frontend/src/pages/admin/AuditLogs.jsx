@@ -204,7 +204,7 @@ const AuditLogs = () => {
                       {formatDateTime(log.createdAt)}
                     </td>
                     <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">
-                      {log.user?.name || 'User'} ({log.user?.email || 'emp@example.com'})
+                      {log.user?.name || 'User'} ({log.user?.email || 'N/A'})
                     </td>
                     <td className="py-3.5 align-middle text-center">
                       <code className="text-[#00B8B0] font-mono text-[11px] bg-[#00B8B0]/10 px-2 py-0.5 rounded">

@@ -163,7 +163,7 @@ async function runCompleteRBACSuite() {
     // SCENARIO 3: Employee Personal Access
     // -------------------------------------------------------------------------
     console.log('\n👤 SCENARIO 3: Employee Personal Access');
-    const empAuth = await login('emp@example.com', 'password123');
+    const empAuth = await login('alex@hrm.com', 'password123');
     assertTest(empAuth.status === 200 && empAuth.token, 'Employee login succeeds');
     const empToken = empAuth.token;
 
@@ -445,10 +445,16 @@ async function runCompleteRBACSuite() {
     const hasAuditRecords = logActions.some(a => ['CREATE_ROLE', 'UPDATE_USER_PERMISSIONS', 'ASSIGN_USER_ROLE'].includes(a));
     assertTest(hasAuditRecords, 'AuditLog entries successfully recorded for administrative RBAC operations', `Recent actions: ${logActions.slice(0, 3).join(', ')}`);
 
-    // Clean up custom role created in Scenario 4
+    // Clean up temporary test artifacts to keep DB clean with only canonical users
+    if (customUser) {
+      await UserPermission.destroy({ where: { user_id: customUser.id } }).catch(() => {});
+      await customUser.destroy().catch(() => {});
+    }
     if (customRoleId) {
       await del(`/api/admin/roles/${customRoleId}`, adminToken);
     }
+    await User.destroy({ where: { email: [maliciousEmail, 'rahul.shah@example.com', 'amit.patel@example.com'] } }).catch(() => {});
+    await Employee.destroy({ where: { email: [maliciousEmail, 'rahul.shah@example.com', 'amit.patel@example.com'] } }).catch(() => {});
 
     console.log('\n======================================================================');
     console.log(`🎉 TEST SUMMARY: ${passedTests} / ${totalTests} SCENARIOS PASSED (${Math.round((passedTests / totalTests) * 100)}%)`);

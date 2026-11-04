@@ -45,15 +45,21 @@ const Login = () => {
   };
 
   const handleQuickFill = (demoRole) => {
-    setRole(demoRole);
     setError('');
     if (demoRole === 'SUPER_ADMIN') {
+      setRole('SUPER_ADMIN');
       setEmail('admin@hrm.com');
       setPassword('password123');
     } else if (demoRole === 'HR_MANAGER') {
+      setRole('HR_MANAGER');
       setEmail('hr@example.com');
       setPassword('password123');
+    } else if (demoRole === 'EMPLOYEE_PRIYA') {
+      setRole('EMPLOYEE');
+      setEmail('priya@hrm.com');
+      setPassword('password123');
     } else {
+      setRole('EMPLOYEE');
       setEmail('alex@hrm.com');
       setPassword('password123');
     }
@@ -330,10 +336,18 @@ const Login = () => {
             <span className="text-[#24566B]">•</span>
             <button
               type="button"
-              onClick={() => handleQuickFill('EMPLOYEE')}
+              onClick={() => handleQuickFill('EMPLOYEE_ALEX')}
               className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
             >
-              👤 Employee
+              👤 Alex
+            </button>
+            <span className="text-[#24566B]">•</span>
+            <button
+              type="button"
+              onClick={() => handleQuickFill('EMPLOYEE_PRIYA')}
+              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
+            >
+              👤 Priya
             </button>
           </div>
         </div>
