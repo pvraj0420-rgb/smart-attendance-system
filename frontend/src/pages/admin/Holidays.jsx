@@ -23,6 +23,7 @@ import {
 import { bulkImportHolidays } from '../../services/admin/adminService';
 import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
 import BulkImportModal from '../../components/common/BulkImportModal';
+import { formatDate } from '../../utils/dateUtils';
 
 const Holidays = () => {
   const currentYear = new Date().getFullYear();
@@ -152,7 +153,7 @@ const Holidays = () => {
 
     const exportData = holidays.map((h) => ({
       'Holiday Name': h.name || '',
-      'Date': h.holiday_date || h.date || '',
+      'Date': formatDate(h.holiday_date || h.date),
       'Day of Week': h.day_name || '',
       'Category': h.type || 'Public Holiday',
       'Source': h.source === 'company' || h.is_custom ? 'Company Custom' : 'Government / Statutory',
@@ -322,7 +323,7 @@ const Holidays = () => {
                       {h.day_name && (
                         <span className="text-[11px] text-slate-400">{h.day_name}</span>
                       )}
-                      <span className="text-[11px] text-slate-400">{h.holiday_date || h.date}</span>
+                      <span className="text-[11px] text-slate-400">{formatDate(h.holiday_date || h.date)}</span>
                     </div>
                   </div>
                 </div>

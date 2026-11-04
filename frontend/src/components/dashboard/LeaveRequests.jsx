@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { formatDate } from '../../utils/dateUtils';
 
 const getLeaveStatusBadge = (status) => {
     
@@ -62,8 +63,8 @@ const LeaveRequests = ({ data }) => {
                                         </div>
                                     </td>
                                     <td className="py-2.5 align-middle text-slate-700 dark:text-slate-300 font-medium">{row.leaveType}</td>
-                                    <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">{row.from}</td>
-                                    <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">{row.to}</td>
+                                    <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">{formatDate(row.from)}</td>
+                                    <td className="py-2.5 align-middle text-center text-slate-600 dark:text-slate-300 font-medium whitespace-nowrap">{formatDate(row.to)}</td>
                                     <td className="py-2.5 align-middle text-center">
                                         <span
                                             className={`inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-md border ${getLeaveStatusBadge(

@@ -29,6 +29,7 @@ import GPSGeofenceModal from '../../components/GPSGeofenceModal';
 import QRScannerModal from '../../components/QRScannerModal';
 import RFIDCardModal from '../../components/RFIDCardModal';
 import { getTimeGreeting } from '../../utils/greeting';
+import { formatDate } from '../../utils/dateUtils';
 
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
@@ -176,10 +177,10 @@ const Dashboard = () => {
   };
   const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Vraj Patel');
 
-  // Format recent logs matching Reference Image table columns
+  // Format recent logs with DD-MM-YYYY
   const referenceRecentLogs = [
     {
-      date: '22 Oct 2026',
+      date: '22-10-2026',
       time: '09:12 AM',
       type: 'Check In',
       typeColor: 'text-[#00B8B0]',
@@ -188,7 +189,7 @@ const Dashboard = () => {
         'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
     },
     {
-      date: '21 Oct 2026',
+      date: '21-10-2026',
       time: '06:05 AM',
       type: 'Check Out',
       typeColor: 'text-rose-500',
@@ -197,7 +198,7 @@ const Dashboard = () => {
         'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
     },
     {
-      date: '20 Oct 2026',
+      date: '20-10-2026',
       time: '09:10 AM',
       type: 'Check In',
       typeColor: 'text-[#00B8B0]',
@@ -206,7 +207,7 @@ const Dashboard = () => {
         'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
     },
     {
-      date: '20 Oct 2026',
+      date: '20-10-2026',
       time: '01:00 PM',
       type: 'Break',
       typeColor: 'text-amber-500',
@@ -215,7 +216,7 @@ const Dashboard = () => {
         'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
     },
     {
-      date: '19 Oct 2026',
+      date: '19-10-2026',
       time: '05:10 PM',
       type: 'Check Out',
       typeColor: 'text-rose-500',
@@ -228,13 +229,7 @@ const Dashboard = () => {
   const recentList =
     data?.recentAttendance && data.recentAttendance.length > 0
       ? data.recentAttendance.slice(0, 5).map((r) => ({
-          date: r.attendance_date
-            ? new Date(r.attendance_date).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })
-            : '22 Oct 2026',
+          date: formatDate(r.attendance_date),
           time: r.check_in || '09:12 AM',
           type: r.check_out && r.check_out !== '--' ? 'Check Out' : 'Check In',
           typeColor: r.check_out && r.check_out !== '--' ? 'text-rose-500' : 'text-[#00B8B0]',
@@ -304,12 +299,7 @@ const Dashboard = () => {
           {/* Live Date & Time */}
           <div className="text-right">
             <div className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
-              {currentTime.toLocaleDateString('en-US', {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })}
+              {currentTime.toLocaleDateString([], { weekday: 'short' })}, {formatDate(currentTime)}
             </div>
             <div className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
               {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -342,7 +332,7 @@ const Dashboard = () => {
                   {latestAnnouncement.category || 'ANNOUNCEMENT'}
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  {latestAnnouncement.created_at ? new Date(latestAnnouncement.created_at).toLocaleDateString() : 'Today'}
+                  {latestAnnouncement.created_at ? formatDate(latestAnnouncement.created_at) : 'Today'}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">

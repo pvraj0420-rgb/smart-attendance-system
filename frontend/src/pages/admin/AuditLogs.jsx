@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TerminalSquare, ShieldAlert, Download, CheckCircle2 } from 'lucide-react';
 import { getAuditLogs, getLoginLogs } from '../../services/admin/adminService';
+import { formatDateTime } from '../../utils/dateUtils';
 
 const AuditLogs = () => {
   const [activeTab, setActiveTab] = useState('AUDIT');
@@ -34,7 +35,7 @@ const AuditLogs = () => {
       }
       const headers = ['Timestamp', 'Actor', 'Action', 'Module', 'Description', 'IP Address'];
       const rows = auditLogs.map((log) => [
-        `"${log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}"`,
+        `"${formatDateTime(log.createdAt)}"`,
         `"${log.user_name || 'System Admin'}"`,
         `"${log.action || ''}"`,
         `"${log.module || ''}"`,
@@ -57,7 +58,7 @@ const AuditLogs = () => {
       }
       const headers = ['Login Time', 'User Account', 'Email', 'IP Address', 'Device Information', 'Status'];
       const rows = loginLogs.map((log) => [
-        `"${log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}"`,
+        `"${formatDateTime(log.createdAt)}"`,
         `"${log.user?.name || 'User'}"`,
         `"${log.user?.email || ''}"`,
         `"${log.ip_address || ''}"`,
@@ -149,7 +150,7 @@ const AuditLogs = () => {
                     className="hover:bg-slate-50/60 dark:hover:bg-[#082B40]/40 transition"
                   >
                     <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
+                      {formatDateTime(log.createdAt)}
                     </td>
                     <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">
                       {log.user_name || 'System Admin'}
@@ -200,7 +201,7 @@ const AuditLogs = () => {
                     className="hover:bg-slate-50/60 dark:hover:bg-[#082B40]/40 transition"
                   >
                     <td className="py-3.5 align-middle text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {log.createdAt ? new Date(log.createdAt).toLocaleString() : 'Recent'}
+                      {formatDateTime(log.createdAt)}
                     </td>
                     <td className="py-3.5 align-middle font-bold text-slate-900 dark:text-white">
                       {log.user?.name || 'User'} ({log.user?.email || 'emp@example.com'})

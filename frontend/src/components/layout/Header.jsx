@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { AuthContext } from '../../context/AuthContext';
+import { formatDate } from '../../utils/dateUtils';
 
 const Header = ({
   onToggleSidebar,
@@ -302,10 +303,7 @@ const Header = ({
                               <span>•</span>
                               <span>
                                 {notif.created_at
-                                  ? new Date(notif.created_at).toLocaleDateString([], {
-                                      month: 'short',
-                                      day: 'numeric',
-                                    })
+                                  ? formatDate(notif.created_at)
                                   : 'Recently'}
                               </span>
                             </div>
@@ -436,11 +434,7 @@ const Header = ({
                   <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Clock size={13} className="text-emerald-500" />
                     {selectedNotif.created_at
-                      ? new Date(selectedNotif.created_at).toLocaleDateString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
+                      ? formatDate(selectedNotif.created_at)
                       : 'Today'}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">

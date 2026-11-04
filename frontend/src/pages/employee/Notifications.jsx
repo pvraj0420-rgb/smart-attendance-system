@@ -17,6 +17,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
 } from '../../services/employee/employeeService';
+import { formatDate, formatDateTime } from '../../utils/dateUtils';
 
 const EmployeeNotifications = () => {
   const [notifications, setNotifications] = useState([]);
@@ -87,7 +88,7 @@ const EmployeeNotifications = () => {
     }
     const headers = ['Date', 'Title', 'Message', 'Sender', 'Category', 'Priority', 'Status'];
     const rows = notifications.map((n) => [
-      `"${n.created_at ? new Date(n.created_at).toLocaleString() : ''}"`,
+      `"${n.created_at ? formatDateTime(n.created_at) : ''}"`,
       `"${(n.title || '').replace(/"/g, '""')}"`,
       `"${(n.message || '').replace(/"/g, '""')}"`,
       `"${n.sender_name || 'Management'}"`,
@@ -232,13 +233,7 @@ const EmployeeNotifications = () => {
                     )}
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400 shrink-0">
-                    {n.created_at
-                      ? new Date(n.created_at).toLocaleDateString([], {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                      : 'Recent'}
+                    {n.created_at ? formatDate(n.created_at) : 'Recent'}
                   </span>
                 </div>
 
@@ -317,13 +312,7 @@ const EmployeeNotifications = () => {
                     Received At
                   </span>
                   <span className="font-bold text-slate-900 dark:text-white">
-                    {selectedNotif.created_at
-                      ? new Date(selectedNotif.created_at).toLocaleDateString([], {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                      : 'Today'}
+                    {selectedNotif.created_at ? formatDate(selectedNotif.created_at) : 'Today'}
                   </span>
                   <div className="text-[10px] text-slate-400">
                     {selectedNotif.created_at

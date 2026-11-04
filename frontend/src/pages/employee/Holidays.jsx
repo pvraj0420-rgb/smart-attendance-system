@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarDays, RefreshCw, PartyPopper, Info, ShieldCheck, Filter, Download } from 'lucide-react';
 import { getHolidays } from '../../services/holidayApi';
+import { formatDate } from '../../utils/dateUtils';
 
 const Holidays = () => {
   const currentYear = new Date().getFullYear();
@@ -55,10 +56,10 @@ const Holidays = () => {
       alert('No holidays to export');
       return;
     }
-    const headers = ['Holiday Name', 'Date', 'Day of Week', 'Category', 'Scope'];
+    const headers = ['Holiday Name', 'Date (DD-MM-YYYY)', 'Day of Week', 'Category', 'Scope'];
     const rows = holidays.map((h) => [
       `"${h.name || ''}"`,
-      `"${h.holiday_date || h.date || ''}"`,
+      `"${formatDate(h.holiday_date || h.date)}"`,
       `"${h.day_name || ''}"`,
       `"${h.category || h.type || 'Public Holiday'}"`,
       `"${h.scope || 'National'}"`,
@@ -210,6 +211,9 @@ const Holidays = () => {
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
                       {h.name}
                     </h3>
+                    <div className="text-[11px] font-semibold text-[#00B8B0] dark:text-[#19D8E5] mt-0.5">
+                      {formatDate(h.holiday_date || h.date)} {h.day_name ? `• ${h.day_name}` : ''}
+                    </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
                       {h.description || 'Statutory holiday'}
                     </p>

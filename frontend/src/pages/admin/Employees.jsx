@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import BulkImportModal from '../../components/common/BulkImportModal';
 import { exportToExcel, exportToCSV } from '../../utils/excelHelper';
+import { formatDate } from '../../utils/dateUtils';
 
 const Employees = () => {
   const { hasPermission } = useAuth();
@@ -174,6 +175,7 @@ const Employees = () => {
       'Department': emp.department || '',
       'Branch': emp.branch || '',
       'Shift': emp.shift || '',
+      'Joining Date': formatDate(emp.joining_date),
       'Salary': emp.salary || 0,
       'Status': emp.status || 'ACTIVE'
     }));
@@ -641,6 +643,14 @@ const Employees = () => {
                     {viewEmployee.shift}
                   </span>
                 </div>
+                {viewEmployee.joining_date && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-500 dark:text-slate-400">Joining Date:</span>
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      {formatDate(viewEmployee.joining_date)}
+                    </span>
+                  </div>
+                )}
                 {viewEmployee.salary ? (
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-slate-400">Monthly Salary:</span>
