@@ -33,6 +33,7 @@ import AccessDenied from '../pages/common/AccessDenied';
 import PrivacyPolicy from '../pages/common/PrivacyPolicy';
 import Terms from '../pages/common/Terms';
 import Support from '../pages/common/Support';
+import TermsPrivacyPolicy from '../pages/common/TermsPrivacyPolicy';
 
 // Employee Pages
 import EmployeeDashboard from '../pages/employee/Dashboard';
@@ -131,8 +132,9 @@ const AppRoutes = () => {
       {/* Public Auth & Legal Routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/privacy" element={<PrivacyPolicy />} />
-      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<TermsPrivacyPolicy initialTab="privacy" />} />
+      <Route path="/terms" element={<TermsPrivacyPolicy initialTab="terms" />} />
+      <Route path="/terms-privacy" element={<TermsPrivacyPolicy />} />
       <Route path="/support" element={<Support />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
 

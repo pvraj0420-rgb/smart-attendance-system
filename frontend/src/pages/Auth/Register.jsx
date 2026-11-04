@@ -443,8 +443,8 @@ const Register = () => {
               />
               <label htmlFor="terms" className="text-[#A9C4D5] text-[11px] leading-relaxed cursor-pointer select-none">
                 I agree to the{' '}
-                <span className="font-semibold text-[#19D8E5] hover:underline">Smart Attendance Terms</span> and{' '}
-                <span className="font-semibold text-[#19D8E5] hover:underline">Privacy Policy</span>.
+                <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#19D8E5] hover:underline">Smart Attendance Terms</Link> and{' '}
+                <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#19D8E5] hover:underline">Privacy Policy</Link>.
               </label>
             </div>
 
