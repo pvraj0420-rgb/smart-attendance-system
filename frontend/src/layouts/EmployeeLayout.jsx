@@ -75,7 +75,7 @@ const EmployeeLayout = () => {
       {/* Main Content Area (Auto-adjusts width smoothly) */}
       <div
         className={`${
-          isCollapsed ? 'lg:pl-20' : 'lg:pl-60'
+          isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
         } flex flex-col min-h-screen transition-all duration-300 ease-in-out`}
       >
         {/* Top Header Bar */}

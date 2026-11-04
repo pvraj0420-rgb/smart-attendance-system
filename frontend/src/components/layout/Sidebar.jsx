@@ -271,7 +271,7 @@ const Sidebar = ({
       <aside
         className={`fixed top-0 left-0 z-50 h-screen bg-[#061B2C] text-white flex flex-col justify-between p-4 transition-all duration-300 ease-in-out lg:translate-x-0 border-r border-[#24566B] ${
           isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        } ${isCollapsed ? 'w-20' : 'w-60'}`}
+        } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
         {/* Desktop Collapse / Expand Toggle Arrow Button on Right Border */}
         <button
@@ -288,7 +288,7 @@ const Sidebar = ({
           )}
         </button>
 
-        <div className="flex flex-col h-full overflow-y-auto pr-1 overflow-x-hidden">
+        <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* Brand Header */}
           <div
             className={`flex items-center ${
@@ -308,18 +308,6 @@ const Sidebar = ({
                 </div>
               )}
             </div>
-
-            {/* In-header collapse arrow toggle when expanded */}
-            {!isCollapsed && (
-              <button
-                type="button"
-                onClick={toggleCollapse}
-                className="hidden lg:flex items-center justify-center p-1.5 rounded-lg text-[#A9C4D5] hover:text-white hover:bg-[#082B40] transition"
-                title="Collapse Sidebar"
-              >
-                <ChevronLeft size={16} />
-              </button>
-            )}
 
             {/* Mobile Close Button */}
             <button
