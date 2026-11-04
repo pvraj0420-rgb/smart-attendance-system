@@ -208,7 +208,9 @@ const Shifts = () => {
         {shifts.map((s) => (
           <div
             key={s.id}
-            className="app-card p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+            className={`app-card p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
+              s.status === 'INACTIVE' ? 'opacity-85 border-dashed border-rose-300 dark:border-rose-900/50' : ''
+            }`}
           >
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -350,10 +352,18 @@ const Shifts = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Shift Status
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Shift Status (Active / Inactive)
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <select
+                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white font-bold"
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                >
+                  <option value="ACTIVE">Active (Available for employee assignment)</option>
+                  <option value="INACTIVE">Inactive (Disabled / Paused without deleting)</option>
+                </select>
+                <div className="grid grid-cols-2 gap-2 mt-2">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, status: 'ACTIVE' })}
@@ -380,7 +390,7 @@ const Shifts = () => {
                   </button>
                 </div>
                 <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-                  Active shifts can be assigned to employees. Inactive shifts are paused without deleting.
+                  Active shifts can be assigned to employees. Inactive shifts are paused without deleting. This has no relationship with the Delete button.
                 </p>
               </div>
 

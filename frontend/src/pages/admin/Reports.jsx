@@ -152,12 +152,12 @@ const Reports = () => {
 
       const deptRows = (departmentData && departmentData.length > 0)
         ? departmentData.map(d => [
-            d.department,
-            String(d.totalStaff),
-            String(d.presentToday),
-            `${d.attendanceRate}%`,
-            `${d.lateRate}%`
-          ])
+          d.department,
+          String(d.totalStaff),
+          String(d.presentToday),
+          `${d.attendanceRate}%`,
+          `${d.lateRate}%`
+        ])
         : [['No department breakdown records available', '-', '-', '-', '-']];
 
       autoTable(doc, {
@@ -185,15 +185,15 @@ const Reports = () => {
 
       const recordRows = (records && records.length > 0)
         ? records.slice(0, 30).map(r => [
-            formatDate(r.attendance_date),
-            r.employee?.employee_code || r.employee_code || 'EMP',
-            r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
-            r.employee?.department?.name || r.department || 'General',
-            r.check_in || '--',
-            r.check_out || '--',
-            r.status || 'Present',
-            r.working_hours || '--'
-          ])
+          formatDate(r.attendance_date),
+          r.employee?.employee_code || r.employee_code || 'EMP',
+          r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
+          r.employee?.department?.name || r.department || 'General',
+          r.check_in || '--',
+          r.check_out || '--',
+          r.status || 'Present',
+          r.working_hours || '--'
+        ])
         : [['No attendance logs recorded for this period', '-', '-', '-', '-', '-', '-', '-']];
 
       autoTable(doc, {
@@ -649,79 +649,79 @@ const Reports = () => {
               No attendance trend records found for this period.
             </div>
           ) : (
-          <svg
-            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-            className="w-full h-56 sm:h-64"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#19D8E5" stopOpacity="0.35" />
-                <stop offset="50%" stopColor="#00B8B0" stopOpacity="0.15" />
-                <stop offset="100%" stopColor="#00B8B0" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
+            <svg
+              viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+              className="w-full h-56 sm:h-64"
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#19D8E5" stopOpacity="0.35" />
+                  <stop offset="50%" stopColor="#00B8B0" stopOpacity="0.15" />
+                  <stop offset="100%" stopColor="#00B8B0" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
 
-            {/* Horizontal Grid lines */}
-            {[0, 25, 50, 75, 100].map((pct) => {
-              const y = svgHeight - paddingY - (pct / 100) * graphHeight;
-              return (
-                <g key={pct}>
-                  <line
-                    x1={paddingX}
-                    y1={y}
-                    x2={svgWidth - paddingX}
-                    y2={y}
-                    stroke="currentColor"
-                    className="text-[#D2E4EE]/50 dark:text-[#24566B]/50"
-                    strokeDasharray="4 4"
-                    strokeWidth="1"
+              {/* Horizontal Grid lines */}
+              {[0, 25, 50, 75, 100].map((pct) => {
+                const y = svgHeight - paddingY - (pct / 100) * graphHeight;
+                return (
+                  <g key={pct}>
+                    <line
+                      x1={paddingX}
+                      y1={y}
+                      x2={svgWidth - paddingX}
+                      y2={y}
+                      stroke="currentColor"
+                      className="text-[#D2E4EE]/50 dark:text-[#24566B]/50"
+                      strokeDasharray="4 4"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={paddingX - 8}
+                      y={y + 4}
+                      textAnchor="end"
+                      className="text-[10px] fill-[#53758A] dark:fill-[#A9C4D5] font-semibold"
+                    >
+                      {pct}%
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Area Fill */}
+              <path d={areaPath} fill="url(#trendGradient)" />
+
+              {/* Curved Trend Line */}
+              <path
+                d={linePath}
+                fill="none"
+                stroke="#00B8B0"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+
+              {/* Data Dots with glow */}
+              {coords.map((pt, idx) => (
+                <g key={idx}>
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r="5"
+                    className="fill-[#19D8E5] stroke-white dark:stroke-[#082B40]"
+                    strokeWidth="2.5"
                   />
                   <text
-                    x={paddingX - 8}
-                    y={y + 4}
-                    textAnchor="end"
+                    x={pt.x}
+                    y={svgHeight - 6}
+                    textAnchor="middle"
                     className="text-[10px] fill-[#53758A] dark:fill-[#A9C4D5] font-semibold"
                   >
-                    {pct}%
+                    {pt.label}
                   </text>
                 </g>
-              );
-            })}
-
-            {/* Area Fill */}
-            <path d={areaPath} fill="url(#trendGradient)" />
-
-            {/* Curved Trend Line */}
-            <path
-              d={linePath}
-              fill="none"
-              stroke="#00B8B0"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
-
-            {/* Data Dots with glow */}
-            {coords.map((pt, idx) => (
-              <g key={idx}>
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r="5"
-                  className="fill-[#19D8E5] stroke-white dark:stroke-[#082B40]"
-                  strokeWidth="2.5"
-                />
-                <text
-                  x={pt.x}
-                  y={svgHeight - 6}
-                  textAnchor="middle"
-                  className="text-[10px] fill-[#53758A] dark:fill-[#A9C4D5] font-semibold"
-                >
-                  {pt.label}
-                </text>
-              </g>
-            ))}
-          </svg>
+              ))}
+            </svg>
           )}
         </div>
       </div>
@@ -978,13 +978,12 @@ const Reports = () => {
       {/* 7. Floating Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all border ${
-            toast.type === 'error'
-              ? 'bg-rose-600 text-white border-rose-500 shadow-rose-600/30'
-              : toast.type === 'info'
+          className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold transition-all border ${toast.type === 'error'
+            ? 'bg-rose-600 text-white border-rose-500 shadow-rose-600/30'
+            : toast.type === 'info'
               ? 'bg-sky-600 text-white border-sky-500 shadow-sky-600/30'
               : 'bg-[#00B8B0] text-white border-teal-400 shadow-[#00B8B0]/30'
-          }`}
+            }`}
         >
           {toast.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
           <span>{toast.message}</span>
