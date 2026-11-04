@@ -41,7 +41,7 @@ const GoogleIcon = () => (
 );
 
 const Register = () => {
-  const [role, setRole] = useState('EMPLOYEE'); // 'ADMIN_HR' or 'EMPLOYEE'
+  const [role, setRole] = useState('EMPLOYEE'); // 'EMPLOYEE', 'HR', or 'ADMIN'
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -107,14 +107,14 @@ const Register = () => {
         email: email.trim().toLowerCase(),
         password,
         phone: phone.trim(),
-        role: role === 'ADMIN_HR' ? 'hr_admin' : 'employee',
+        role: role === 'ADMIN' ? 'admin' : (role === 'HR' ? 'hr_admin' : 'employee'),
         department_id: departmentId ? parseInt(departmentId, 10) : undefined,
         branch_id: branchId ? parseInt(branchId, 10) : undefined,
         shift_id: shiftId ? parseInt(shiftId, 10) : undefined
       };
 
       const user = await register(payload);
-      if (role === 'ADMIN_HR' || user?.role?.includes('admin')) {
+      if (role === 'ADMIN' || role === 'HR' || user?.role?.includes('admin')) {
         navigate('/admin/dashboard');
       } else {
         navigate('/employee/dashboard');
@@ -132,14 +132,14 @@ const Register = () => {
     try {
       const mockGoogleProfile = {
         email: email ? email.trim().toLowerCase() : `user_${Date.now().toString().slice(-4)}@gmail.com`,
-        name: firstName && lastName ? `${firstName} ${lastName}` : 'Google Member',
+        name: firstName && lastName ? `${firstName} ${lastName}` : (role === 'ADMIN' ? 'Admin User' : (role === 'HR' ? 'HR Manager' : 'Google Member')),
         photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName || 'G')}&background=00B8B0&color=041421`,
         googleId: `goog_${Date.now()}`,
-        role: role === 'ADMIN_HR' ? 'hr_admin' : 'employee'
+        role: role === 'ADMIN' ? 'admin' : (role === 'HR' ? 'hr_admin' : 'employee')
       };
 
       const user = await loginWithGoogle(mockGoogleProfile);
-      if (role === 'ADMIN_HR' || user?.role?.includes('admin')) {
+      if (role === 'ADMIN' || role === 'HR' || user?.role?.includes('admin')) {
         navigate('/admin/dashboard');
       } else {
         navigate('/employee/dashboard');
@@ -181,27 +181,52 @@ const Register = () => {
             </p>
           </div>
 
-          {/* Role Switcher Tabs */}
-          <div className="grid grid-cols-2 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1 border border-[#24566B]">
+          {/* Role Switcher Tabs (Employee / HR / Admin) */}
+          <div className="grid grid-cols-3 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1 border border-[#24566B]">
             <button
               type="button"
-              className="py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 corporate-tab-active font-extrabold"
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                role === 'EMPLOYEE'
+                  ? 'corporate-tab-active font-extrabold'
+                  : 'corporate-tab-inactive'
+              }`}
               onClick={() => {
                 setRole('EMPLOYEE');
                 setError('');
               }}
             >
               <span>👤</span>
-              <span className="truncate">Employee Account</span>
+              <span className="truncate">Employee</span>
             </button>
             <button
               type="button"
-              disabled
-              title="Admin and HR accounts must be provisioned by an authorized System Administrator."
-              className="py-2 px-2 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 opacity-60 cursor-not-allowed bg-transparent text-[#6A8EAA]"
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                role === 'HR'
+                  ? 'corporate-tab-active font-extrabold'
+                  : 'corporate-tab-inactive'
+              }`}
+              onClick={() => {
+                setRole('HR');
+                setError('');
+              }}
             >
-              <span>🔒</span>
-              <span className="truncate">Admin / HR (Restricted)</span>
+              <span>🛡️</span>
+              <span className="truncate">HR</span>
+            </button>
+            <button
+              type="button"
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+                role === 'ADMIN'
+                  ? 'corporate-tab-active font-extrabold'
+                  : 'corporate-tab-inactive'
+              }`}
+              onClick={() => {
+                setRole('ADMIN');
+                setError('');
+              }}
+            >
+              <span>👑</span>
+              <span className="truncate">Admin</span>
             </button>
           </div>
 
@@ -213,195 +238,197 @@ const Register = () => {
             </div>
           )}
 
-          {/* Registration Form */}
+          {/* Registration Form: Two Fields Per Row */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
-            {/* 1. First Name */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                First Name
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <User size={15} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+              {/* Row 1, Col 1: First Name */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  First Name
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <User size={15} />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. Alex"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    required
+                  />
                 </div>
-                <input
-                  type="text"
-                  placeholder="e.g. Alex"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
-                  required
-                />
               </div>
-            </div>
 
-            {/* 2. Last Name */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                Last Name
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <User size={15} />
+              {/* Row 1, Col 2: Last Name */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  Last Name
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <User size={15} />
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. Rivera"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    required
+                  />
                 </div>
-                <input
-                  type="text"
-                  placeholder="e.g. Rivera"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
-                  required
-                />
               </div>
-            </div>
 
-            {/* 3. Email Address */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Mail size={15} />
+              {/* Row 2, Col 1: Email Address */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <Mail size={15} />
+                  </div>
+                  <input
+                    type="email"
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    required
+                  />
                 </div>
-                <input
-                  type="email"
-                  placeholder="name@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
-                  required
-                />
               </div>
-            </div>
 
-            {/* 4. Phone Number */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                Phone Number
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Phone size={15} />
+              {/* Row 2, Col 2: Phone Number */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  Phone Number
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <Phone size={15} />
+                  </div>
+                  <input
+                    type="tel"
+                    placeholder="+1 555 019 9000"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                  />
                 </div>
-                <input
-                  type="tel"
-                  placeholder="+1 555 019 9000"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
-                />
               </div>
-            </div>
 
-            {/* 5. Department */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-                <Building2 size={13} className="text-[#19D8E5]" />
-                <span>Department</span>
-              </label>
-              <div className="relative">
-                <select
-                  value={departmentId}
-                  onChange={(e) => setDepartmentId(e.target.value)}
-                  className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
-                >
-                  {meta.departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* 6. Branch */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-                <MapPin size={13} className="text-[#00B8B0]" />
-                <span>Branch</span>
-              </label>
-              <div className="relative">
-                <select
-                  value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
-                  className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
-                >
-                  {meta.branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* 7. Shift */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-                <Clock size={13} className="text-[#19D8E5]" />
-                <span>Shift</span>
-              </label>
-              <div className="relative">
-                <select
-                  value={shiftId}
-                  onChange={(e) => setShiftId(e.target.value)}
-                  className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
-                >
-                  {meta.shifts.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* 8. Password */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Lock size={15} />
+              {/* Row 3, Col 1: Department */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
+                  <Building2 size={13} className="text-[#19D8E5]" />
+                  <span>Department</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={departmentId}
+                    onChange={(e) => setDepartmentId(e.target.value)}
+                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                  >
+                    {meta.departments.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Min 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6A8EAA] hover:text-[#19D8E5] transition-colors focus:outline-none"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
               </div>
-            </div>
 
-            {/* 9. Confirm Password */}
-            <div>
-              <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Lock size={15} />
+              {/* Row 3, Col 2: Branch */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
+                  <MapPin size={13} className="text-[#00B8B0]" />
+                  <span>Branch</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={branchId}
+                    onChange={(e) => setBranchId(e.target.value)}
+                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                  >
+                    {meta.branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Re-enter password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
-                  required
-                />
+              </div>
+
+              {/* Row 4: Shift (Spanning 2 columns for comfortable dropdown width) */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
+                  <Clock size={13} className="text-[#19D8E5]" />
+                  <span>Shift</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={shiftId}
+                    onChange={(e) => setShiftId(e.target.value)}
+                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                  >
+                    {meta.shifts.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 5, Col 1: Password */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <Lock size={15} />
+                  </div>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Min 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#6A8EAA] hover:text-[#19D8E5] transition-colors focus:outline-none"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Row 5, Col 2: Confirm Password */}
+              <div>
+                <label className="block text-xs font-bold text-[#F8FAFC] mb-1">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
+                    <Lock size={15} />
+                  </div>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Re-enter password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
+                    required
+                  />
+                </div>
               </div>
             </div>
 
