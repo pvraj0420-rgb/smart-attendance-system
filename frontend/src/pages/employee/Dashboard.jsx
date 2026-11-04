@@ -441,8 +441,8 @@ const Dashboard = () => {
 
             {/* Circular Ready to punch indicator */}
             <div className="flex flex-col items-center justify-center my-6 text-center">
-              <div className="w-24 h-24 rounded-full bg-[#00B8B0] text-white flex items-center justify-center shadow-lg shadow-[#00B8B0]/30 mb-5 transform transition hover:scale-105">
-                <Check size={44} className="stroke-[3]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] border border-[#00B8B0]/30 flex items-center justify-center mb-3 shadow-xs">
+                <Check size={28} className="stroke-[2.5]" />
               </div>
               <h3 className="text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
                 Ready to punch

@@ -204,12 +204,10 @@ const Header = ({
                 aria-expanded={dropdownOpen}
               >
                 <Bell size={19} />
-                {unreadCount > 0 ? (
-                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#00B8B0] text-[#061B2C] text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-[#082B40] shadow-sm animate-pulse">
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-[#082B40] shadow-sm">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
-                ) : (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#00B8B0] dark:bg-[#19D8E5] ring-2 ring-white dark:ring-[#082B40]" />
                 )}
               </button>
 
