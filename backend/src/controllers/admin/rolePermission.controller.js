@@ -1,4 +1,5 @@
-const { Role, Permission, RolePermission, User, AuditLog } = require('../../models');
+const bcrypt = require('bcryptjs');
+const { Role, Permission, RolePermission, User, Employee, AuditLog } = require('../../models');
 const permissionService = require('../../services/permissionService');
 const { successResponse, errorResponse } = require('../../utils/response');
 
@@ -467,6 +468,142 @@ const deleteUser = async (req, res, next) => {
   }
 };
 
+/**
+ * Create a new user account (Admin, HR, or Employee) by an authorized Admin
+ * Endpoint: POST /api/admin/users
+ */
+const createUser = async (req, res, next) => {
+  try {
+    const {
+      name,
+      email,
+      password,
+      role_id,
+      role,
+      employee_id,
+      phone,
+      department_id,
+      designation_id,
+      branch_id,
+      shift_id
+    } = req.body;
+
+    if (!name || !email || !password) {
+      return errorResponse(res, 'Name, email, and password are required', 400);
+    }
+
+    if (String(password).length < 6) {
+      return errorResponse(res, 'Password must be at least 6 characters long', 400);
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Prevent duplicate email addresses
+    const existing = await User.findOne({ where: { email: cleanEmail } });
+    if (existing) {
+      return errorResponse(res, 'A user account with this email address already exists.', 409);
+    }
+
+    // Determine target role
+    let targetRole = null;
+    if (role_id) {
+      targetRole = await Role.findByPk(role_id);
+    } else if (role) {
+      targetRole = await Role.findOne({ where: { name: role } });
+    }
+
+    if (!targetRole) {
+      targetRole = (await Role.findOne({ where: { name: 'employee' } })) || { id: 2, name: 'employee' };
+    }
+
+    // Role-based restrictions: Only Super Admins / Admins can create Admin accounts; HR cannot create Admin/HR accounts
+    const requesterRoleId = req.user?.role_id;
+    const requesterRole = String(req.user?.role || '').toLowerCase();
+    const isSuperAdmin = requesterRoleId === 3 || requesterRole === 'admin' || requesterRole === 'super_admin';
+    const isHR = requesterRoleId === 1 || requesterRole === 'hr_admin';
+
+    if (targetRole.name === 'admin' && !isSuperAdmin) {
+      return errorResponse(res, 'Forbidden: Only Super Administrators can create Admin accounts.', 403);
+    }
+
+    if ((targetRole.name === 'hr_admin' || targetRole.name === 'admin') && isHR) {
+      return errorResponse(res, 'Forbidden: HR personnel cannot create Admin or HR accounts.', 403);
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const now = new Date();
+
+    // Check or link Employee record
+    let linkedEmployeeId = employee_id ? parseInt(employee_id, 10) : null;
+    if (!linkedEmployeeId) {
+      const parts = name.trim().split(' ');
+      const fName = parts[0] || 'User';
+      const lName = parts.slice(1).join(' ') || 'Account';
+      const empCount = await Employee.count();
+      const employeeCode = `EMP-${1001 + empCount}`;
+      const attendancePin = Math.floor(1000 + Math.random() * 9000).toString();
+      const rfidCardNumber = `RFID-${98000 + empCount + 1}-X`;
+
+      const newEmp = await Employee.create({
+        employee_code: employeeCode,
+        first_name: fName,
+        last_name: lName,
+        email: cleanEmail,
+        phone: phone || '+1 555 010 0000',
+        department_id: department_id || null,
+        designation_id: designation_id || null,
+        branch_id: branch_id || null,
+        shift_id: shift_id || null,
+        salary: targetRole.name === 'admin' ? 120000.00 : (targetRole.name === 'hr_admin' ? 90000.00 : 75000.00),
+        joining_date: now.toISOString().split('T')[0],
+        rfid_card_number: rfidCardNumber,
+        attendance_pin: attendancePin,
+        status: 'ACTIVE',
+        photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=00B8B0&color=fff`
+      });
+      linkedEmployeeId = newEmp.id;
+    }
+
+    const newUser = await User.create({
+      employee_id: linkedEmployeeId,
+      role_id: targetRole.id,
+      name: name.trim(),
+      email: cleanEmail,
+      password: hashedPassword,
+      role: targetRole.name,
+      status: 'ACTIVE',
+      last_login: null
+    });
+
+    // Audit Log
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Administrator',
+      action: 'CREATE_USER',
+      module: 'USER_ACCESS',
+      description: `Created new ${targetRole.name} user account '${cleanEmail}' (${name})`,
+      ip_address: req.ip || '127.0.0.1'
+    }).catch(() => {});
+
+    return successResponse(
+      res,
+      `New ${targetRole.name} account created successfully`,
+      {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+        role_id: newUser.role_id,
+        status: newUser.status,
+        employee_id: newUser.employee_id
+      },
+      201
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllRoles,
   getAllPermissions,
@@ -476,6 +613,7 @@ module.exports = {
   updateRole,
   deleteRole,
   getAllUsers,
+  createUser,
   getUserAccessDetails,
   updateUserRole,
   updateUserPermissions,

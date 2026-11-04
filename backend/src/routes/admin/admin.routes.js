@@ -219,6 +219,7 @@ router.put('/roles/:id/permissions', checkPermission('permission.assign'), roleP
 
 // 21. User Access Management (Individual Roles & Permission Overrides)
 router.get('/users', checkPermission('user.view'), rolePermissionController.getAllUsers);
+router.post('/users', checkAnyPermission(['user.manage', 'user.create']), rolePermissionController.createUser);
 router.get('/users/:id/access', checkPermission('user.manage'), rolePermissionController.getUserAccessDetails);
 router.put('/users/:id/role', checkAnyPermission(['user.manage', 'user.assign_role']), rolePermissionController.updateUserRole);
 router.put('/users/:id/status', checkAnyPermission(['user.manage', 'user.update', 'user.delete']), rolePermissionController.updateUserStatus);

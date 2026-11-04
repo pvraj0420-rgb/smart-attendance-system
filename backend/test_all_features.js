@@ -1,4 +1,4 @@
-process.env.DB_DIALECT = 'sqlite';
+process.env.DB_DIALECT = 'mysql';
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'smart_attendance_secret_jwt_key_2026';
 

@@ -110,6 +110,73 @@ const syncSystemPermissions = async () => {
   }
 };
 
+const ensureSchemaConsistency = async () => {
+  try {
+    const queryInterface = sequelize.getQueryInterface();
+
+    // 1. Dedicated self-healing for employees.attendance_pin in MySQL
+    try {
+      const [empCols] = await sequelize.query("SHOW COLUMNS FROM `employees` LIKE 'attendance_pin';");
+      if (!empCols || empCols.length === 0) {
+        console.log('🔄 [Schema Self-Healing]: Adding missing `attendance_pin` column to `employees` table...');
+        await sequelize.query("ALTER TABLE `employees` ADD COLUMN `attendance_pin` VARCHAR(10) DEFAULT '1234' AFTER `rfid_card_number`;");
+        console.log('✅ [Schema Self-Healing]: `attendance_pin` column successfully added.');
+      }
+
+      // Ensure any existing rows have a default PIN assigned
+      await sequelize.query("UPDATE `employees` SET `attendance_pin` = '1234' WHERE `attendance_pin` IS NULL OR `attendance_pin` = '';").catch(() => null);
+    } catch (colErr) {
+      console.warn('⚠️ [Schema Self-Healing Notice - attendance_pin]:', colErr.message);
+    }
+
+    // 2. Generic auto-migration: check all Sequelize models against live DB tables
+    const models = sequelize.models;
+    for (const modelName of Object.keys(models)) {
+      try {
+        const model = models[modelName];
+        if (!model || typeof model.getTableName !== 'function') continue;
+        const tableName = model.getTableName();
+
+        let tableDef;
+        try {
+          tableDef = await queryInterface.describeTable(tableName);
+        } catch (describeErr) {
+          continue; // table might not exist yet or describeTable failed
+        }
+        if (!tableDef) continue;
+
+        const rawAttrs = model.rawAttributes;
+        for (const attrKey of Object.keys(rawAttrs)) {
+          const attr = rawAttrs[attrKey];
+          const colName = attr.field || attrKey;
+          if (!tableDef[colName]) {
+            console.log(`🔄 [Schema Self-Healing]: Adding missing column \`${colName}\` to table \`${tableName}\`...`);
+            try {
+              await queryInterface.addColumn(tableName, colName, attr);
+              console.log(`✅ [Schema Self-Healing]: Column \`${colName}\` added to \`${tableName}\`.`);
+            } catch (addColErr) {
+              // Try raw MySQL ALTER query if addColumn throws
+              try {
+                let sqlType = 'VARCHAR(255) NULL';
+                if (attr.type?.key === 'STRING') sqlType = `VARCHAR(${attr.type.options?.length || 255}) DEFAULT '${attr.defaultValue !== undefined ? attr.defaultValue : ''}'`;
+                else if (attr.type?.key === 'INTEGER') sqlType = `INT DEFAULT ${attr.defaultValue !== undefined ? attr.defaultValue : 'NULL'}`;
+                else if (attr.type?.key === 'TEXT') sqlType = 'TEXT NULL';
+                else if (attr.type?.key === 'DATE') sqlType = 'DATETIME NULL';
+                else if (attr.type?.key === 'BOOLEAN') sqlType = 'TINYINT(1) DEFAULT 0';
+
+                await sequelize.query(`ALTER TABLE \`${tableName}\` ADD COLUMN \`${colName}\` ${sqlType};`);
+                console.log(`✅ [Schema Self-Healing Fallback]: Column \`${colName}\` added to \`${tableName}\`.`);
+              } catch (rawAlterErr) {}
+            }
+          }
+        }
+      } catch (modelLoopErr) {}
+    }
+  } catch (error) {
+    console.error('⚠️ [Schema Consistency Check Notice]:', error.message);
+  }
+};
+
 const initDatabase = async () => {
   try {
     // Authenticate & Sync models
@@ -117,6 +184,9 @@ const initDatabase = async () => {
     console.log('✅ Sequelize Database connected successfully.');
     await sequelize.sync();
     console.log('✅ All Sequelize Models synced.');
+
+    // Ensure all tables and columns are self-healed and consistent
+    await ensureSchemaConsistency();
 
     // Always ensure permission registry & default role permissions are synchronized
     await syncSystemPermissions();

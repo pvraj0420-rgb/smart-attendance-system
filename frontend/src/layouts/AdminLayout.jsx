@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { useSidebar } from '../context/SidebarContext';
 import Sidebar from '../components/layout/Sidebar';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
@@ -16,6 +17,7 @@ const AdminLayout = () => {
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, logout } = useContext(AuthContext);
+  const { isCollapsed, toggleCollapse } = useSidebar();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -60,10 +62,16 @@ const AdminLayout = () => {
         onClose={() => setMobileSidebarOpen(false)}
         onOpenHelp={() => setAiChatOpen(true)}
         onLogout={handleLogout}
+        isCollapsed={isCollapsed}
+        onToggleCollapse={toggleCollapse}
       />
 
       {/* Main Content Area */}
-      <div className="lg:pl-60 flex flex-col min-h-screen">
+      <div
+        className={`${
+          isCollapsed ? 'lg:pl-20' : 'lg:pl-60'
+        } flex flex-col min-h-screen transition-all duration-300 ease-in-out`}
+      >
         {/* Top Header */}
         <Header
           onToggleSidebar={() => setMobileSidebarOpen(!mobileSidebarOpen)}
@@ -94,7 +102,7 @@ const AdminLayout = () => {
       {/* Floating AI Assistant Trigger */}
       <button
         onClick={() => setAiChatOpen(true)}
-        className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center"
+        className="fixed bottom-20 lg:bottom-12 right-6 lg:right-8 z-40 w-12 h-12 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center focus:outline-none"
         title="Open Smart Attendance AI Assistant"
       >
         <Bot size={22} />

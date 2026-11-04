@@ -156,7 +156,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
         className={`fixed z-50 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl transition-all duration-300 ease-out overflow-hidden ${
           isExpanded
             ? 'inset-3 sm:inset-10 max-w-4xl max-h-[88vh] m-auto rounded-3xl'
-            : 'bottom-0 right-0 sm:bottom-6 sm:right-6 w-full sm:w-[460px] h-[92vh] sm:h-[620px] max-h-[92vh] sm:rounded-3xl rounded-t-3xl'
+            : 'bottom-0 right-0 sm:bottom-12 sm:right-8 w-full sm:w-[460px] h-[92vh] sm:h-[620px] max-h-[92vh] sm:rounded-3xl rounded-t-3xl'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
