@@ -22,7 +22,7 @@ const checkIn = async (req, res, next) => {
       return errorResponse(res, 'Employee ID is required', 400);
     }
     const method = req.body.attendance_method || req.body.method || 'manual';
-    const { latitude, longitude, qr_token, rfid_card } = req.body;
+    const { latitude, longitude, qr_token, rfid_card, pin, status, requested_status } = req.body;
 
     const result = await attendanceService.checkIn({
       employeeId,
@@ -31,6 +31,8 @@ const checkIn = async (req, res, next) => {
       longitude,
       qrToken: qr_token,
       rfidCard: rfid_card,
+      pin,
+      requestedStatus: status || requested_status,
       userAgent: req.headers['user-agent'] || 'Web Browser',
       userId: req.user?.id
     });
@@ -63,13 +65,14 @@ const checkOut = async (req, res, next) => {
       return errorResponse(res, 'Employee ID is required', 400);
     }
     const method = req.body.attendance_method || req.body.method || 'manual';
-    const { latitude, longitude } = req.body;
+    const { latitude, longitude, pin } = req.body;
 
     const result = await attendanceService.checkOut({
       employeeId,
       method,
       latitude,
       longitude,
+      pin,
       userAgent: req.headers['user-agent'] || 'Web Browser',
       userId: req.user?.id
     });

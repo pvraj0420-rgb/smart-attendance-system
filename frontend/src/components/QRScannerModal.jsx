@@ -1,155 +1,194 @@
 import React, { useState, useEffect } from 'react';
-import { QrCode, Camera, X, CheckCircle2, RefreshCw, Zap, KeyRound } from 'lucide-react';
+import {
+  QrCode,
+  X,
+  RefreshCw,
+  Building2,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 import api from '../services/api';
 
 const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
-  const [scanning, setScanning] = useState(true);
-  const [scannedData, setScannedData] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState('');
+  const [qrImage, setQrImage] = useState('');
   const [branchName, setBranchName] = useState('Office Branch');
   const [manualToken, setManualToken] = useState('');
-  const [flashlight, setFlashlight] = useState(false);
+  const [punching, setPunching] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   const fetchActiveQR = async () => {
-    setScanning(true);
+    setLoading(true);
+    setFeedback(null);
     try {
       const res = await api.get('/qr/active');
-      const activeList = Array.isArray(res.data?.data) ? res.data.data : [];
-      if (activeList.length > 0) {
-        const active = activeList[0];
-        setScannedData(active.token);
-        setManualToken(active.token);
-        if (active.branch?.name) {
-          setBranchName(active.branch.name);
+      const list = Array.isArray(res.data?.data) ? res.data.data : [];
+      if (list.length > 0) {
+        const item = list[0];
+        setToken(item.token || '');
+        setManualToken(item.token || '');
+        if (item.qr_image) {
+          setQrImage(item.qr_image);
         }
-        setScanning(false);
-      } else {
-        setScanning(false);
+        if (item.branch?.name) {
+          setBranchName(item.branch.name);
+        }
       }
     } catch (err) {
-      setScanning(false);
+      console.error('Failed to fetch active QR token', err);
+      setFeedback({ error: true, text: 'Unable to reach QR service. Please try again.' });
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     if (isOpen) {
-      setScannedData('');
+      setToken('');
       setManualToken('');
+      setQrImage('');
+      setFeedback(null);
       fetchActiveQR();
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleConfirm = () => {
-    const finalToken = scannedData || manualToken;
-    if (finalToken.trim()) {
-      onScanSuccess(finalToken.trim());
+  const handlePunch = async (overrideToken) => {
+    const finalToken = overrideToken || manualToken || token;
+    if (!finalToken.trim()) return;
+
+    setPunching(true);
+    try {
+      await onScanSuccess(finalToken.trim());
       onClose();
+    } catch (err) {
+      setFeedback({ error: true, text: err?.message || 'QR Punch failed' });
+    } finally {
+      setPunching(false);
     }
   };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="modal-card"
+        className="modal-card max-w-md w-full"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: '440px' }}
       >
+        {/* Header */}
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Camera size={20} color="var(--primary)" />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Scan Office QR Code</h3>
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <QrCode size={18} />
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-extrabold text-[#082B40] dark:text-white leading-tight">
+                Office Attendance QR Scanner
+              </h3>
+              <p className="text-[11px] text-[#53758A] dark:text-[#A9C4D5]">
+                Scan office screen or punch with live dynamic token
+              </p>
+            </div>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
             <X size={18} />
           </button>
         </div>
 
-        <div className="modal-body" style={{ textAlign: 'center', padding: '24px 16px' }}>
-          {/* Scanner Viewfinder Box */}
-          <div className="qr-scanner-frame">
-            <div className={`qr-laser-line ${scanning ? 'animating' : ''}`}></div>
+        {/* Body */}
+        <div className="modal-body text-center p-6 space-y-4">
+          {/* Branch indicator */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#0B3047] text-xs font-semibold text-[#082B40] dark:text-white border border-[#D2E4EE] dark:border-[#24566B]">
+            <Building2 size={13} className="text-[#00B8B0]" />
+            <span>Active Terminal: <strong>{branchName}</strong></span>
+          </div>
+
+          {/* Viewfinder / QR Display Area */}
+          <div className="qr-scanner-frame relative mx-auto my-2 w-[260px] h-[260px] bg-slate-900/95 rounded-2xl flex items-center justify-center overflow-hidden border-2 border-emerald-500/40 shadow-inner">
+            <div className="qr-laser-line animating"></div>
             <div className="scanner-corners corner-tl"></div>
             <div className="scanner-corners corner-tr"></div>
             <div className="scanner-corners corner-bl"></div>
             <div className="scanner-corners corner-br"></div>
 
-            <div className="scanner-inner-content">
-              {scanning ? (
-                <div>
-                  <QrCode size={90} className="qr-pulse-icon" />
-                  <p style={{ marginTop: '12px', fontSize: '0.82rem', color: '#94a3b8' }}>
-                    Scanning camera / fetching active QR code...
-                  </p>
+            <div className="p-3 text-center flex flex-col items-center justify-center z-10 w-full h-full">
+              {loading ? (
+                <div className="flex flex-col items-center gap-2 text-slate-300">
+                  <RefreshCw size={36} className="animate-spin text-emerald-400" />
+                  <span className="text-xs font-semibold mt-2">Loading Daily QR Code...</span>
                 </div>
-              ) : scannedData ? (
-                <div style={{ animation: 'popIn 0.3s ease-out' }}>
-                  <CheckCircle2 size={72} color="#10b981" />
-                  <h4 style={{ color: '#10b981', marginTop: '10px' }}>QR Verified!</h4>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                    Branch: {branchName}
-                  </span>
+              ) : qrImage ? (
+                <div className="flex flex-col items-center">
+                  <img
+                    src={qrImage}
+                    alt="Active Office QR Code"
+                    className="w-44 h-44 object-contain rounded-xl bg-white p-2 shadow-lg"
+                  />
+                  <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                    <ShieldCheck size={13} />
+                    <span>Live Dynamic QR Valid</span>
+                  </div>
                 </div>
               ) : (
-                <div>
-                  <KeyRound size={72} color="#94a3b8" />
-                  <p style={{ marginTop: '10px', fontSize: '0.82rem', color: '#64748b' }}>
-                    Enter or paste office QR token below
-                  </p>
+                <div className="flex flex-col items-center gap-2 text-slate-300">
+                  <QrCode size={52} className="text-emerald-400 animate-pulse" />
+                  <span className="text-xs font-semibold">Active Token Ready</span>
+                  <span className="text-[10px] text-slate-400 px-2 font-mono truncate max-w-[200px]">
+                    {token || 'OFFICE-AHMEDABAD-LIVE-QR'}
+                  </span>
                 </div>
               )}
             </div>
           </div>
 
-          <div style={{ marginTop: '16px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-              QR Token Code
-            </label>
+          {/* Token Code Display / Manual Input */}
+          <div className="text-left space-y-1.5 pt-1">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-[#53758A] dark:text-[#A9C4D5] uppercase tracking-wider">
+                Office Token String
+              </label>
+              <button
+                type="button"
+                onClick={fetchActiveQR}
+                className="text-[11px] font-semibold text-[#00B8B0] hover:underline flex items-center gap-1"
+              >
+                <RefreshCw size={11} /> Refresh Token
+              </button>
+            </div>
             <input
               type="text"
-              className="form-input"
-              style={{ marginTop: '4px', textAlign: 'center', letterSpacing: '0.5px', fontSize: '0.85rem' }}
-              placeholder="Paste or enter QR token..."
               value={manualToken}
-              onChange={(e) => {
-                setManualToken(e.target.value);
-                setScannedData(e.target.value);
-              }}
+              onChange={(e) => setManualToken(e.target.value)}
+              placeholder="Paste or enter office QR token..."
+              className="form-input text-center font-mono text-xs font-bold"
             />
           </div>
 
-          <div
-            style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '14px' }}
-          >
-            <button
-              className="btn-pill-secondary"
-              onClick={() => setFlashlight(!flashlight)}
-              style={{ background: flashlight ? '#fef08a' : 'var(--bg-input)' }}
-            >
-              <Zap size={14} color={flashlight ? '#ca8a04' : '#64748b'} /> Flashlight
-            </button>
-            <button
-              className="btn-pill-secondary"
-              onClick={fetchActiveQR}
-            >
-              <RefreshCw size={14} /> Refresh QR
-            </button>
-          </div>
+          {feedback && (
+            <p className="text-xs font-semibold text-rose-500">
+              {feedback.text}
+            </p>
+          )}
         </div>
 
-        <div
-          className="modal-footer"
-          style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}
-        >
-          <button className="btn-secondary" onClick={onClose}>
+        {/* Footer */}
+        <div className="modal-footer flex items-center justify-between p-4 bg-slate-50 dark:bg-[#061B2C] border-t border-[#D2E4EE] dark:border-[#24566B]">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onClose}
+          >
             Cancel
           </button>
           <button
-            className="btn-primary"
-            disabled={scanning || (!scannedData && !manualToken.trim())}
-            onClick={handleConfirm}
+            type="button"
+            disabled={loading || punching || (!manualToken && !token)}
+            onClick={() => handlePunch()}
+            className="btn-primary flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
           >
-            Confirm & Punch
+            <Zap size={15} />
+            <span>{punching ? 'Recording Punch...' : 'Scan & Punch Now'}</span>
           </button>
         </div>
       </div>

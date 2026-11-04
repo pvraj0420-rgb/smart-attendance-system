@@ -13,6 +13,7 @@ import {
   Coffee,
   Check,
   Download,
+  KeyRound,
 } from 'lucide-react';
 import { getMyAttendanceHistory, clockIn, clockOut } from '../../services/employee/employeeService';
 import { useAuth } from '../../context/AuthContext';
@@ -24,11 +25,14 @@ const Attendance = () => {
   const { user } = useAuth();
   const [history, setHistory] = useState([]);
   const [pin, setPin] = useState('');
-  const [gpsModalOpen, setGpsModalOpen] = useState(false);
-  const [qrModalOpen, setQrModalOpen] = useState(false);
-  const [rfidModalOpen, setRfidModalOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState(null); // 'gps' | 'qr' | 'rfid' | null
   const [actionLoading, setActionLoading] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
+
+  const employeePin = user?.employee?.attendance_pin || '1234';
+  const assignedRfid = user?.employee?.rfid_card_number || 'RFID-98472-X';
+  const employeeName = user?.name || `${user?.employee?.first_name || 'Alex'} ${user?.employee?.last_name || 'Rivera'}`;
+  const employeeCode = user?.employee?.employee_code || 'EMP-1002';
 
   const fetchHistory = async () => {
     try {
@@ -72,12 +76,14 @@ const Attendance = () => {
     if (actionLoading) return;
     setActionLoading(true);
 
+    const punchPin = pin || employeePin || '1234';
+
     try {
       if (actionType === 'CHECK_IN') {
-        const res = await clockIn({ attendance_method: 'PIN_KEYPAD', pin: pin || '1234' });
+        const res = await clockIn({ attendance_method: 'PIN_KEYPAD', pin: punchPin });
         showNotification(res?.message || 'Check In registered successfully!');
       } else if (actionType === 'CHECK_OUT') {
-        const res = await clockOut({ attendance_method: 'PIN_KEYPAD', pin: pin || '1234' });
+        const res = await clockOut({ attendance_method: 'PIN_KEYPAD', pin: punchPin });
         showNotification(res?.message || 'Check Out registered successfully!');
       } else if (actionType === 'BREAK') {
         showNotification('Break recorded successfully!');
@@ -174,8 +180,24 @@ const Attendance = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center max-w-4xl mx-auto">
           {/* LEFT: PIN Display & 3x4 Keypad */}
           <div className="md:col-span-7 flex flex-col items-center">
+            {/* Quick Fill Assigned PIN banner */}
+            <div className="flex items-center justify-between p-2.5 mb-2 rounded-xl bg-teal-50/80 dark:bg-[#0B3047] border border-teal-200 dark:border-[#24566B] text-xs font-semibold text-[#082B40] dark:text-white w-full max-w-[280px]">
+              <div className="flex items-center gap-2">
+                <KeyRound size={15} className="text-[#00B8B0]" />
+                <span className="text-[11px]">Your PIN: <strong className="font-mono text-xs tracking-widest text-[#00B8B0]">{employeePin}</strong></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPin(employeePin)}
+                className="px-2 py-0.5 text-[10px] font-bold rounded-lg bg-[#00B8B0] hover:bg-[#009e97] text-white transition shadow-xs"
+                title="Auto-fill your PIN into keypad"
+              >
+                Quick Fill
+              </button>
+            </div>
+
             {/* PIN Display Dots */}
-            <div className="flex items-center justify-center gap-4 py-4 mb-4">
+            <div className="flex items-center justify-center gap-4 py-3 mb-2">
               {[0, 1, 2, 3].map((idx) => {
                 const filled = pin.length > idx;
                 return (
@@ -287,25 +309,31 @@ const Attendance = () => {
               </div>
             </button>
 
+            {/* Assigned RFID Info Badge */}
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0B3047] border border-[#D2E4EE] dark:border-[#24566B] text-[11px] font-semibold text-[#53758A] dark:text-[#A9C4D5] flex items-center justify-between">
+              <span>Assigned RFID Badge:</span>
+              <span className="font-mono font-bold text-[#082B40] dark:text-white bg-white dark:bg-[#082B40] px-2 py-0.5 rounded border border-[#D2E4EE] dark:border-[#24566B]">{assignedRfid}</span>
+            </div>
+
             {/* Alternative Punch Controls */}
-            <div className="pt-2 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center justify-between gap-2 text-xs">
               <button
                 type="button"
-                onClick={() => setGpsModalOpen(true)}
+                onClick={() => setActiveModal('gps')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#00B8B0]/10 text-[#00B8B0] dark:text-[#19D8E5] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
                 <MapPin size={13} /> GPS
               </button>
               <button
                 type="button"
-                onClick={() => setQrModalOpen(true)}
+                onClick={() => setActiveModal('qr')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#10B981]/10 text-[#10B981] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
                 <QrCode size={13} /> QR
               </button>
               <button
                 type="button"
-                onClick={() => setRfidModalOpen(true)}
+                onClick={() => setActiveModal('rfid')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#8B5CF6]/10 text-[#8B5CF6] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
                 <Radio size={13} /> RFID
@@ -400,22 +428,24 @@ const Attendance = () => {
       </div>
 
       <GPSGeofenceModal
-        isOpen={gpsModalOpen}
-        onClose={() => setGpsModalOpen(false)}
+        isOpen={activeModal === 'gps'}
+        onClose={() => setActiveModal(null)}
         branchData={user?.employee?.branch}
         onPunchSuccess={handlePunchSuccess}
       />
       <QRScannerModal
-        isOpen={qrModalOpen}
-        onClose={() => setQrModalOpen(false)}
+        isOpen={activeModal === 'qr'}
+        onClose={() => setActiveModal(null)}
         onScanSuccess={(token) =>
           handlePunchSuccess({ qr_token: token, attendance_method: 'QR_CODE' })
         }
       />
       <RFIDCardModal
-        isOpen={rfidModalOpen}
-        onClose={() => setRfidModalOpen(false)}
-        assignedCardNumber={user?.employee?.rfid_card_number}
+        isOpen={activeModal === 'rfid'}
+        onClose={() => setActiveModal(null)}
+        assignedCardNumber={assignedRfid}
+        employeeName={employeeName}
+        employeeCode={employeeCode}
         onPunchSuccess={handlePunchSuccess}
       />
     </div>

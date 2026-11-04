@@ -9,7 +9,8 @@ const {
   Branch,
   Shift,
   LoginLog,
-  AuditLog
+  AuditLog,
+  RFIDCard
 } = require('../models');
 const permissionService = require('../services/permissionService');
 const { successResponse, errorResponse } = require('../utils/response');
@@ -200,9 +201,11 @@ const register = async (req, res, next) => {
       desId = defaultDesig ? defaultDesig.id : 1;
     }
 
-    // Auto-generate employee code
+    // Auto-generate employee code, attendance PIN, and RFID badge
     const empCount = await Employee.count();
     const employeeCode = `EMP-${1001 + empCount}`;
+    const attendancePin = req.body.attendance_pin || '1234';
+    const rfidCardNumber = req.body.rfid_card_number || `RFID-${98000 + empCount + 1}-X`;
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const now = new Date();
@@ -220,9 +223,19 @@ const register = async (req, res, next) => {
       shift_id: shId,
       salary: normalizedRole === 'hr_admin' ? 90000.00 : 75000.00,
       joining_date: now.toISOString().split('T')[0],
+      rfid_card_number: rfidCardNumber,
+      attendance_pin: attendancePin,
       status: 'ACTIVE',
       photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=2563eb&color=fff`
     });
+
+    // Auto-provision RFID Card record in database
+    await RFIDCard.create({
+      employee_id: employee.id,
+      card_uid: rfidCardNumber,
+      status: 'ACTIVE',
+      assigned_at: now
+    }).catch(() => null);
 
     // Create User record
     const user = await User.create({
@@ -342,6 +355,8 @@ const googleAuth = async (req, res, next) => {
 
       const empCount = await Employee.count();
       const employeeCode = `EMP-${1001 + empCount}`;
+      const attendancePin = '1234';
+      const rfidCardNumber = `RFID-${98000 + empCount + 1}-X`;
       const randomPassword = await bcrypt.hash(`google_${googleId || Date.now()}`, 10);
       const now = new Date();
 
@@ -357,9 +372,19 @@ const googleAuth = async (req, res, next) => {
         shift_id: defaultShift ? defaultShift.id : 1,
         salary: normalizedRole === 'hr_admin' ? 90000.00 : 75000.00,
         joining_date: now.toISOString().split('T')[0],
+        rfid_card_number: rfidCardNumber,
+        attendance_pin: attendancePin,
         status: 'ACTIVE',
         photo: photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=2563eb&color=fff`
       });
+
+      // Auto-provision RFID Card record in database
+      await RFIDCard.create({
+        employee_id: employee.id,
+        card_uid: rfidCardNumber,
+        status: 'ACTIVE',
+        assigned_at: now
+      }).catch(() => null);
 
       user = await User.create({
         employee_id: employee.id,
