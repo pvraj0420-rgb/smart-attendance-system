@@ -485,3 +485,4 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 };
 
 export default TermsPrivacyPolicy;
+

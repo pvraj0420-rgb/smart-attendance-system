@@ -152,7 +152,7 @@ const Register = () => {
   };
 
   return (
-    <div className="corporate-auth-root min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-[#061B2C] py-8 sm:py-12">
+    <div className="corporate-auth-root min-h-screen w-full flex items-center justify-center p-3 sm:p-6 lg:p-8 relative overflow-hidden bg-[#061B2C] py-6 sm:py-10">
       {/* Background Decorative Gradient Orbs */}
       <div className="absolute top-1/6 left-1/5 w-[500px] h-[500px] bg-[#00B8B0]/10 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-1/6 right-1/5 w-[550px] h-[550px] bg-[#19D8E5]/10 rounded-full blur-[150px] pointer-events-none" />
@@ -165,14 +165,14 @@ const Register = () => {
         </div>
 
         {/* Right Section: Option 6 Clean Corporate Registration Form Card */}
-        <div className="md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-[#082B40] max-h-[92vh] overflow-y-auto">
+        <div className="md:col-span-7 p-5 sm:p-7 lg:p-8 flex flex-col justify-start bg-[#082B40] max-h-[92vh] overflow-y-auto">
           {/* Card Top Branding (visible on small screens / mobile) */}
-          <div className="md:hidden mb-5 flex justify-center pb-3 border-b border-[#24566B]/50">
+          <div className="md:hidden mb-4 flex justify-center pb-3 border-b border-[#24566B]/50">
             <CorporateShieldLogo size="md" />
           </div>
 
           {/* Form Header */}
-          <div className="mb-5">
+          <div className="mb-4">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-tight">
               Create Account
             </h2>
@@ -182,10 +182,10 @@ const Register = () => {
           </div>
 
           {/* Role Switcher Tabs (Employee / HR / Admin) */}
-          <div className="grid grid-cols-3 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1 border border-[#24566B]">
+          <div className="grid grid-cols-3 p-1.5 bg-[#0B3047] rounded-xl mb-4 gap-1.5 border border-[#24566B]">
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 role === 'EMPLOYEE'
                   ? 'corporate-tab-active font-extrabold'
                   : 'corporate-tab-inactive'
@@ -200,7 +200,7 @@ const Register = () => {
             </button>
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 role === 'HR'
                   ? 'corporate-tab-active font-extrabold'
                   : 'corporate-tab-inactive'
@@ -215,7 +215,7 @@ const Register = () => {
             </button>
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 ${
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer ${
                 role === 'ADMIN'
                   ? 'corporate-tab-active font-extrabold'
                   : 'corporate-tab-inactive'
@@ -232,14 +232,14 @@ const Register = () => {
 
           {/* Error Alert Box */}
           {error && (
-            <div className="bg-[#F87171]/15 border border-[#F87171]/40 text-[#F87171] px-4 py-2.5 rounded-xl text-xs font-medium mb-4 flex items-center gap-2.5 animate-pop-in">
+            <div className="bg-[#F87171]/15 border border-[#F87171]/40 text-[#F87171] px-4 py-2 rounded-xl text-xs font-medium mb-3 flex items-center gap-2.5 animate-pop-in">
               <AlertCircle size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Registration Form: Two Fields Per Row */}
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
               {/* Row 1, Col 1: First Name */}
               <div>
@@ -255,7 +255,7 @@ const Register = () => {
                     placeholder="e.g. Alex"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
@@ -275,7 +275,7 @@ const Register = () => {
                     placeholder="e.g. Rivera"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
@@ -295,7 +295,7 @@ const Register = () => {
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
@@ -315,7 +315,7 @@ const Register = () => {
                     placeholder="+1 555 019 9000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="corporate-input w-full pl-9 pr-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-9 pr-3 py-2 text-xs rounded-xl"
                   />
                 </div>
               </div>
@@ -330,7 +330,7 @@ const Register = () => {
                   <select
                     value={departmentId}
                     onChange={(e) => setDepartmentId(e.target.value)}
-                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-select w-full px-3 py-2 text-xs rounded-xl"
                   >
                     {meta.departments.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -351,7 +351,7 @@ const Register = () => {
                   <select
                     value={branchId}
                     onChange={(e) => setBranchId(e.target.value)}
-                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-select w-full px-3 py-2 text-xs rounded-xl"
                   >
                     {meta.branches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -372,7 +372,7 @@ const Register = () => {
                   <select
                     value={shiftId}
                     onChange={(e) => setShiftId(e.target.value)}
-                    className="corporate-select w-full px-3 py-2.5 text-xs rounded-xl"
+                    className="corporate-select w-full px-3 py-2 text-xs rounded-xl"
                   >
                     {meta.shifts.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -397,7 +397,7 @@ const Register = () => {
                     placeholder="Min 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-10 pr-10 py-2 text-xs rounded-xl"
                     required
                   />
                   <button
@@ -425,7 +425,7 @@ const Register = () => {
                     placeholder="Re-enter password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="corporate-input w-full pl-10 pr-10 py-2.5 text-xs rounded-xl"
+                    className="corporate-input w-full pl-10 pr-10 py-2 text-xs rounded-xl"
                     required
                   />
                 </div>
@@ -452,7 +452,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="corporate-btn-primary w-full mt-2 py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 tracking-wide font-bold"
+              className="corporate-btn-primary w-full mt-1.5 py-2.5 sm:py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 tracking-wide font-bold"
             >
               {loading ? (
                 <>
@@ -469,7 +469,7 @@ const Register = () => {
           </form>
 
           {/* Divider */}
-          <div className="flex items-center my-3.5 text-xs text-[#6A8EAA]">
+          <div className="flex items-center my-3 text-xs text-[#6A8EAA]">
             <div className="flex-1 border-t border-[#24566B]/60"></div>
             <span className="px-3 font-semibold uppercase text-[10px] tracking-wider text-[#A9C4D5]">
               Or continue with
@@ -482,7 +482,7 @@ const Register = () => {
             type="button"
             onClick={handleGoogleSignUp}
             disabled={googleLoading}
-            className="corporate-btn-secondary w-full py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2.5"
+            className="corporate-btn-secondary w-full py-2 px-4 rounded-xl text-xs flex items-center justify-center gap-2.5"
           >
             {googleLoading ? (
               <>
@@ -498,7 +498,7 @@ const Register = () => {
           </button>
 
           {/* Navigation link to Login */}
-          <div className="mt-4 pt-3.5 border-t border-[#24566B]/50 text-center text-xs text-[#A9C4D5]">
+          <div className="mt-3 pt-2.5 border-t border-[#24566B]/50 text-center text-xs text-[#A9C4D5]">
             Already have an account?{' '}
             <Link to="/login" className="font-bold text-[#19D8E5] hover:text-[#00B8B0] hover:underline transition-colors ml-1">
               Sign In here
