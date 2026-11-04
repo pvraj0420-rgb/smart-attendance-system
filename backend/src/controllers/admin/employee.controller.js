@@ -5,7 +5,8 @@ const {
   Branch,
   Shift,
   EmployeeDocument,
-  AuditLog
+  AuditLog,
+  RFIDCard
 } = require('../../models');
 const permissionService = require('../../services/permissionService');
 const { successResponse, errorResponse } = require('../../utils/response');
@@ -47,6 +48,7 @@ const getAllEmployees = async (req, res, next) => {
       emergency_contact: emp.emergency_contact,
       avatar: emp.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.first_name + ' ' + emp.last_name)}&background=2563eb&color=fff`,
       rfid_card_number: emp.rfid_card_number,
+      attendance_pin: emp.attendance_pin || '1234',
       status: emp.status
     }));
 
@@ -113,6 +115,9 @@ const createEmployee = async (req, res, next) => {
     const count = await Employee.count();
     const employee_code = `EMP-${String(count + 1).padStart(3, '0')}`;
 
+    const rfidCardNumber = req.body.rfid_card_number || `RFID-${Math.floor(1000 + Math.random() * 9000)}-X`;
+    const attendancePin = req.body.attendance_pin || '1234';
+
     const newEmp = await Employee.create({
       employee_code,
       first_name,
@@ -128,9 +133,17 @@ const createEmployee = async (req, res, next) => {
       employment_type: employment_type || 'Full-Time',
       emergency_contact: emergency_contact || null,
       photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(first_name + ' ' + last_name)}&background=2563eb&color=fff`,
-      rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
+      rfid_card_number: rfidCardNumber,
+      attendance_pin: attendancePin,
       status: 'ACTIVE'
     });
+
+    await RFIDCard.create({
+      employee_id: newEmp.id,
+      card_uid: rfidCardNumber,
+      status: 'ACTIVE',
+      assigned_at: new Date()
+    }).catch(() => null);
 
     // Log action
     await AuditLog.create({

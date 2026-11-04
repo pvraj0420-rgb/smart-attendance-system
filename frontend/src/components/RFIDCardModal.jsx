@@ -1,8 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, Radio, CheckCircle2, X } from 'lucide-react';
+import {
+  Radio,
+  CheckCircle2,
+  X,
+  Wifi,
+  Cpu,
+  User,
+  ShieldCheck,
+  CreditCard,
+} from 'lucide-react';
 
-const RFIDCardModal = ({ isOpen, onClose, onPunchSuccess, assignedCardNumber = '' }) => {
-  const [cardNumber, setCardNumber] = useState(assignedCardNumber || '');
+const RFIDCardModal = ({
+  isOpen,
+  onClose,
+  onPunchSuccess,
+  assignedCardNumber = '',
+  employeeName = 'Employee',
+  employeeCode = 'EMP-1002',
+}) => {
+  const [cardNumber, setCardNumber] = useState(assignedCardNumber || 'RFID-98472-X');
   const [tapping, setTapping] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -15,89 +31,166 @@ const RFIDCardModal = ({ isOpen, onClose, onPunchSuccess, assignedCardNumber = '
   if (!isOpen) return null;
 
   const handleTap = () => {
-    if (!cardNumber.trim()) return;
+    const finalCard = cardNumber.trim() || assignedCardNumber || 'RFID-98472-X';
+    if (!finalCard) return;
+
     setTapping(true);
     setTimeout(() => {
       setTapping(false);
       setSuccess(true);
       setTimeout(() => {
-        onPunchSuccess({ rfid_card: cardNumber.trim(), method: 'RFID' });
+        onPunchSuccess({
+          rfid_card: finalCard,
+          attendance_method: 'RFID',
+          method: 'RFID',
+        });
         onClose();
         setSuccess(false);
-      }, 1000);
-    }, 1200);
+      }, 900);
+    }, 1100);
   };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="modal-card"
+        className="modal-card max-w-md w-full"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: '420px' }}
       >
+        {/* Header */}
         <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Radio size={20} color="var(--primary)" />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>RFID Badge Clock-In</h3>
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              <Radio size={18} />
+            </div>
+            <div>
+              <h3 className="text-sm sm:text-base font-extrabold text-[#082B40] dark:text-white leading-tight">
+                Contactless RFID Badge Punch
+              </h3>
+              <p className="text-[11px] text-[#53758A] dark:text-[#A9C4D5]">
+                Tap your NFC smart badge to register attendance
+              </p>
+            </div>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
             <X size={18} />
           </button>
         </div>
 
-        <div className="modal-body" style={{ textAlign: 'center', padding: '24px 16px' }}>
-          {/* Animated RFID Reader Pad */}
+        {/* Body */}
+        <div className="modal-body text-center p-6 space-y-5">
+          {/* Corporate RFID Badge Visual */}
           <div
-            className={`rfid-pad ${tapping ? 'tapping' : ''}`}
+            className={`rfid-pad relative cursor-pointer select-none mx-auto ${
+              tapping ? 'tapping scale-102 transition-all' : ''
+            }`}
             onClick={handleTap}
-            style={{ cursor: cardNumber.trim() ? 'pointer' : 'default' }}
+            title="Click badge to tap and punch"
           >
-            <div className="rfid-card-visual">
-              <CreditCard size={44} color="#ffffff" />
-              <div
-                style={{ color: 'white', marginTop: '8px', fontSize: '0.85rem', fontWeight: 700 }}
-              >
-                {cardNumber.trim() || 'NO BADGE ASSIGNED'}
+            <div className="rfid-card-visual relative w-full max-w-[340px] h-[205px] rounded-2xl mx-auto p-5 text-left text-white overflow-hidden shadow-2xl transition-all duration-300 hover:shadow-cyan-500/20 hover:-translate-y-1 bg-gradient-to-br from-[#0B2545] via-[#134074] to-[#00B8B0]">
+              {/* Background watermark icon */}
+              <Radio
+                size={140}
+                className="absolute -right-6 -bottom-6 text-white/5 pointer-events-none"
+              />
+
+              {/* Card Header */}
+              <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={16} className="text-[#00B8B0]" />
+                  <span className="text-[10px] font-extrabold tracking-widest text-white/90 uppercase">
+                    Smart HRM Security
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-teal-200">
+                  <Wifi size={16} className="rotate-90 animate-pulse" />
+                  <span className="text-[9px] font-bold tracking-wider">NFC READY</span>
+                </div>
               </div>
-              <div style={{ color: '#93c5fd', fontSize: '0.7rem' }}>SMART HRM NFC BADGE</div>
+
+              {/* Smart Chip & Card UID */}
+              <div className="flex items-center justify-between mt-3">
+                {/* Gold Microchip visual */}
+                <div className="w-11 h-9 rounded-md bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-500 border border-amber-600/40 p-1 flex items-center justify-center shadow-inner">
+                  <Cpu size={20} className="text-amber-900/70" />
+                </div>
+                <div className="text-right">
+                  <span className="text-[9px] uppercase tracking-wider text-teal-100 font-semibold block">
+                    Access UID
+                  </span>
+                  <span className="font-mono text-xs sm:text-sm font-extrabold tracking-widest text-white drop-shadow">
+                    {cardNumber || 'RFID-98472-X'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Employee Details */}
+              <div className="mt-4 flex items-end justify-between">
+                <div>
+                  <div className="text-[10px] uppercase text-cyan-200 font-semibold tracking-wider">
+                    Cardholder Name
+                  </div>
+                  <div className="text-sm font-black tracking-tight text-white flex items-center gap-1.5 truncate max-w-[190px]">
+                    <User size={13} className="text-teal-300 shrink-0" />
+                    <span>{employeeName}</span>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span className="inline-block px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[9px] font-bold text-emerald-200 uppercase tracking-wider">
+                    {employeeCode}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="rfid-pulse-wave"></div>
+
+            {/* Ripple Pulse wave animation */}
+            <div className={`rfid-pulse-wave ${tapping ? 'active' : ''}`}></div>
           </div>
 
-          <div style={{ marginTop: '16px', textAlign: 'left' }}>
-            <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-              RFID Badge Number
+          {/* Badge Number Field */}
+          <div className="text-left space-y-1.5">
+            <label className="text-[11px] font-bold text-[#53758A] dark:text-[#A9C4D5] uppercase tracking-wider">
+              Assigned RFID Badge Number
             </label>
             <input
               type="text"
-              className="form-input"
-              style={{ marginTop: '4px', textAlign: 'center', letterSpacing: '1px', fontWeight: 600 }}
+              className="form-input text-center font-mono font-bold text-sm tracking-wider"
               placeholder="e.g. RFID-98472-X"
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
             />
           </div>
 
-          <p style={{ marginTop: '12px', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            {tapping
-              ? 'Reading RFID badge...'
-              : success
-                ? 'Badge verified!'
-                : cardNumber.trim()
-                  ? 'Click card above or tap button below to submit punch'
-                  : 'Please enter your RFID badge number or scan physical card'}
+          <p className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
+            {tapping ? (
+              <span className="text-[#00B8B0] animate-pulse">Reading RFID card frequency...</span>
+            ) : success ? (
+              <span className="text-emerald-500 font-bold flex items-center justify-center gap-1">
+                <CheckCircle2 size={14} /> Badge Verified & Clocked In!
+              </span>
+            ) : (
+              'Click card visual above or tap button below to punch'
+            )}
           </p>
         </div>
 
-        <div
-          className="modal-footer"
-          style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}
-        >
-          <button className="btn-secondary" onClick={onClose}>
+        {/* Footer */}
+        <div className="modal-footer flex items-center justify-between p-4 bg-slate-50 dark:bg-[#061B2C] border-t border-[#D2E4EE] dark:border-[#24566B]">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onClose}
+          >
             Cancel
           </button>
-          <button className="btn-primary" disabled={tapping || success || !cardNumber.trim()} onClick={handleTap}>
-            {success ? 'Verified ✓' : tapping ? 'Scanning...' : 'Tap Badge Now'}
+          <button
+            type="button"
+            disabled={tapping || success || !cardNumber.trim()}
+            onClick={handleTap}
+            className="btn-primary flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
+          >
+            <CreditCard size={15} />
+            <span>{success ? 'Verified ✓' : tapping ? 'Reading Badge...' : 'Tap Badge Now'}</span>
           </button>
         </div>
       </div>

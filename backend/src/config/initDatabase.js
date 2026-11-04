@@ -235,6 +235,8 @@ const initDatabase = async () => {
           branch_id: 1,
           shift_id: 1,
           salary: 95000.00,
+          rfid_card_number: 'RFID-1001-A',
+          attendance_pin: '1234',
           status: 'ACTIVE'
         },
         {
@@ -252,6 +254,7 @@ const initDatabase = async () => {
           shift_id: 1,
           salary: 75000.00,
           rfid_card_number: 'RFID-98472-X',
+          attendance_pin: '1234',
           status: 'ACTIVE'
         },
         {
@@ -269,6 +272,7 @@ const initDatabase = async () => {
           shift_id: 1,
           salary: 70000.00,
           rfid_card_number: 'RFID-11234-Y',
+          attendance_pin: '1234',
           status: 'ACTIVE'
         },
         {
@@ -285,6 +289,8 @@ const initDatabase = async () => {
           branch_id: 1,
           shift_id: 1,
           salary: 85000.00,
+          rfid_card_number: 'RFID-1004-C',
+          attendance_pin: '1234',
           status: 'ACTIVE'
         },
         {
@@ -301,6 +307,8 @@ const initDatabase = async () => {
           branch_id: 1,
           shift_id: 1,
           salary: 78000.00,
+          rfid_card_number: 'RFID-1005-D',
+          attendance_pin: '1234',
           status: 'ACTIVE'
         }
       ]);
@@ -370,9 +378,22 @@ const initDatabase = async () => {
 
       // 9. RFID Cards
       await RFIDCard.bulkCreate([
-        { id: 1, employee_id: 2, card_uid: 'RFID-98472-X', status: 'ACTIVE', assigned_at: now },
-        { id: 2, employee_id: 3, card_uid: 'RFID-11234-Y', status: 'ACTIVE', assigned_at: now }
+        { id: 1, employee_id: 1, card_uid: 'RFID-1001-A', status: 'ACTIVE', assigned_at: now },
+        { id: 2, employee_id: 2, card_uid: 'RFID-98472-X', status: 'ACTIVE', assigned_at: now },
+        { id: 3, employee_id: 3, card_uid: 'RFID-11234-Y', status: 'ACTIVE', assigned_at: now },
+        { id: 4, employee_id: 4, card_uid: 'RFID-1004-C', status: 'ACTIVE', assigned_at: now },
+        { id: 5, employee_id: 5, card_uid: 'RFID-1005-D', status: 'ACTIVE', assigned_at: now }
       ]);
+
+      // 9b. Seed Active QR Token for Office Check-In
+      const qrExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      await QRToken.create({
+        id: 1,
+        branch_id: 1,
+        token: 'OFFICE-AHMEDABAD-LIVE-QR-2026',
+        expires_at: qrExpiresAt,
+        status: 'ACTIVE'
+      });
 
       // 10. System Settings
       await Setting.bulkCreate([

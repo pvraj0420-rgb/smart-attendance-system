@@ -85,6 +85,10 @@ const Employee = sequelize.define('Employee', {
     allowNull: true,
     unique: true
   },
+  attendance_pin: {
+    type: DataTypes.STRING(10),
+    defaultValue: '1234'
+  },
   status: {
     type: DataTypes.STRING(20),
     defaultValue: 'ACTIVE' // ACTIVE, INACTIVE, TERMINATED, ON_LEAVE

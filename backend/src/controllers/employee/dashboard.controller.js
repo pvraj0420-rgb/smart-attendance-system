@@ -100,7 +100,9 @@ const getEmployeeDashboard = async (req, res, next) => {
         branch_latitude: employee.branch?.latitude ? parseFloat(employee.branch.latitude) : null,
         branch_longitude: employee.branch?.longitude ? parseFloat(employee.branch.longitude) : null,
         geofence_radius: employee.branch?.geofence_radius || 300,
-        shift: employee.shift?.name ? `${employee.shift.name} (${employee.shift.start_time} - ${employee.shift.end_time})` : null
+        shift: employee.shift?.name ? `${employee.shift.name} (${employee.shift.start_time} - ${employee.shift.end_time})` : null,
+        attendance_pin: employee.attendance_pin || '1234',
+        rfid_card_number: employee.rfid_card_number || 'RFID-98472-X'
       },
       stats,
       todayAttendance,

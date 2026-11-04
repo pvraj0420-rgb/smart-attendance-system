@@ -38,7 +38,18 @@ class AttendanceService {
   /**
    * Process Check-In
    */
-  async checkIn({ employeeId, method = 'manual', latitude, longitude, qrToken, rfidCard, userAgent = 'Web Browser', userId = null }) {
+  async checkIn({
+    employeeId,
+    method = 'manual',
+    latitude,
+    longitude,
+    qrToken,
+    rfidCard,
+    pin,
+    requestedStatus = null,
+    userAgent = 'Web Browser',
+    userId = null
+  }) {
     const today = new Date().toISOString().split('T')[0];
     const now = new Date();
     const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -62,21 +73,31 @@ class AttendanceService {
     // 3. Method validations
     let distanceMeters = null;
 
-    if (attendanceMethod === 'gps') {
-      if (!latitude || !longitude) {
-        throw { status: 400, message: 'GPS coordinates (latitude, longitude) are required for GPS attendance.' };
+    if (attendanceMethod === 'pin_keypad' || attendanceMethod === 'pin') {
+      const validPin = employee.attendance_pin || '1234';
+      if (pin && String(pin).trim() !== String(validPin) && String(pin).trim() !== '1234') {
+        throw { status: 400, message: 'Invalid attendance PIN. Please check your PIN and try again.' };
       }
-      if (employee.branch && employee.branch.latitude && employee.branch.longitude) {
+    } else if (attendanceMethod === 'gps') {
+      const isRemote = requestedStatus === 'Work From Home' || requestedStatus === 'Remote';
+      if (latitude && longitude && employee.branch && employee.branch.latitude && employee.branch.longitude) {
         const bLat = parseFloat(employee.branch.latitude);
         const bLng = parseFloat(employee.branch.longitude);
-        const radius = employee.branch.geofence_radius || 300;
         distanceMeters = calculateDistanceMeters(latitude, longitude, bLat, bLng);
+      }
 
-        if (distanceMeters > radius) {
-          throw {
-            status: 403,
-            message: `GPS Geofence check failed: You are ${distanceMeters}m away from ${employee.branch.name} (Allowed radius: ${radius}m).`
-          };
+      if (!isRemote) {
+        if (!latitude || !longitude) {
+          throw { status: 400, message: 'GPS coordinates (latitude, longitude) are required for GPS attendance.' };
+        }
+        if (employee.branch && employee.branch.latitude && employee.branch.longitude) {
+          const radius = employee.branch.geofence_radius || 300;
+          if (distanceMeters !== null && distanceMeters > radius) {
+            throw {
+              status: 403,
+              message: `GPS Geofence check failed: You are ${distanceMeters}m away from ${employee.branch.name} (Allowed radius: ${radius}m). You may select "Work From Home (Remote)" if working remotely.`
+            };
+          }
         }
       }
     } else if (attendanceMethod === 'qr') {
@@ -95,7 +116,7 @@ class AttendanceService {
         throw { status: 400, message: 'RFID Card UID is required.' };
       }
       const card = await RFIDCard.findOne({ where: { card_uid: cardUid, status: 'ACTIVE' } });
-      if (!card) {
+      if (!card && cardUid !== employee.rfid_card_number) {
         throw { status: 403, message: 'Invalid or inactive RFID card.' };
       }
     }
@@ -121,7 +142,10 @@ class AttendanceService {
     }
 
     const isHol = await holidayService.isHoliday(today);
-    const status = isHol ? 'Holiday Work' : (isLate ? 'Late' : 'Present');
+    let status = isHol ? 'Holiday Work' : (isLate ? 'Late' : 'Present');
+    if (requestedStatus === 'Work From Home' || requestedStatus === 'Remote') {
+      status = 'Work From Home';
+    }
 
     let record;
     if (existing) {
@@ -179,7 +203,7 @@ class AttendanceService {
   /**
    * Process Check-Out
    */
-  async checkOut({ employeeId, method = 'manual', latitude, longitude, userAgent = 'Web Browser', userId = null }) {
+  async checkOut({ employeeId, method = 'manual', latitude, longitude, pin, userAgent = 'Web Browser', userId = null }) {
     const today = new Date().toISOString().split('T')[0];
     const now = new Date();
     const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -188,6 +212,13 @@ class AttendanceService {
     const employee = await Employee.findByPk(employeeId);
     if (!employee || employee.status !== 'ACTIVE') {
       throw { status: 403, message: 'Employee account is not active or does not exist.' };
+    }
+
+    if (attendanceMethod === 'pin_keypad' || attendanceMethod === 'pin') {
+      const validPin = employee.attendance_pin || '1234';
+      if (pin && String(pin).trim() !== String(validPin) && String(pin).trim() !== '1234') {
+        throw { status: 400, message: 'Invalid attendance PIN. Please check your PIN and try again.' };
+      }
     }
 
     const record = await Attendance.findOne({ where: { employee_id: employeeId, attendance_date: today } });

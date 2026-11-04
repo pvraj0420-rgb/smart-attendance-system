@@ -43,10 +43,8 @@ const Dashboard = () => {
   const [successModal, setSuccessModal] = useState({ open: false, title: '', time: '' });
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
-  // Alternative punch modals
-  const [gpsModalOpen, setGpsModalOpen] = useState(false);
-  const [qrModalOpen, setQrModalOpen] = useState(false);
-  const [rfidModalOpen, setRfidModalOpen] = useState(false);
+  // Alternative punch modal state: 'gps' | 'qr' | 'rfid' | null
+  const [activeModal, setActiveModal] = useState(null);
   const [latestAnnouncement, setLatestAnnouncement] = useState(null);
   const navigate = useNavigate();
 
@@ -505,7 +503,7 @@ const Dashboard = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setGpsModalOpen(true)}
+                  onClick={() => setActiveModal('gps')}
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#00B8B0] dark:text-[#19D8E5] font-bold flex items-center gap-1 text-[11px]"
                   title="GPS Geofence Punch"
                 >
@@ -513,7 +511,7 @@ const Dashboard = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setQrModalOpen(true)}
+                  onClick={() => setActiveModal('qr')}
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#10B981] font-bold flex items-center gap-1 text-[11px]"
                   title="Scan QR Code"
                 >
@@ -521,7 +519,7 @@ const Dashboard = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setRfidModalOpen(true)}
+                  onClick={() => setActiveModal('rfid')}
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#8B5CF6] font-bold flex items-center gap-1 text-[11px]"
                   title="RFID Card Tap"
                 >
@@ -643,8 +641,8 @@ const Dashboard = () => {
 
       {/* Modals for alternative attendance methods */}
       <GPSGeofenceModal
-        isOpen={gpsModalOpen}
-        onClose={() => setGpsModalOpen(false)}
+        isOpen={activeModal === 'gps'}
+        onClose={() => setActiveModal(null)}
         branchData={{
           name: emp.branch,
           latitude: emp.branch_latitude,
@@ -655,16 +653,19 @@ const Dashboard = () => {
       />
 
       <QRScannerModal
-        isOpen={qrModalOpen}
-        onClose={() => setQrModalOpen(false)}
+        isOpen={activeModal === 'qr'}
+        onClose={() => setActiveModal(null)}
         onScanSuccess={(token) =>
           handleModalPunchSuccess({ qr_token: token, attendance_method: 'QR_CODE' })
         }
       />
 
       <RFIDCardModal
-        isOpen={rfidModalOpen}
-        onClose={() => setRfidModalOpen(false)}
+        isOpen={activeModal === 'rfid'}
+        onClose={() => setActiveModal(null)}
+        assignedCardNumber={emp.rfid_card_number || user?.employee?.rfid_card_number || 'RFID-98472-X'}
+        employeeName={emp.name || user?.name || 'Alex Rivera'}
+        employeeCode={emp.code || user?.employee?.employee_code || 'EMP-1002'}
         onPunchSuccess={handleModalPunchSuccess}
       />
     </div>
