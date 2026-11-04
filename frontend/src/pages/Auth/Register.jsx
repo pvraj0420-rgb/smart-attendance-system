@@ -132,7 +132,7 @@ const Register = () => {
     setError('');
     setGoogleLoading(true);
     try {
-      const mockGoogleProfile = {
+      const googleProfile = {
         email: email ? email.trim().toLowerCase() : `user_${Date.now().toString().slice(-4)}@gmail.com`,
         name: firstName && lastName ? `${firstName} ${lastName}` : (role === 'ADMIN' ? 'Admin User' : (role === 'HR' ? 'HR Manager' : 'Google Member')),
         photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName || 'G')}&background=00B8B0&color=041421`,
@@ -140,7 +140,7 @@ const Register = () => {
         role: role === 'ADMIN' ? 'admin' : (role === 'HR' ? 'hr_admin' : 'employee')
       };
 
-      const user = await loginWithGoogle(mockGoogleProfile);
+      const user = await loginWithGoogle(googleProfile);
       if (role === 'ADMIN' || role === 'HR' || user?.role?.includes('admin')) {
         navigate('/admin/dashboard');
       } else {

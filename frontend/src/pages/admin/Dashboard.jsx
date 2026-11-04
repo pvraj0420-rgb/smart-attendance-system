@@ -16,15 +16,7 @@ import QuickActions from '../../components/dashboard/QuickActions';
 import ManualPunchModal from '../../components/ManualPunchModal';
 import {
   initialDashboardStats,
-  monthlyAttendanceOverviewData,
-  attendanceStatusPieData,
-  departmentAttendanceData,
-  recentActivitiesData,
-  recentAttendanceTableData,
-  upcomingHolidaysData,
   attendanceInsightsData,
-  employeesByDepartmentData,
-  leaveRequestsData,
 } from '../../data/dashboardData';
 
 import { getTimeGreeting } from '../../utils/greeting';
@@ -101,14 +93,14 @@ const Dashboard = () => {
     return item;
   });
 
-  const monthlyAttendance = data?.monthlyAttendance || monthlyAttendanceOverviewData;
-  const attendanceStatus = data?.attendanceStatus || attendanceStatusPieData;
-  const departmentAttendance = data?.departmentAttendance || departmentAttendanceData;
-  const recentActivities = data?.recentActivities || recentActivitiesData;
-  const recentAttendance = data?.recentAttendance || recentAttendanceTableData;
-  const upcomingHolidays = data?.upcomingHolidays || upcomingHolidaysData;
-  const employeesByDept = data?.employeesByDept || employeesByDepartmentData;
-  const leaveRequests = data?.leaveRequests || leaveRequestsData;
+  const monthlyAttendance = data?.monthlyAttendance || [];
+  const attendanceStatus = data?.attendanceStatus || [];
+  const departmentAttendance = data?.departmentAttendance || [];
+  const recentActivities = data?.recentActivities || [];
+  const recentAttendance = data?.recentAttendance || [];
+  const upcomingHolidays = data?.upcomingHolidays || [];
+  const employeesByDept = data?.employeesByDept || [];
+  const leaveRequests = data?.leaveRequests || [];
   const attendanceInsights = data?.attendanceInsights || attendanceInsightsData;
 
   const timeGreeting = getTimeGreeting(user?.name || 'Administrator');

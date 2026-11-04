@@ -28,37 +28,43 @@ const AttendanceChart = ({ data }) => {
         </div>
       </div>
 
-      <div className="w-full h-44">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barGap={3}>
-            <XAxis
-              dataKey="day"
-              stroke="#53758A"
-              fontSize={11}
-              tickLine={false}
-              axisLine={{ stroke: '#24566B' }}
-            />
-            <YAxis
-              stroke="#53758A"
-              fontSize={11}
-              tickLine={false}
-              axisLine={{ stroke: '#24566B' }}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: '#061B2C',
-                borderColor: '#24566B',
-                borderRadius: '8px',
-                color: '#fff',
-                fontSize: '12px',
-              }}
-            />
-            <Bar dataKey="present" fill="#00B8B0" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="absent" fill="#ef4444" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="late" fill="#f59e0b" radius={[3, 3, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      {!data || data.length === 0 ? (
+        <div className="w-full h-44 flex items-center justify-center text-xs text-[#53758A] dark:text-[#A9C4D5]">
+          No monthly attendance records found.
+        </div>
+      ) : (
+        <div className="w-full h-44">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} barGap={3}>
+              <XAxis
+                dataKey="day"
+                stroke="#53758A"
+                fontSize={11}
+                tickLine={false}
+                axisLine={{ stroke: '#24566B' }}
+              />
+              <YAxis
+                stroke="#53758A"
+                fontSize={11}
+                tickLine={false}
+                axisLine={{ stroke: '#24566B' }}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#061B2C',
+                  borderColor: '#24566B',
+                  borderRadius: '8px',
+                  color: '#fff',
+                  fontSize: '12px',
+                }}
+              />
+              <Bar dataKey="present" fill="#00B8B0" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="absent" fill="#ef4444" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="late" fill="#f59e0b" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };

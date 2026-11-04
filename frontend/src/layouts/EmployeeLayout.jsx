@@ -45,7 +45,7 @@ const EmployeeLayout = () => {
     }
   };
 
-  const userName = user?.name || 'Vraj Patel';
+  const userName = user?.name || 'Employee';
   const userRole = user?.role === 'ADMIN_HR' ? 'Admin' : user?.role || 'Employee';
   const userAvatar =
     user?.photo ||

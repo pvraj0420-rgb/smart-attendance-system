@@ -18,30 +18,36 @@ const RecentActivities = ({ data }) => {
         </button>
       </div>
 
-      <div className="space-y-3">
-        {data.map((activity) => (
-          <div key={activity.id} className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <img
-                src={activity.avatar}
-                alt={activity.name}
-                className="w-8 h-8 rounded-full object-cover border border-[#00B8B0]/30"
-              />
-              <div>
-                <div className="text-xs font-bold text-[#082B40] dark:text-white leading-tight">
-                  {activity.name}
-                </div>
-                <div className="text-[11px] text-[#53758A] dark:text-[#A9C4D5]">
-                  {activity.action}
+      {!data || data.length === 0 ? (
+        <div className="py-8 text-center text-xs text-[#53758A] dark:text-[#A9C4D5]">
+          No recent activity logs recorded yet.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {data.map((activity) => (
+            <div key={activity.id} className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <img
+                  src={activity.avatar}
+                  alt={activity.name}
+                  className="w-8 h-8 rounded-full object-cover border border-[#00B8B0]/30"
+                />
+                <div>
+                  <div className="text-xs font-bold text-[#082B40] dark:text-white leading-tight">
+                    {activity.name}
+                  </div>
+                  <div className="text-[11px] text-[#53758A] dark:text-[#A9C4D5]">
+                    {activity.action}
+                  </div>
                 </div>
               </div>
+              <span className="text-[11px] font-semibold text-[#53758A] dark:text-[#A9C4D5]">
+                {activity.time}
+              </span>
             </div>
-            <span className="text-[11px] font-semibold text-[#53758A] dark:text-[#A9C4D5]">
-              {activity.time}
-            </span>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

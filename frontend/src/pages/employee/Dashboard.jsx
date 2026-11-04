@@ -165,7 +165,7 @@ const Dashboard = () => {
   };
 
   const emp = data?.employee || {
-    name: user?.name || 'Vraj Patel',
+    name: user?.name || 'Employee',
     branch: 'Office Headquarters',
     shift: 'Standard Shift',
   };
@@ -175,62 +175,13 @@ const Dashboard = () => {
     workingHoursThisMonth: '0h 0m',
     todayStatus: 'Not Punched',
   };
-  const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Vraj Patel');
-
-  // Format recent logs with DD-MM-YYYY
-  const referenceRecentLogs = [
-    {
-      date: '22-10-2026',
-      time: '09:12 AM',
-      type: 'Check In',
-      typeColor: 'text-[#00B8B0]',
-      status: 'On Time',
-      badge:
-        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    },
-    {
-      date: '21-10-2026',
-      time: '06:05 AM',
-      type: 'Check Out',
-      typeColor: 'text-rose-500',
-      status: 'Normal',
-      badge:
-        'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    },
-    {
-      date: '20-10-2026',
-      time: '09:10 AM',
-      type: 'Check In',
-      typeColor: 'text-[#00B8B0]',
-      status: 'Normal',
-      badge:
-        'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    },
-    {
-      date: '20-10-2026',
-      time: '01:00 PM',
-      type: 'Break',
-      typeColor: 'text-amber-500',
-      status: 'On Time',
-      badge:
-        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    },
-    {
-      date: '19-10-2026',
-      time: '05:10 PM',
-      type: 'Check Out',
-      typeColor: 'text-rose-500',
-      status: 'On Time',
-      badge:
-        'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    },
-  ];
+  const timeGreeting = getTimeGreeting(emp.name || user?.name || 'Employee');
 
   const recentList =
     data?.recentAttendance && data.recentAttendance.length > 0
       ? data.recentAttendance.slice(0, 5).map((r) => ({
           date: formatDate(r.attendance_date),
-          time: r.check_in || '09:12 AM',
+          time: r.check_in || '--',
           type: r.check_out && r.check_out !== '--' ? 'Check Out' : 'Check In',
           typeColor: r.check_out && r.check_out !== '--' ? 'text-rose-500' : 'text-[#00B8B0]',
           status: r.status === 'Present' ? 'On Time' : r.status || 'Normal',
@@ -239,7 +190,7 @@ const Dashboard = () => {
               ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-300 border-amber-200 dark:border-amber-800',
         }))
-      : referenceRecentLogs;
+      : [];
 
   const handleActionClick = async (mode) => {
     setPunchMode(mode);
@@ -288,7 +239,7 @@ const Dashboard = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#082B40] dark:text-white tracking-tight">
-            Good Morning, {emp.name || 'Vraj Patel'}
+            {timeGreeting.greeting}, {(emp.name || user?.name || 'Employee').split(' ')[0]}
           </h1>
           <p className="text-xs sm:text-sm text-[#53758A] dark:text-[#A9C4D5] mt-1">
             Here's your attendance overview for today
@@ -554,42 +505,53 @@ const Dashboard = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#D2E4EE]/60 dark:divide-[#24566B]/60">
-                  {recentList.map((row, idx) => (
-                    <tr
-                      key={idx}
-                      className="hover:bg-slate-50/60 dark:hover:bg-[#0B3047]/50 transition"
-                    >
-                      <td className="py-3.5 font-semibold text-[#082B40] dark:text-white whitespace-nowrap">
-                        {row.date}
-                      </td>
-                      <td className="py-3.5 text-[#53758A] dark:text-[#A9C4D5] whitespace-nowrap">
-                        {row.time}
-                      </td>
-                      <td className="py-3.5 font-bold whitespace-nowrap">
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            className={`w-2 h-2 rounded-full ${row.type === 'Check In' ? 'bg-[#00B8B0]' : row.type === 'Break' ? 'bg-[#F59E0B]' : 'bg-rose-500'}`}
-                          />
-                          <span className={row.typeColor}>{row.type}</span>
-                        </span>
-                      </td>
-                      <td className="py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${row.badge}`}
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                          <span>{row.status}</span>
-                        </span>
+                  {recentList.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="py-8 text-center text-xs text-[#53758A] dark:text-[#A9C4D5]"
+                      >
+                        No attendance logs recorded yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    recentList.map((row, idx) => (
+                      <tr
+                        key={idx}
+                        className="hover:bg-slate-50/60 dark:hover:bg-[#0B3047]/50 transition"
+                      >
+                        <td className="py-3.5 font-semibold text-[#082B40] dark:text-white whitespace-nowrap">
+                          {row.date}
+                        </td>
+                        <td className="py-3.5 text-[#53758A] dark:text-[#A9C4D5] whitespace-nowrap">
+                          {row.time}
+                        </td>
+                        <td className="py-3.5 font-bold whitespace-nowrap">
+                          <span className="flex items-center gap-1.5">
+                            <span
+                              className={`w-2 h-2 rounded-full ${row.type === 'Check In' ? 'bg-[#00B8B0]' : row.type === 'Break' ? 'bg-[#F59E0B]' : 'bg-rose-500'}`}
+                            />
+                            <span className={row.typeColor}>{row.type}</span>
+                          </span>
+                        </td>
+                        <td className="py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${row.badge}`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            <span>{row.status}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-between text-xs text-[#53758A] dark:text-[#A9C4D5]">
-            <span>Shift: 09:00 AM – 06:00 PM (Standard)</span>
+            <span>Shift: {emp.shift || 'Standard Shift'}</span>
             <span className="font-bold text-[#00B8B0]">Synced with Gujarat Calendar</span>
           </div>
         </div>
@@ -653,9 +615,9 @@ const Dashboard = () => {
       <RFIDCardModal
         isOpen={activeModal === 'rfid'}
         onClose={() => setActiveModal(null)}
-        assignedCardNumber={emp.rfid_card_number || user?.employee?.rfid_card_number || 'RFID-98472-X'}
-        employeeName={emp.name || user?.name || 'Alex Rivera'}
-        employeeCode={emp.code || user?.employee?.employee_code || 'EMP-1002'}
+        assignedCardNumber={emp.rfid_card_number || user?.employee?.rfid_card_number || ''}
+        employeeName={emp.name || user?.name || 'Employee'}
+        employeeCode={emp.code || user?.employee?.employee_code || ''}
         onPunchSuccess={handleModalPunchSuccess}
       />
     </div>

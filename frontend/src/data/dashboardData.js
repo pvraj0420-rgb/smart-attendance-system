@@ -55,13 +55,9 @@ export const initialDashboardStats = [
   },
 ];
 
-export const monthlyAttendanceOverviewData = [{ day: '01', present: 0, absent: 0, late: 0 }];
+export const monthlyAttendanceOverviewData = [];
 
-export const attendanceStatusPieData = [
-  { name: 'Present', value: 0, percentage: '0%', color: '#10b981' },
-  { name: 'Absent', value: 0, percentage: '0%', color: '#ef4444' },
-  { name: 'On Leave', value: 0, percentage: '0%', color: '#f59e0b' },
-];
+export const attendanceStatusPieData = [];
 
 export const departmentAttendanceData = [];
 

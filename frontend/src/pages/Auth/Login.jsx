@@ -143,11 +143,10 @@ const Login = () => {
           <div className="grid grid-cols-3 p-1.5 bg-[#0B3047] rounded-xl mb-5 gap-1 border border-[#24566B]">
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${
-                role === 'SUPER_ADMIN'
-                  ? 'corporate-tab-active font-extrabold'
-                  : 'corporate-tab-inactive'
-              }`}
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${role === 'SUPER_ADMIN'
+                ? 'corporate-tab-active font-extrabold'
+                : 'corporate-tab-inactive'
+                }`}
               onClick={() => handleRoleChange('SUPER_ADMIN')}
             >
               <span>👑</span>
@@ -155,11 +154,10 @@ const Login = () => {
             </button>
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${
-                role === 'HR_MANAGER'
-                  ? 'corporate-tab-active font-extrabold'
-                  : 'corporate-tab-inactive'
-              }`}
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${role === 'HR_MANAGER'
+                ? 'corporate-tab-active font-extrabold'
+                : 'corporate-tab-inactive'
+                }`}
               onClick={() => handleRoleChange('HR_MANAGER')}
             >
               <span>🛡️</span>
@@ -167,11 +165,10 @@ const Login = () => {
             </button>
             <button
               type="button"
-              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${
-                role === 'EMPLOYEE'
-                  ? 'corporate-tab-active font-extrabold'
-                  : 'corporate-tab-inactive'
-              }`}
+              className={`py-2 px-1 text-xs font-bold rounded-lg transition-all duration-200 flex items-center justify-center gap-1 ${role === 'EMPLOYEE'
+                ? 'corporate-tab-active font-extrabold'
+                : 'corporate-tab-inactive'
+                }`}
               onClick={() => handleRoleChange('EMPLOYEE')}
             >
               <span>👤</span>

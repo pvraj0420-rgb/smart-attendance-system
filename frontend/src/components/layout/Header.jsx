@@ -28,7 +28,7 @@ const Header = ({
   onToggleTheme,
   onOpenAppGrid,
   onOpenSearch,
-  userName = 'Vraj Patel',
+  userName = 'User',
   userRole = 'Employee',
   userAvatar = 'https://ui-avatars.com/api/?name=Admin&background=2563eb&color=fff',
   onLogout,

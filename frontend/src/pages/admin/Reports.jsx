@@ -28,21 +28,22 @@ import BulkImportModal from '../../components/common/BulkImportModal';
 import { formatDate } from '../../utils/dateUtils';
 
 const Reports = () => {
-  const [reportMonth, setReportMonth] = useState('October 2026');
+  const currentMonthName = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const [reportMonth, setReportMonth] = useState(currentMonthName);
   const [departmentData, setDepartmentData] = useState([]);
   const [records, setRecords] = useState([]);
   const [isExporting, setIsExporting] = useState(false);
   const [toast, setToast] = useState(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [summary, setSummary] = useState({
-    totalDays: 22,
-    presentCount: 20,
-    presentRate: '90.9%',
-    absentCount: 1,
-    absentRate: '4.5%',
-    lateCount: 1,
-    lateRate: '4.5%',
-    avgWorkingHours: '8h 15m',
+    totalDays: 0,
+    presentCount: 0,
+    presentRate: '0%',
+    absentCount: 0,
+    absentRate: '0%',
+    lateCount: 0,
+    lateRate: '0%',
+    avgWorkingHours: '0h 00m',
   });
 
   const showToast = (message, type = 'success') => {
@@ -116,7 +117,7 @@ const Reports = () => {
       doc.setFontSize(8);
       doc.text('EXECUTIVE REPORT', 175, 14, { align: 'center' });
       doc.setFontSize(11);
-      doc.text(summary.presentRate || '90.9%', 175, 21, { align: 'center' });
+      doc.text(summary.presentRate || '0%', 175, 21, { align: 'center' });
 
       // 1. Executive KPI Summary Section
       doc.setTextColor(8, 43, 64);
@@ -125,9 +126,9 @@ const Reports = () => {
       doc.text('1. Executive KPI Summary', 14, 43);
 
       const kpiData = [
-        ['Total Working Days', String(summary.totalDays || 22), 'Present Days', `${summary.presentCount || 20} (${summary.presentRate || '90.9%'})`],
-        ['Absent Days', `${summary.absentCount || 1} (${summary.absentRate || '4.5%'})`, 'Late Arrivals', `${summary.lateCount || 1} (${summary.lateRate || '4.5%'})`],
-        ['Avg. Daily Hours', summary.avgWorkingHours || '8h 15m', 'Overall Adherence', summary.presentRate || '90.9%']
+        ['Total Working Days', String(summary.totalDays || 0), 'Present Days', `${summary.presentCount || 0} (${summary.presentRate || '0%'})`],
+        ['Absent Days', `${summary.absentCount || 0} (${summary.absentRate || '0%'})`, 'Late Arrivals', `${summary.lateCount || 0} (${summary.lateRate || '0%'})`],
+        ['Avg. Daily Hours', summary.avgWorkingHours || '0h 00m', 'Overall Adherence', summary.presentRate || '0%']
       ];
 
       autoTable(doc, {
@@ -149,18 +150,15 @@ const Reports = () => {
       doc.setFont('helvetica', 'bold');
       doc.text('2. Department-wise Performance Breakdown', 14, currentY);
 
-      const deptRows = (departmentData && departmentData.length > 0 ? departmentData : [
-        { department: 'Engineering', totalStaff: 8, presentToday: 7, attendanceRate: 87.5, lateRate: 12.5 },
-        { department: 'Product', totalStaff: 3, presentToday: 3, attendanceRate: 100, lateRate: 0 },
-        { department: 'Design', totalStaff: 4, presentToday: 4, attendanceRate: 100, lateRate: 0 },
-        { department: 'Operations', totalStaff: 4, presentToday: 3, attendanceRate: 75, lateRate: 25 },
-      ]).map(d => [
-        d.department,
-        String(d.totalStaff),
-        String(d.presentToday),
-        `${d.attendanceRate}%`,
-        `${d.lateRate}%`
-      ]);
+      const deptRows = (departmentData && departmentData.length > 0)
+        ? departmentData.map(d => [
+            d.department,
+            String(d.totalStaff),
+            String(d.presentToday),
+            `${d.attendanceRate}%`,
+            `${d.lateRate}%`
+          ])
+        : [['No department breakdown records available', '-', '-', '-', '-']];
 
       autoTable(doc, {
         startY: currentY + 4,
@@ -185,21 +183,18 @@ const Reports = () => {
       doc.setFont('helvetica', 'bold');
       doc.text('3. Attendance Activity Logs', 14, currentY);
 
-      const recordRows = (records && records.length > 0 ? records : [
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP001', first_name: 'Rahul', last_name: 'Sharma', department: { name: 'Engineering' } }, check_in: '09:05 AM', check_out: '06:15 PM', status: 'Present', working_hours: '8h 40m' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP002', first_name: 'Priya', last_name: 'Patel', department: { name: 'Product' } }, check_in: '08:55 AM', check_out: '06:00 PM', status: 'Present', working_hours: '8h 35m' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP003', first_name: 'Amit', last_name: 'Verma', department: { name: 'Operations' } }, check_in: '09:20 AM', check_out: '06:30 PM', status: 'Late', working_hours: '8h 10m' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP004', first_name: 'Sneha', last_name: 'Rao', department: { name: 'Design' } }, check_in: '09:00 AM', check_out: '06:05 PM', status: 'Present', working_hours: '8h 30m' }
-      ]).slice(0, 30).map(r => [
-        formatDate(r.attendance_date),
-        r.employee?.employee_code || r.employee_code || 'EMP',
-        r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
-        r.employee?.department?.name || r.department || 'General',
-        r.check_in || '--',
-        r.check_out || '--',
-        r.status || 'Present',
-        r.working_hours || '8h 00m'
-      ]);
+      const recordRows = (records && records.length > 0)
+        ? records.slice(0, 30).map(r => [
+            formatDate(r.attendance_date),
+            r.employee?.employee_code || r.employee_code || 'EMP',
+            r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
+            r.employee?.department?.name || r.department || 'General',
+            r.check_in || '--',
+            r.check_out || '--',
+            r.status || 'Present',
+            r.working_hours || '--'
+          ])
+        : [['No attendance logs recorded for this period', '-', '-', '-', '-', '-', '-', '-']];
 
       autoTable(doc, {
         startY: currentY + 4,
@@ -243,12 +238,7 @@ const Reports = () => {
       const safeMonth = reportMonth.replace(/\s+/g, '_');
       const filename = `Attendance_Report_${safeMonth}.xlsx`;
 
-      const deptRows = (departmentData && departmentData.length > 0 ? departmentData : [
-        { department: 'Engineering', totalStaff: 8, presentToday: 7, attendanceRate: 87.5, lateRate: 12.5 },
-        { department: 'Product', totalStaff: 3, presentToday: 3, attendanceRate: 100, lateRate: 0 },
-        { department: 'Design', totalStaff: 4, presentToday: 4, attendanceRate: 100, lateRate: 0 },
-        { department: 'Operations', totalStaff: 4, presentToday: 3, attendanceRate: 75, lateRate: 25 },
-      ]).map(d => ({
+      const deptRows = (departmentData && departmentData.length > 0 ? departmentData : []).map(d => ({
         'Department': d.department,
         'Total Staff': d.totalStaff,
         'Present Today': d.presentToday,
@@ -256,12 +246,7 @@ const Reports = () => {
         'Late Arrival Rate': `${d.lateRate}%`
       }));
 
-      const recordRows = (records && records.length > 0 ? records : [
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP001', first_name: 'Rahul', last_name: 'Sharma', department: { name: 'Engineering' } }, check_in: '09:05 AM', check_out: '06:15 PM', status: 'Present', working_hours: '8h 40m', remarks: 'On time' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP002', first_name: 'Priya', last_name: 'Patel', department: { name: 'Product' } }, check_in: '08:55 AM', check_out: '06:00 PM', status: 'Present', working_hours: '8h 35m', remarks: 'On time' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP003', first_name: 'Amit', last_name: 'Verma', department: { name: 'Operations' } }, check_in: '09:20 AM', check_out: '06:30 PM', status: 'Late', working_hours: '8h 10m', remarks: 'Traffic delay' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP004', first_name: 'Sneha', last_name: 'Rao', department: { name: 'Design' } }, check_in: '09:00 AM', check_out: '06:05 PM', status: 'Present', working_hours: '8h 30m', remarks: 'On time' }
-      ]).map(r => ({
+      const recordRows = (records && records.length > 0 ? records : []).map(r => ({
         'Date': formatDate(r.attendance_date),
         'Employee Code': r.employee?.employee_code || r.employee_code || 'EMP',
         'Employee Name': r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member'),
@@ -269,27 +254,27 @@ const Reports = () => {
         'Check In': r.check_in || '--',
         'Check Out': r.check_out || '--',
         'Status': r.status || 'Present',
-        'Working Hours': r.working_hours || '8h 00m',
-        'Remarks': r.remarks || 'Standard shift'
+        'Working Hours': r.working_hours || '--',
+        'Remarks': r.remarks || 'Standard punch'
       }));
 
       const wb = XLSX.utils.book_new();
 
       const summaryRows = [
-        { Metric: 'Total Working Days', Value: summary.totalDays || 22, Note: 'Scheduled Work Days' },
-        { Metric: 'Present Days', Value: summary.presentCount || 20, Note: summary.presentRate || '90.9%' },
-        { Metric: 'Absent Days', Value: summary.absentCount || 1, Note: summary.absentRate || '4.5%' },
-        { Metric: 'Late Arrivals', Value: summary.lateCount || 1, Note: summary.lateRate || '4.5%' },
-        { Metric: 'Avg Daily Working Hours', Value: summary.avgWorkingHours || '8h 15m', Note: 'Standard 8h Shift' },
+        { Metric: 'Total Working Days', Value: summary.totalDays || 0, Note: 'Scheduled Work Days' },
+        { Metric: 'Present Days', Value: summary.presentCount || 0, Note: summary.presentRate || '0%' },
+        { Metric: 'Absent Days', Value: summary.absentCount || 0, Note: summary.absentRate || '0%' },
+        { Metric: 'Late Arrivals', Value: summary.lateCount || 0, Note: summary.lateRate || '0%' },
+        { Metric: 'Avg Daily Working Hours', Value: summary.avgWorkingHours || '0h 00m', Note: 'Standard 8h Shift' },
       ];
 
       const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
       XLSX.utils.book_append_sheet(wb, wsSummary, 'KPI Summary');
 
-      const wsDept = XLSX.utils.json_to_sheet(deptRows);
+      const wsDept = XLSX.utils.json_to_sheet(deptRows.length > 0 ? deptRows : [{ Department: 'No data', 'Total Staff': 0, 'Present Today': 0, 'Attendance Rate': '0%', 'Late Arrival Rate': '0%' }]);
       XLSX.utils.book_append_sheet(wb, wsDept, 'Department Breakdown');
 
-      const wsLogs = XLSX.utils.json_to_sheet(recordRows);
+      const wsLogs = XLSX.utils.json_to_sheet(recordRows.length > 0 ? recordRows : [{ Date: '-', 'Employee Code': '-', 'Employee Name': 'No logs', Department: '-', 'Check In': '-', 'Check Out': '-', Status: '-', 'Working Hours': '-', Remarks: '-' }]);
       XLSX.utils.book_append_sheet(wb, wsLogs, 'Attendance Activity');
 
       XLSX.writeFile(wb, filename);
@@ -309,19 +294,8 @@ const Reports = () => {
       const safeMonth = reportMonth.replace(/\s+/g, '_');
       const filename = `Attendance_Report_${safeMonth}.csv`;
 
-      const deptRows = (departmentData && departmentData.length > 0 ? departmentData : [
-        { department: 'Engineering', totalStaff: 8, presentToday: 7, attendanceRate: 87.5, lateRate: 12.5 },
-        { department: 'Product', totalStaff: 3, presentToday: 3, attendanceRate: 100, lateRate: 0 },
-        { department: 'Design', totalStaff: 4, presentToday: 4, attendanceRate: 100, lateRate: 0 },
-        { department: 'Operations', totalStaff: 4, presentToday: 3, attendanceRate: 75, lateRate: 25 },
-      ]);
-
-      const recordRows = (records && records.length > 0 ? records : [
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP001', first_name: 'Rahul', last_name: 'Sharma', department: { name: 'Engineering' } }, check_in: '09:05 AM', check_out: '06:15 PM', status: 'Present', working_hours: '8h 40m', remarks: 'On time' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP002', first_name: 'Priya', last_name: 'Patel', department: { name: 'Product' } }, check_in: '08:55 AM', check_out: '06:00 PM', status: 'Present', working_hours: '8h 35m', remarks: 'On time' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP003', first_name: 'Amit', last_name: 'Verma', department: { name: 'Operations' } }, check_in: '09:20 AM', check_out: '06:30 PM', status: 'Late', working_hours: '8h 10m', remarks: 'Traffic delay' },
-        { attendance_date: '2026-10-25', employee: { employee_code: 'EMP004', first_name: 'Sneha', last_name: 'Rao', department: { name: 'Design' } }, check_in: '09:00 AM', check_out: '06:05 PM', status: 'Present', working_hours: '8h 30m', remarks: 'On time' }
-      ]);
+      const deptRows = (departmentData && departmentData.length > 0 ? departmentData : []);
+      const recordRows = (records && records.length > 0 ? records : []);
 
       let csv = '';
       csv += 'Smart Attendance & HR Management System\n';
@@ -330,28 +304,36 @@ const Reports = () => {
 
       csv += '--- EXECUTIVE KPI SUMMARY ---\n';
       csv += 'Metric,Value,Note\n';
-      csv += `Total Working Days,${summary.totalDays || 22},Scheduled Work Days\n`;
-      csv += `Present Days,${summary.presentCount || 20},${summary.presentRate || '90.9%'}\n`;
-      csv += `Absent Days,${summary.absentCount || 1},${summary.absentRate || '4.5%'}\n`;
-      csv += `Late Arrivals,${summary.lateCount || 1},${summary.lateRate || '4.5%'}\n`;
-      csv += `Avg Daily Working Hours,${summary.avgWorkingHours || '8h 15m'},Standard 8h Shift\n\n`;
+      csv += `Total Working Days,${summary.totalDays || 0},Scheduled Work Days\n`;
+      csv += `Present Days,${summary.presentCount || 0},${summary.presentRate || '0%'}\n`;
+      csv += `Absent Days,${summary.absentCount || 0},${summary.absentRate || '0%'}\n`;
+      csv += `Late Arrivals,${summary.lateCount || 0},${summary.lateRate || '0%'}\n`;
+      csv += `Avg Daily Working Hours,${summary.avgWorkingHours || '0h 00m'},Standard 8h Shift\n\n`;
 
       csv += '--- DEPARTMENT PERFORMANCE BREAKDOWN ---\n';
       csv += 'Department,Total Staff,Present Today,Attendance Rate,Late Arrival Rate\n';
-      deptRows.forEach(d => {
-        csv += `"${d.department}",${d.totalStaff},${d.presentToday},${d.attendanceRate}%,${d.lateRate}%\n`;
-      });
+      if (deptRows.length === 0) {
+        csv += '"No department breakdown data available",0,0,0%,0%\n';
+      } else {
+        deptRows.forEach(d => {
+          csv += `"${d.department}",${d.totalStaff},${d.presentToday},${d.attendanceRate}%,${d.lateRate}%\n`;
+        });
+      }
       csv += '\n';
 
       csv += '--- DETAILED ATTENDANCE LOGS ---\n';
       csv += 'Date,Employee Code,Employee Name,Department,Check In,Check Out,Status,Working Hours,Remarks\n';
-      recordRows.forEach(r => {
-        const empCode = r.employee?.employee_code || r.employee_code || 'EMP';
-        const empName = r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member');
-        const deptName = r.employee?.department?.name || r.department || 'General';
-        const remarks = (r.remarks || 'Standard shift').replace(/"/g, '""');
-        csv += `"${formatDate(r.attendance_date)}","${empCode}","${empName}","${deptName}","${r.check_in || '--'}","${r.check_out || '--'}","${r.status || 'Present'}","${r.working_hours || '8h 00m'}","${remarks}"\n`;
-      });
+      if (recordRows.length === 0) {
+        csv += '"No attendance logs recorded for this period","-","-","-","-","-","-","-","-"\n';
+      } else {
+        recordRows.forEach(r => {
+          const empCode = r.employee?.employee_code || r.employee_code || 'EMP';
+          const empName = r.employee ? `${r.employee.first_name} ${r.employee.last_name}` : (r.employee_name || 'Staff Member');
+          const deptName = r.employee?.department?.name || r.department || 'General';
+          const remarks = (r.remarks || 'Standard punch').replace(/"/g, '""');
+          csv += `"${formatDate(r.attendance_date)}","${empCode}","${empName}","${deptName}","${r.check_in || '--'}","${r.check_out || '--'}","${r.status || 'Present'}","${r.working_hours || '--'}","${remarks}"\n`;
+        });
+      }
 
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
@@ -400,13 +382,7 @@ const Reports = () => {
   // Dynamic Trend Chart Coordinates aggregated from real database attendance records
   const chartPoints = useMemo(() => {
     if (!records || records.length === 0) {
-      return [
-        { label: 'Mon', val: 90 },
-        { label: 'Tue', val: 92 },
-        { label: 'Wed', val: 95 },
-        { label: 'Thu', val: 91 },
-        { label: 'Fri', val: 94 }
-      ];
+      return [];
     }
     const dateMap = {};
     records.forEach((r) => {
@@ -422,13 +398,7 @@ const Reports = () => {
 
     const sortedDates = Object.keys(dateMap).sort();
     if (sortedDates.length === 0) {
-      return [
-        { label: 'Mon', val: 90 },
-        { label: 'Tue', val: 92 },
-        { label: 'Wed', val: 95 },
-        { label: 'Thu', val: 91 },
-        { label: 'Fri', val: 94 }
-      ];
+      return [];
     }
 
     const displayDates = sortedDates.length > 7 ? sortedDates.slice(-7) : sortedDates;
@@ -452,7 +422,8 @@ const Reports = () => {
   const graphHeight = svgHeight - paddingY * 2;
 
   const getCoordinates = () => {
-    if (chartPoints.length <= 1) {
+    if (chartPoints.length === 0) return [];
+    if (chartPoints.length === 1) {
       return chartPoints.map((pt) => ({
         x: paddingX + graphWidth / 2,
         y: svgHeight - paddingY - (pt.val / 100) * graphHeight,
@@ -483,21 +454,33 @@ const Reports = () => {
   };
 
   const linePath = createSmoothPath(coords);
-  const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${svgHeight - paddingY} L ${coords[0].x} ${svgHeight - paddingY} Z`;
+  const areaPath = coords.length > 0 ? `${linePath} L ${coords[coords.length - 1].x} ${svgHeight - paddingY} L ${coords[0].x} ${svgHeight - paddingY} Z` : '';
 
-  // Daily Working Hours bars matching Reference Image
-  const workingHoursBars = [
-    { day: '01', hrs: 8.2 },
-    { day: '02', hrs: 8.5 },
-    { day: '03', hrs: 7.9 },
-    { day: '04', hrs: 8.4 },
-    { day: '05', hrs: 8.1 },
-    { day: '06', hrs: 8.6 },
-    { day: '07', hrs: 8.3 },
-    { day: '08', hrs: 8.0 },
-    { day: '09', hrs: 8.7 },
-    { day: '10', hrs: 8.2 },
-  ];
+  // Daily Working Hours bars dynamically calculated from records
+  const workingHoursBars = useMemo(() => {
+    if (!records || records.length === 0) return [];
+    const dayHoursMap = {};
+    records.forEach((r) => {
+      const d = r.attendance_date ? String(r.attendance_date).split('T')[0] : null;
+      if (!d) return;
+      const day = d.split('-')[2] || d;
+      let hrs = 0;
+      if (r.working_hours && typeof r.working_hours === 'string' && r.working_hours.includes('h')) {
+        const p = r.working_hours.split('h');
+        hrs = (parseInt(p[0], 10) || 0) + ((parseInt((p[1] || '').replace('m', '').trim(), 10) || 0) / 60);
+      } else if (r.status === 'Present') {
+        hrs = 8.0;
+      }
+      if (!dayHoursMap[day]) dayHoursMap[day] = { totalHrs: 0, count: 0 };
+      dayHoursMap[day].totalHrs += hrs;
+      dayHoursMap[day].count++;
+    });
+    const days = Object.keys(dayHoursMap).sort().slice(-10);
+    return days.map((day) => ({
+      day,
+      hrs: parseFloat((dayHoursMap[day].totalHrs / dayHoursMap[day].count).toFixed(1)),
+    }));
+  }, [records]);
 
   return (
     <div className="space-y-6">
@@ -520,9 +503,9 @@ const Reports = () => {
               onChange={(e) => setReportMonth(e.target.value)}
               className="appearance-none pl-3.5 pr-8 py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] text-[#082B40] dark:text-white shadow-xs focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/20 cursor-pointer"
             >
-              <option value="October 2026">This Month</option>
-              <option value="September 2026">Last Month</option>
-              <option value="Year 2026">This Year</option>
+              <option value={currentMonthName}>This Month ({currentMonthName})</option>
+              <option value={new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })}>Last Month</option>
+              <option value={`Year ${new Date().getFullYear()}`}>This Year ({new Date().getFullYear()})</option>
             </select>
             <ChevronDown
               size={14}
@@ -661,6 +644,11 @@ const Reports = () => {
 
         {/* Responsive Curved SVG Chart */}
         <div className="w-full overflow-x-auto">
+          {coords.length === 0 ? (
+            <div className="flex items-center justify-center h-56 sm:h-64 text-xs text-[#53758A] dark:text-[#A9C4D5]">
+              No attendance trend records found for this period.
+            </div>
+          ) : (
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full h-56 sm:h-64"
@@ -734,6 +722,7 @@ const Reports = () => {
               </g>
             ))}
           </svg>
+          )}
         </div>
       </div>
 
@@ -748,52 +737,61 @@ const Reports = () => {
 
             <div className="flex flex-col sm:flex-row items-center justify-around gap-6 my-4">
               {/* SVG Donut Chart */}
-              <div className="relative w-40 h-40 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  {/* Background Track */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="currentColor"
-                    className="text-[#D2E4EE]/50 dark:text-[#24566B]/50"
-                    strokeWidth="10"
-                  />
-                  {/* Present Arc (90.9% = ~228 of 251.2 perimeter) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#00B8B0"
-                    strokeWidth="10"
-                    strokeDasharray="228 251.2"
-                    strokeLinecap="round"
-                  />
-                  {/* Absent / Late small Arc */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#EF4444"
-                    strokeWidth="10"
-                    strokeDasharray="11 251.2"
-                    strokeDashoffset="-229"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                {/* Center Percentage Display */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
-                    90.9%
-                  </span>
-                  <span className="text-[10px] text-[#53758A] dark:text-[#A9C4D5] font-semibold">
-                    Adherence
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const rateNum = Math.min(100, Math.max(0, parseFloat(summary.presentRate) || 0));
+                const presentDash = (rateNum / 100) * 251.2;
+                const remainingDash = 251.2 - presentDash;
+                return (
+                  <div className="relative w-40 h-40 flex items-center justify-center shrink-0">
+                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                      {/* Background Track */}
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="transparent"
+                        stroke="currentColor"
+                        className="text-[#D2E4EE]/50 dark:text-[#24566B]/50"
+                        strokeWidth="10"
+                      />
+                      {/* Present Arc */}
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="transparent"
+                        stroke="#00B8B0"
+                        strokeWidth="10"
+                        strokeDasharray={`${presentDash.toFixed(1)} 251.2`}
+                        strokeLinecap="round"
+                      />
+                      {/* Absent / Late small Arc */}
+                      {remainingDash > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          fill="transparent"
+                          stroke="#EF4444"
+                          strokeWidth="10"
+                          strokeDasharray={`${remainingDash.toFixed(1)} 251.2`}
+                          strokeDashoffset={`-${presentDash.toFixed(1)}`}
+                          strokeLinecap="round"
+                        />
+                      )}
+                    </svg>
+                    {/* Center Percentage Display */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
+                        {summary.presentRate || '0%'}
+                      </span>
+                      <span className="text-[10px] text-[#53758A] dark:text-[#A9C4D5] font-semibold">
+                        Adherence
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Legend List matching Reference Image */}
               <div className="space-y-3 text-xs w-full max-w-[200px]">
@@ -802,21 +800,21 @@ const Reports = () => {
                     <span className="w-2.5 h-2.5 rounded-full bg-[#00B8B0]" />
                     <span className="font-semibold text-[#082B40] dark:text-white">Present</span>
                   </div>
-                  <span className="font-bold text-[#082B40] dark:text-white">20 Days</span>
+                  <span className="font-bold text-[#082B40] dark:text-white">{summary.presentCount || 0} {summary.presentCount === 1 ? 'Day' : 'Days'}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
                     <span className="font-semibold text-[#082B40] dark:text-white">Absent</span>
                   </div>
-                  <span className="font-bold text-[#082B40] dark:text-white">1 Day</span>
+                  <span className="font-bold text-[#082B40] dark:text-white">{summary.absentCount || 0} {summary.absentCount === 1 ? 'Day' : 'Days'}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
                     <span className="font-semibold text-[#082B40] dark:text-white">Late</span>
                   </div>
-                  <span className="font-bold text-[#082B40] dark:text-white">1 Day</span>
+                  <span className="font-bold text-[#082B40] dark:text-white">{summary.lateCount || 0} {summary.lateCount === 1 ? 'Day' : 'Days'}</span>
                 </div>
               </div>
             </div>
@@ -839,7 +837,7 @@ const Reports = () => {
               </div>
               <div>
                 <div className="text-xl font-black text-[#082B40] dark:text-white tracking-tight">
-                  8h 15m
+                  {summary.avgWorkingHours || '0h 00m'}
                 </div>
                 <div className="text-[11px] text-[#53758A] dark:text-[#A9C4D5] font-semibold">
                   Avg. Daily Hours
@@ -848,23 +846,29 @@ const Reports = () => {
             </div>
 
             {/* Bar Chart matching Reference Image */}
-            <div className="flex items-end justify-between gap-2 h-36 pt-4 border-b border-[#D2E4EE] dark:border-[#24566B]">
-              {workingHoursBars.map((bar, idx) => {
-                const heightPct = (bar.hrs / 10) * 100;
-                return (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group">
-                    <div
-                      className="w-full rounded-t-md bg-gradient-to-t from-[#00B8B0] to-[#19D8E5] group-hover:brightness-110 transition-all cursor-pointer"
-                      style={{ height: `${heightPct}%` }}
-                      title={`${bar.hrs} hours on Day ${bar.day}`}
-                    />
-                    <span className="text-[9px] text-[#53758A] dark:text-[#A9C4D5] font-bold">
-                      {bar.day}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            {workingHoursBars.length === 0 ? (
+              <div className="flex items-center justify-center h-36 pt-4 border-b border-[#D2E4EE] dark:border-[#24566B] text-xs text-[#53758A] dark:text-[#A9C4D5]">
+                No daily working hours logged for this period.
+              </div>
+            ) : (
+              <div className="flex items-end justify-between gap-2 h-36 pt-4 border-b border-[#D2E4EE] dark:border-[#24566B]">
+                {workingHoursBars.map((bar, idx) => {
+                  const heightPct = Math.min(100, Math.max(10, (bar.hrs / 10) * 100));
+                  return (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group">
+                      <div
+                        className="w-full rounded-t-md bg-gradient-to-t from-[#00B8B0] to-[#19D8E5] group-hover:brightness-110 transition-all cursor-pointer"
+                        style={{ height: `${heightPct}%` }}
+                        title={`${bar.hrs} hours on Day ${bar.day}`}
+                      />
+                      <span className="text-[9px] text-[#53758A] dark:text-[#A9C4D5] font-bold">
+                        {bar.day}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </div>

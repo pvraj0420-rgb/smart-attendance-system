@@ -33,7 +33,7 @@ const AttendanceStatus = ({ data }) => {
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span className="text-sm font-black text-[#082B40] dark:text-white leading-tight">
-            1,248
+            {(Array.isArray(data) ? data.reduce((sum, item) => sum + (Number(item.value) || 0), 0) : 0).toLocaleString()}
           </span>
           <span className="text-[10px] text-[#53758A] dark:text-[#A9C4D5] font-semibold">
             Total

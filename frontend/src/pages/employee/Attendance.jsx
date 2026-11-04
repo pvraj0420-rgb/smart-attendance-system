@@ -30,10 +30,10 @@ const Attendance = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState(null);
 
-  const employeePin = user?.employee?.attendance_pin || '1234';
-  const assignedRfid = user?.employee?.rfid_card_number || 'RFID-98472-X';
-  const employeeName = user?.name || `${user?.employee?.first_name || 'Alex'} ${user?.employee?.last_name || 'Rivera'}`;
-  const employeeCode = user?.employee?.employee_code || 'EMP-1002';
+  const employeePin = user?.employee?.attendance_pin || '';
+  const assignedRfid = user?.employee?.rfid_card_number || '';
+  const employeeName = user?.name || (user?.employee ? `${user.employee.first_name || ''} ${user.employee.last_name || ''}`.trim() : 'Employee');
+  const employeeCode = user?.employee?.employee_code || '';
 
   const fetchHistory = async () => {
     try {
@@ -77,7 +77,7 @@ const Attendance = () => {
     if (actionLoading) return;
     setActionLoading(true);
 
-    const punchPin = pin || employeePin || '1234';
+    const punchPin = pin || employeePin;
 
     try {
       if (actionType === 'CHECK_IN') {
