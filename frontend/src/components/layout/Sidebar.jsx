@@ -269,7 +269,7 @@ const Sidebar = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-screen bg-[#061B2C] text-white flex flex-col justify-between p-4 transition-all duration-300 ease-in-out lg:translate-x-0 border-r border-[#24566B] ${
+        className={`sidebar-shell fixed top-0 left-0 z-50 h-screen bg-[#061B2C] text-white flex flex-col justify-between p-4 transition-all duration-300 ease-in-out lg:translate-x-0 border-r border-[#24566B] ${
           isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >
@@ -288,7 +288,10 @@ const Sidebar = ({
           )}
         </button>
 
-        <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          className="sidebar-scroll-container flex flex-col h-full overflow-y-auto overflow-x-hidden"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
           {/* Brand Header */}
           <div
             className={`flex items-center ${

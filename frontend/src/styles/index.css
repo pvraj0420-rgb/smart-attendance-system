@@ -30,6 +30,28 @@
   background: #334155;
 }
 
+/* Universal suppression of native scrollbar arrow buttons (scrolldown and scrollup arrows) */
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Sidebar scrollbar suppression while preserving full mouse wheel scrolling */
+.sidebar-scroll-container {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.sidebar-scroll-container::-webkit-scrollbar,
+.sidebar-scroll-container::-webkit-scrollbar-button,
+.sidebar-scroll-container::-webkit-scrollbar-thumb,
+.sidebar-scroll-container::-webkit-scrollbar-track {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 /* Micro animations */
 @keyframes pulse-glow {
   0%,

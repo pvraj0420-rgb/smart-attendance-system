@@ -174,6 +174,13 @@
   animation: checkmarkPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
+/* Universal Scrollbar Buttons / Arrows Suppression across entire App */
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 /* Custom Corporate Scrollbar */
 .authenticated-app-root ::-webkit-scrollbar {
   width: 6px;
@@ -191,6 +198,48 @@
 
 .authenticated-app-root ::-webkit-scrollbar-thumb:hover {
   background: var(--app-teal);
+}
+
+/* Sidebar Custom Scrollbar Management: Completely hide scrollbar & scroll arrows while keeping mouse wheel scrolling fully functional */
+.sidebar-scroll-container,
+.sidebar-shell .sidebar-scroll-container {
+  scrollbar-width: none !important; /* Firefox and modern Chrome 121+ */
+  -ms-overflow-style: none !important; /* IE / Edge */
+}
+
+.authenticated-app-root .sidebar-scroll-container::-webkit-scrollbar,
+.sidebar-shell .sidebar-scroll-container::-webkit-scrollbar,
+.sidebar-scroll-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+.authenticated-app-root .sidebar-scroll-container::-webkit-scrollbar-button,
+.sidebar-shell .sidebar-scroll-container::-webkit-scrollbar-button,
+.sidebar-scroll-container::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.authenticated-app-root .sidebar-scroll-container::-webkit-scrollbar-thumb,
+.sidebar-shell .sidebar-scroll-container::-webkit-scrollbar-thumb,
+.sidebar-scroll-container::-webkit-scrollbar-thumb {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+.authenticated-app-root .sidebar-scroll-container::-webkit-scrollbar-track,
+.sidebar-shell .sidebar-scroll-container::-webkit-scrollbar-track,
+.sidebar-scroll-container::-webkit-scrollbar-track {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
 /* Mobile Sticky Bottom Navigation matching Option 6 */
