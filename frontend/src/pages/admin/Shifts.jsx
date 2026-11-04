@@ -352,45 +352,45 @@ const Shifts = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Shift Status (Active / Inactive)
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Shift Status
                 </label>
-                <select
-                  className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/30 text-slate-900 dark:text-white font-bold"
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                >
-                  <option value="ACTIVE">Active (Available for employee assignment)</option>
-                  <option value="INACTIVE">Inactive (Disabled / Paused without deleting)</option>
-                </select>
-                <div className="grid grid-cols-2 gap-2 mt-2">
+                <div className="grid grid-cols-2 gap-3 w-full">
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, status: 'ACTIVE' })}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`w-full py-3.5 px-4 rounded-2xl text-xs font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
                       formData.status === 'ACTIVE'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700 shadow-xs ring-1 ring-emerald-400/30'
-                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-500 border-slate-200 dark:border-[#24566B] hover:border-slate-300'
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-2 border-emerald-400 dark:border-emerald-600 shadow-xs'
+                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#24566B] hover:border-slate-300'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        formData.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-emerald-400/60'
+                      }`}
+                    />
                     <span>Active</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, status: 'INACTIVE' })}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`w-full py-3.5 px-4 rounded-2xl text-xs font-bold border transition-all flex items-center justify-center gap-2 cursor-pointer ${
                       formData.status === 'INACTIVE'
-                        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-400 dark:border-rose-700 shadow-xs ring-1 ring-rose-400/30'
-                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-500 border-slate-200 dark:border-[#24566B] hover:border-slate-300'
+                        ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-2 border-rose-400 dark:border-rose-600 shadow-xs'
+                        : 'bg-slate-50 dark:bg-[#082B40] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#24566B] hover:border-slate-300'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                        formData.status === 'INACTIVE' ? 'bg-rose-500' : 'bg-rose-400'
+                      }`}
+                    />
                     <span>Inactive</span>
                   </button>
                 </div>
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-                  Active shifts can be assigned to employees. Inactive shifts are paused without deleting. This has no relationship with the Delete button.
+                <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">
+                  Active shifts can be assigned to employees. Inactive shifts are paused without deleting.
                 </p>
               </div>
 
