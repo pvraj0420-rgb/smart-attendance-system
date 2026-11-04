@@ -30,6 +30,9 @@ import AdminRolesPermissions from '../pages/admin/RolesPermissions';
 // Common Pages
 import CommonProfile from '../pages/common/Profile';
 import AccessDenied from '../pages/common/AccessDenied';
+import PrivacyPolicy from '../pages/common/PrivacyPolicy';
+import Terms from '../pages/common/Terms';
+import Support from '../pages/common/Support';
 
 // Employee Pages
 import EmployeeDashboard from '../pages/employee/Dashboard';
@@ -125,9 +128,12 @@ const AdminOnlyRoute = ({ children }) => {
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Public Auth Routes */}
+      {/* Public Auth & Legal Routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/support" element={<Support />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* Admin & HR Protected Routes */}
@@ -289,6 +295,11 @@ const AppRoutes = () => {
             </PermissionRoute>
           }
         />
+
+        {/* Legal & Support Pages */}
+        <Route path="privacy" element={<PrivacyPolicy />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="support" element={<Support />} />
       </Route>
 
       {/* Employee Protected Routes */}
@@ -343,6 +354,11 @@ const AppRoutes = () => {
           }
         />
         <Route path="profile" element={<CommonProfile />} />
+
+        {/* Legal & Support Pages */}
+        <Route path="privacy" element={<PrivacyPolicy />} />
+        <Route path="terms" element={<Terms />} />
+        <Route path="support" element={<Support />} />
       </Route>
 
       {/* Fallback */}
