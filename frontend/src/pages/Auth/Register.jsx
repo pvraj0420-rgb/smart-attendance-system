@@ -116,6 +116,12 @@ const Register = () => {
       };
 
       const user = await register(payload);
+      // Automatically update Quick Fill for newly created profile
+      localStorage.setItem('quick_fill_employee', JSON.stringify({
+        email: cleanEmail,
+        password,
+        name: fullName
+      }));
       if (role === 'ADMIN' || role === 'HR' || user?.role?.includes('admin')) {
         navigate('/admin/dashboard');
       } else {

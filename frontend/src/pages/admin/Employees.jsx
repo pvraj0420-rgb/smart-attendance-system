@@ -131,6 +131,12 @@ const Employees = () => {
         showToast(`Employee '${formData.first_name} ${formData.last_name}' updated successfully!`);
       } else {
         await createEmployee(formData);
+        // Automatically update Quick Fill for newly created employee profile
+        localStorage.setItem('quick_fill_employee', JSON.stringify({
+          email: formData.email,
+          password: 'password123',
+          name: `${formData.first_name} ${formData.last_name}`
+        }));
         showToast(`Employee '${formData.first_name} ${formData.last_name}' added successfully!`);
       }
       setModalOpen(false);

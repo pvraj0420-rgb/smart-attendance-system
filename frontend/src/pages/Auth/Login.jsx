@@ -1,6 +1,7 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
+import { getAuthMeta } from '../../services/authService';
 import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
 import CorporateBrandPanel, { CorporateShieldLogo } from './CorporateBrandPanel';
 import './auth-theme.css';
@@ -35,33 +36,59 @@ const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [quickProfiles, setQuickProfiles] = useState(null);
 
   const { loginAsAdmin, loginAsEmployee, loginWithGoogle } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchQuickProfiles = async () => {
+      try {
+        const res = await getAuthMeta();
+        if (res?.data?.quick_profiles) {
+          setQuickProfiles(res.data.quick_profiles);
+        }
+      } catch (err) {
+        // Fallback gracefully
+      }
+    };
+    fetchQuickProfiles();
+  }, []);
+
+  const getStoredEmployee = () => {
+    try {
+      const stored = localStorage.getItem('quick_fill_employee');
+      if (stored) return JSON.parse(stored);
+    } catch (e) {}
+    return null;
+  };
 
   const handleRoleChange = (selectedRole) => {
     setRole(selectedRole);
     setError('');
   };
 
-  const handleQuickFill = (demoRole) => {
+  const handleQuickFill = (targetRole) => {
     setError('');
-    if (demoRole === 'SUPER_ADMIN') {
+    const storedEmp = getStoredEmployee();
+
+    if (targetRole === 'SUPER_ADMIN') {
       setRole('SUPER_ADMIN');
-      setEmail('admin@hrm.com');
+      setEmail(quickProfiles?.admin?.email || 'admin@hrm.com');
       setPassword('password123');
-    } else if (demoRole === 'HR_MANAGER') {
+    } else if (targetRole === 'HR_MANAGER') {
       setRole('HR_MANAGER');
-      setEmail('hr@example.com');
-      setPassword('password123');
-    } else if (demoRole === 'EMPLOYEE_PRIYA') {
-      setRole('EMPLOYEE');
-      setEmail('priya@hrm.com');
+      setEmail(quickProfiles?.hr?.email || 'hr@example.com');
       setPassword('password123');
     } else {
       setRole('EMPLOYEE');
-      setEmail('alex@hrm.com');
-      setPassword('password123');
+      if (storedEmp?.email) {
+        setEmail(storedEmp.email);
+        setPassword(storedEmp.password || 'password123');
+      } else {
+        setEmail(quickProfiles?.employee?.email || 'employee@hrm.com');
+        setPassword('password123');
+      }
     }
   };
 
@@ -318,7 +345,8 @@ const Login = () => {
             <button
               type="button"
               onClick={() => handleQuickFill('SUPER_ADMIN')}
-              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
+              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
+              title="Autofill Administrator profile"
             >
               👑 Admin
             </button>
@@ -326,25 +354,23 @@ const Login = () => {
             <button
               type="button"
               onClick={() => handleQuickFill('HR_MANAGER')}
-              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
+              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
+              title="Autofill HR Manager profile"
             >
               🛡️ HR
             </button>
             <span className="text-[#24566B]">•</span>
             <button
               type="button"
-              onClick={() => handleQuickFill('EMPLOYEE_ALEX')}
-              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
+              onClick={() => handleQuickFill('EMPLOYEE')}
+              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
+              title={
+                getStoredEmployee()?.email
+                  ? `Autofill Newly Created: ${getStoredEmployee().email}`
+                  : (quickProfiles?.employee?.email ? `Autofill: ${quickProfiles.employee.email}` : 'Autofill Employee profile')
+              }
             >
-              👤 Alex
-            </button>
-            <span className="text-[#24566B]">•</span>
-            <button
-              type="button"
-              onClick={() => handleQuickFill('EMPLOYEE_PRIYA')}
-              className="corporate-chip px-2.5 py-1 rounded-lg text-[11px] font-bold"
-            >
-              👤 Priya
+              👤 Employee
             </button>
           </div>
         </div>

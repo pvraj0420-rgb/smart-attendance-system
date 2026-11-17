@@ -448,16 +448,48 @@ const googleAuth = async (req, res, next) => {
  */
 const getAuthMeta = async (req, res, next) => {
   try {
-    const [departments, branches, shifts] = await Promise.all([
+    const [departments, branches, shifts, adminUser, hrUser, latestEmployeeUser] = await Promise.all([
       Department.findAll({ where: { status: 'ACTIVE' }, attributes: ['id', 'name', 'code'] }),
       Branch.findAll({ where: { status: 'ACTIVE' }, attributes: ['id', 'name', 'city', 'address', 'geofence_radius'] }),
-      Shift.findAll({ where: { status: 'ACTIVE' }, attributes: ['id', 'name', 'type', 'start_time', 'end_time'] })
+      Shift.findAll({ where: { status: 'ACTIVE' }, attributes: ['id', 'name', 'type', 'start_time', 'end_time'] }),
+      User.findOne({
+        where: { role: 'admin', status: 'ACTIVE' },
+        attributes: ['id', 'name', 'email'],
+        order: [['id', 'ASC']]
+      }).catch(() => null),
+      User.findOne({
+        where: { role: 'hr_admin', status: 'ACTIVE' },
+        attributes: ['id', 'name', 'email'],
+        order: [['id', 'ASC']]
+      }).catch(() => null),
+      User.findOne({
+        where: { role: 'employee', status: 'ACTIVE' },
+        attributes: ['id', 'name', 'email'],
+        order: [['id', 'DESC']]
+      }).catch(() => null)
     ]);
 
     return successResponse(res, 'Registration metadata retrieved', {
       departments,
       branches,
-      shifts
+      shifts,
+      quick_profiles: {
+        admin: {
+          name: adminUser?.name || 'Admin',
+          email: adminUser?.email || 'admin@hrm.com',
+          role: 'SUPER_ADMIN'
+        },
+        hr: {
+          name: hrUser?.name || 'HR Manager',
+          email: hrUser?.email || 'hr@example.com',
+          role: 'HR_MANAGER'
+        },
+        employee: {
+          name: latestEmployeeUser?.name || 'Employee',
+          email: latestEmployeeUser?.email || 'alex@hrm.com',
+          role: 'EMPLOYEE'
+        }
+      }
     });
   } catch (error) {
     next(error);
