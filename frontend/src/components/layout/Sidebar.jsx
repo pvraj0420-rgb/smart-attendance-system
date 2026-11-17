@@ -1,4 +1,5 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
@@ -68,6 +69,184 @@ const employeeNavItems = [
 ];
 
 /**
+ * Portal-based Tooltip for Collapsed Sidebar Icons
+ * Mounts directly to document.body with fixed coordinates computed from the target icon,
+ * ensuring tooltips are NEVER clipped by parent overflow-hidden or overflow-y-auto containers.
+ */
+const SidebarTooltip = ({ children, text, isCollapsed, customContent }) => {
+  const [visible, setVisible] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
+  const triggerRef = useRef(null);
+
+  const updatePosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setCoords({
+      top: rect.top + rect.height / 2,
+      left: rect.right + 10,
+    });
+  };
+
+  const handleMouseEnter = () => {
+    if (!isCollapsed) return;
+    updatePosition();
+    setVisible(true);
+  };
+
+  const handleMouseLeave = () => {
+    setVisible(false);
+  };
+
+  useEffect(() => {
+    if (!visible) return;
+    const handleScrollOrResize = () => setVisible(false);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [visible]);
+
+  if (!isCollapsed) {
+    return children;
+  }
+
+  return (
+    <div
+      ref={triggerRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleMouseEnter}
+      onBlur={handleMouseLeave}
+      className="relative flex justify-center w-full"
+    >
+      {children}
+      {visible && typeof document !== 'undefined' && createPortal(
+        <div
+          role="tooltip"
+          style={{
+            position: 'fixed',
+            top: `${coords.top}px`,
+            left: `${coords.left}px`,
+            transform: 'translateY(-50%)',
+          }}
+          className="px-2.5 py-1.5 bg-[#082B40] text-white text-xs font-semibold rounded-lg shadow-2xl border border-[#24566B] whitespace-nowrap z-[99999] pointer-events-none flex items-center transition-opacity duration-150 animate-in fade-in"
+        >
+          {customContent ? customContent : <span>{text}</span>}
+          {/* Subtle Pointer Arrow pointing to icon */}
+          <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#082B40]" />
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+};
+
+/**
+ * Portal-based Floating Submenu Panel for Collapsed Sidebar
+ * Renders into document.body to prevent clipping when nested sub-items exist.
+ */
+const SidebarSubmenuPortal = ({ children, item, isCollapsed, onClose }) => {
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
+  const triggerRef = useRef(null);
+  const timeoutRef = useRef(null);
+  const Icon = item.icon;
+
+  const updatePosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    setCoords({
+      top: rect.top,
+      left: rect.right + 10,
+    });
+  };
+
+  const handleMouseEnter = () => {
+    if (!isCollapsed) return;
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    updatePosition();
+    setOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = setTimeout(() => {
+      setOpen(false);
+    }, 150);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const handleScrollOrResize = () => setOpen(false);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [open]);
+
+  if (!isCollapsed) {
+    return children;
+  }
+
+  return (
+    <div
+      ref={triggerRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="relative flex justify-center w-full"
+    >
+      {children}
+      {open && typeof document !== 'undefined' && createPortal(
+        <div
+          onMouseEnter={() => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+            setOpen(true);
+          }}
+          onMouseLeave={handleMouseLeave}
+          style={{
+            position: 'fixed',
+            top: `${coords.top}px`,
+            left: `${coords.left}px`,
+          }}
+          className="min-w-[200px] bg-[#082B40] border border-[#24566B] rounded-2xl shadow-2xl p-2.5 z-[99999] transition-all duration-150 animate-in fade-in"
+        >
+          <div className="px-2 py-1.5 text-xs font-bold text-white border-b border-[#24566B] mb-1.5 flex items-center gap-2">
+            <Icon size={14} className="text-[#00B8B0]" />
+            <span>{item.name}</span>
+          </div>
+          <div className="space-y-1">
+            {item.subItems?.map((sub) => (
+              <NavLink
+                key={sub.path}
+                to={sub.path}
+                onClick={() => {
+                  setOpen(false);
+                  onClose?.();
+                }}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+                    isActive
+                      ? 'bg-[#00B8B0]/20 text-[#00B8B0] font-bold'
+                      : 'text-[#A9C4D5] hover:bg-[#061B2C] hover:text-white'
+                  }`
+                }
+              >
+                <span className="truncate">{sub.name}</span>
+              </NavLink>
+            ))}
+          </div>
+          <div className="absolute right-full top-3 border-4 border-transparent border-r-[#082B40]" />
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+};
+
+/**
  * Reusable NavItem Component supporting:
  * - Expanded view: direct NavLink or Accordion Submenu
  * - Collapsed view: compact icon-only with Tooltip or Floating Submenu Panel
@@ -83,9 +262,9 @@ const NavItem = ({ item, isCollapsed, onClose }) => {
 
   // --- COLLAPSED STATE ---
   if (isCollapsed) {
-    return (
-      <div className="relative group/navitem flex justify-center">
-        {hasSubmenu ? (
+    if (hasSubmenu) {
+      return (
+        <SidebarSubmenuPortal item={item} isCollapsed={isCollapsed} onClose={onClose}>
           <button
             type="button"
             onClick={() => setSubmenuOpen((prev) => !prev)}
@@ -94,63 +273,31 @@ const NavItem = ({ item, isCollapsed, onClose }) => {
                 ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/25'
                 : 'text-[#A9C4D5] hover:bg-[#082B40] hover:text-white'
             }`}
-            title={item.name}
+            aria-label={item.name}
           >
             <Icon size={19} className="shrink-0" />
           </button>
-        ) : (
-          <NavLink
-            to={item.path}
-            onClick={onClose}
-            className={({ isActive }) =>
-              `w-11 h-11 flex items-center justify-center rounded-xl transition-all duration-150 ${
-                isActive
-                  ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/25 font-bold'
-                  : 'text-[#A9C4D5] hover:bg-[#082B40] hover:text-white'
-              }`
-            }
-          >
-            <Icon size={19} className="shrink-0" />
-          </NavLink>
-        )}
+        </SidebarSubmenuPortal>
+      );
+    }
 
-        {/* Hover Floating Tooltip (No Submenu) */}
-        {!hasSubmenu && (
-          <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#082B40] text-white text-xs font-semibold rounded-lg shadow-xl border border-[#24566B] whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover/navitem:opacity-100 transition-opacity duration-150 flex items-center">
-            <span>{item.name}</span>
-            <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#082B40]" />
-          </div>
-        )}
-
-        {/* Floating Submenu Panel (When Nested Submenu Exists) */}
-        {hasSubmenu && (
-          <div className="absolute left-full ml-3 top-0 min-w-[200px] bg-[#082B40] border border-[#24566B] rounded-2xl shadow-2xl p-2.5 z-50 invisible group-hover/navitem:visible opacity-0 group-hover/navitem:opacity-100 transition-all duration-150">
-            <div className="px-2 py-1.5 text-xs font-bold text-white border-b border-[#24566B] mb-1.5 flex items-center gap-2">
-              <Icon size={14} className="text-[#00B8B0]" />
-              <span>{item.name}</span>
-            </div>
-            <div className="space-y-1">
-              {item.subItems.map((sub) => (
-                <NavLink
-                  key={sub.path}
-                  to={sub.path}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
-                      isActive
-                        ? 'bg-[#00B8B0]/20 text-[#00B8B0] font-bold'
-                        : 'text-[#A9C4D5] hover:bg-[#061B2C] hover:text-white'
-                    }`
-                  }
-                >
-                  <span className="truncate">{sub.name}</span>
-                </NavLink>
-              ))}
-            </div>
-            <div className="absolute right-full top-3 border-4 border-transparent border-r-[#082B40]" />
-          </div>
-        )}
-      </div>
+    return (
+      <SidebarTooltip text={item.name} isCollapsed={isCollapsed}>
+        <NavLink
+          to={item.path}
+          onClick={onClose}
+          aria-label={item.name}
+          className={({ isActive }) =>
+            `w-11 h-11 flex items-center justify-center rounded-xl transition-all duration-150 ${
+              isActive
+                ? 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white shadow-md shadow-[#00B8B0]/25 font-bold'
+                : 'text-[#A9C4D5] hover:bg-[#082B40] hover:text-white'
+            }`
+          }
+        >
+          <Icon size={19} className="shrink-0" />
+        </NavLink>
+      </SidebarTooltip>
     );
   }
 
@@ -404,34 +551,33 @@ const Sidebar = ({
             ) : (
               <div className="flex flex-col items-center gap-2">
                 {/* Collapsed Avatar with Tooltip */}
-                <div className="relative group/profile flex justify-center">
+                <SidebarTooltip
+                  isCollapsed={isCollapsed}
+                  customContent={
+                    <div>
+                      <div className="font-bold text-white">{userName}</div>
+                      <div className="text-[10px] text-[#00B8B0]">{roleDisplay}</div>
+                    </div>
+                  }
+                >
                   <img
                     src={userAvatar}
                     alt={userName}
                     className="w-10 h-10 rounded-full object-cover border-2 border-[#00B8B0]/60 shrink-0 cursor-pointer hover:border-[#19D8E5] transition"
                   />
-                  <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#082B40] text-white text-xs font-semibold rounded-lg shadow-xl border border-[#24566B] whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover/profile:opacity-100 transition-opacity duration-150">
-                    <div className="font-bold text-white">{userName}</div>
-                    <div className="text-[10px] text-[#00B8B0]">{roleDisplay}</div>
-                    <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#082B40]" />
-                  </div>
-                </div>
+                </SidebarTooltip>
 
                 {/* Collapsed Sign Out Icon Button with Tooltip */}
-                <div className="relative group/logout flex justify-center w-full">
+                <SidebarTooltip text="Sign Out" isCollapsed={isCollapsed}>
                   <button
                     type="button"
                     onClick={onLogout}
                     className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors border border-rose-500/20"
-                    title="Sign Out"
+                    aria-label="Sign Out"
                   >
                     <LogOut size={16} />
                   </button>
-                  <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-[#082B40] text-rose-400 text-xs font-bold rounded-lg shadow-xl border border-[#24566B] whitespace-nowrap z-50 pointer-events-none opacity-0 group-hover/logout:opacity-100 transition-opacity duration-150">
-                    Sign Out
-                    <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[#082B40]" />
-                  </div>
-                </div>
+                </SidebarTooltip>
               </div>
             )}
           </div>
