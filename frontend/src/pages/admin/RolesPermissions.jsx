@@ -14,64 +14,31 @@ import {
   updateUserStatus,
   deleteUser,
 } from '../../services/admin/adminService';
-import {
-  ShieldCheck,
-  ShieldAlert,
-  Users,
-  Check,
-  X,
-  Plus,
-  Trash2,
-  Lock,
-  Unlock,
-  Key,
-  Layers,
-  LayoutDashboard,
-  Clock,
-  Calendar,
-  Building2,
-  PartyPopper,
-  DollarSign,
-  TrendingUp,
-  FileBarChart2,
-  Bell,
-  Settings,
-  AlertCircle,
-  Save,
-  RotateCcw,
-  Info,
-  Search,
-  UserCheck,
-  UserX,
-  HelpCircle,
-  ChevronRight,
-  Filter,
-  Download,
-} from 'lucide-react';
+import { LuShieldCheck, LuShieldAlert, LuUsers, LuCheck, LuX, LuPlus, LuTrash2, LuLock, LuLockOpen as LuUnlock, LuKey, LuLayers, LuLayoutDashboard, LuClock, LuCalendar, LuBuilding2, LuPartyPopper, LuDollarSign, LuTrendingUp, LuChartColumn as LuFileBarChart2, LuBell, LuSettings, LuCircleAlert as LuAlertCircle, LuSave, LuRotateCcw, LuInfo, LuSearch, LuUserCheck, LuUserX, LuCircleHelp as LuHelpCircle, LuChevronRight, LuFilter, LuDownload } from 'react-icons/lu';
 
 const MODULE_ICONS = {
-  Dashboard: LayoutDashboard,
-  'Employee Management': Users,
-  Employees: Users,
-  'Attendance Management': Clock,
-  Attendance: Clock,
-  'Leave Management': Calendar,
-  Leaves: Calendar,
-  Organization: Building2,
-  'Holiday Management': PartyPopper,
-  Holidays: PartyPopper,
-  'Payroll Management': DollarSign,
-  Payroll: DollarSign,
-  'AI Analytics': TrendingUp,
-  'Reports and Analytics': FileBarChart2,
-  Reports: FileBarChart2,
-  'Notification Management': Bell,
-  Communication: Bell,
-  'User Management': Key,
-  'Role Management': ShieldCheck,
-  'Permission Management': Layers,
-  'System Settings': Settings,
-  'Audit Logs': Lock,
+  Dashboard: LuLayoutDashboard,
+  'Employee Management': LuUsers,
+  Employees: LuUsers,
+  'Attendance Management': LuClock,
+  Attendance: LuClock,
+  'Leave Management': LuCalendar,
+  Leaves: LuCalendar,
+  Organization: LuBuilding2,
+  'Holiday Management': LuPartyPopper,
+  Holidays: LuPartyPopper,
+  'Payroll Management': LuDollarSign,
+  Payroll: LuDollarSign,
+  'AI Analytics': LuTrendingUp,
+  'Reports and Analytics': LuFileBarChart2,
+  Reports: LuFileBarChart2,
+  'Notification Management': LuBell,
+  Communication: LuBell,
+  'User Management': LuKey,
+  'Role Management': LuShieldCheck,
+  'Permission Management': LuLayers,
+  'System Settings': LuSettings,
+  'Audit Logs': LuLock,
 };
 
 const MODULE_COLORS = {
@@ -527,7 +494,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-3 rounded-2xl bg-[#00B8B0]/10 text-[#00B8B0] border border-[#00B8B0]/20 shadow-sm">
-              <ShieldCheck size={28} />
+              <LuShieldCheck size={28} />
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
@@ -549,7 +516,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                   : 'text-slate-600 dark:text-[#A9C4D5] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <ShieldCheck size={16} />
+              <LuShieldCheck size={16} />
               <span>Role Permissions Matrix</span>
             </button>
             <button
@@ -560,7 +527,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                   : 'text-slate-600 dark:text-[#A9C4D5] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Users size={16} />
+              <LuUsers size={16} />
               <span>User Access Management</span>
             </button>
           </div>
@@ -577,14 +544,14 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
           }`}
         >
           <div className="flex items-center gap-2.5">
-            {message.type === 'success' ? <Check size={18} /> : <AlertCircle size={18} />}
+            {message.type === 'success' ? <LuCheck size={18} /> : <LuAlertCircle size={18} />}
             <span>{message.text}</span>
           </div>
           <button
             onClick={() => setMessage({ text: '', type: '' })}
             className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg"
           >
-            <X size={16} />
+            <LuX size={16} />
           </button>
         </div>
       )}
@@ -612,7 +579,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                     className="p-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition-all active:scale-95"
                     title="Create Custom Role"
                   >
-                    <Plus size={16} />
+                    <LuPlus size={16} />
                   </button>
                 )}
               </div>
@@ -668,7 +635,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                               className="p-1 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
                               title="Delete Role"
                             >
-                              <Trash2 size={14} />
+                              <LuTrash2 size={14} />
                             </button>
                           )}
                         </div>
@@ -702,7 +669,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                     disabled={saving}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg transition-all disabled:opacity-50 active:scale-95"
                   >
-                    <Save size={16} />
+                    <LuSave size={16} />
                     <span>{saving ? 'Saving...' : 'Save Role Permissions'}</span>
                   </button>
                 )}
@@ -712,7 +679,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
               <div className="space-y-6">
                 {Object.keys(permissionsGrouped).map((moduleName) => {
                   const modulePerms = permissionsGrouped[moduleName] || [];
-                  const Icon = MODULE_ICONS[moduleName] || Layers;
+                  const Icon = MODULE_ICONS[moduleName] || LuLayers;
                   const allSelected = modulePerms.every((p) => selectedPermissions.has(p.id));
                   const someSelected = modulePerms.some((p) => selectedPermissions.has(p.id));
 
@@ -770,7 +737,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                     : 'border-slate-300 dark:border-slate-600 bg-transparent'
                                 }`}
                               >
-                                {isChecked && <Check size={12} strokeWidth={3} />}
+                                {isChecked && <LuCheck size={12} strokeWidth={3} />}
                               </div>
                               <div className="min-w-0">
                                 <div className="text-xs font-bold text-slate-900 dark:text-white font-mono">
@@ -826,7 +793,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white rounded-xl text-[11px] font-bold shadow-md shadow-[#00B8B0]/20 hover:shadow-lg transition cursor-pointer"
                     title="Provision New Account"
                   >
-                    <Plus size={13} />
+                    <LuPlus size={13} />
                     <span>Create User</span>
                   </button>
                   <button
@@ -835,7 +802,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                     className="flex items-center gap-1.5 px-2.5 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-[11px] font-bold transition shadow-xs shrink-0 cursor-pointer"
                     title="Export User Directory to CSV"
                   >
-                    <Download size={13} className="text-emerald-500" />
+                    <LuDownload size={13} className="text-emerald-500" />
                     <span>Export</span>
                   </button>
                 </div>
@@ -843,7 +810,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
 
               {/* Search Box */}
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-3 text-slate-400 pointer-events-none" />
+                <LuSearch size={16} className="absolute left-3 top-3 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search user by name, email, or role..."
@@ -936,7 +903,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                               className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                               title={`Delete user account ${u.email}`}
                             >
-                              <Trash2 size={13} />
+                              <LuTrash2 size={13} />
                             </button>
                           )}
                         </div>
@@ -1060,7 +1027,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                 } disabled:opacity-60 disabled:cursor-not-allowed`}
                                 title="Set user status to ACTIVE"
                               >
-                                <Check size={13} />
+                                <LuCheck size={13} />
                                 <span>ACTIVE</span>
                               </button>
                               <button
@@ -1074,7 +1041,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                 } disabled:opacity-60 disabled:cursor-not-allowed`}
                                 title="Set user status to INACTIVE"
                               >
-                                <X size={13} />
+                                <LuX size={13} />
                                 <span>INACTIVE</span>
                               </button>
                             </div>
@@ -1098,12 +1065,12 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                 <span>Updating...</span>
                               ) : userAccessData.user.status === 'ACTIVE' ? (
                                 <>
-                                  <UserX size={13} />
+                                  <LuUserX size={13} />
                                   <span>Deactivate Account</span>
                                 </>
                               ) : (
                                 <>
-                                  <UserCheck size={13} />
+                                  <LuUserCheck size={13} />
                                   <span>Activate Account</span>
                                 </>
                               )}
@@ -1117,7 +1084,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                 className="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
                                 title="Delete user account"
                               >
-                                <Trash2 size={13} />
+                                <LuTrash2 size={13} />
                                 <span>Delete User</span>
                               </button>
                             )}
@@ -1129,7 +1096,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
 
                   {/* Precedence Rules Info Note */}
                   <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-start gap-3 text-xs text-sky-800 dark:text-sky-200">
-                    <Info size={18} className="shrink-0 text-sky-500 mt-0.5" />
+                    <LuInfo size={18} className="shrink-0 text-sky-500 mt-0.5" />
                     <div>
                       <strong className="font-bold">5-Tier Precedence Engine Active:</strong>
                       <span className="block mt-0.5 text-[11px] text-sky-700 dark:text-sky-300">
@@ -1150,7 +1117,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                         onClick={handleResetUserToInherit}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#061B2C] text-xs font-semibold transition-all"
                       >
-                        <RotateCcw size={14} />
+                        <LuRotateCcw size={14} />
                         <span>Reset All to Inherit</span>
                       </button>
                       <button
@@ -1162,7 +1129,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                             : 'bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] shadow-md shadow-[#00B8B0]/25'
                         } hover:shadow-xl disabled:opacity-50`}
                       >
-                        <Save size={15} />
+                        <LuSave size={15} />
                         <span>{savingUserAccess ? 'Saving...' : hasUnsavedOverrides ? 'Save Overrides Now' : 'Save User Access'}</span>
                       </button>
                     </div>
@@ -1276,7 +1243,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                                       : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30'
                                   }`}
                                 >
-                                  {liveEffective === 'ALLOW' ? <Check size={12} /> : <X size={12} />}
+                                  {liveEffective === 'ALLOW' ? <LuCheck size={12} /> : <LuX size={12} />}
                                   {liveEffective}
                                 </span>
                               </td>
@@ -1303,14 +1270,14 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
           <div className="bg-white dark:bg-[#082B40] rounded-3xl p-6 max-w-md w-full border border-slate-200 dark:border-[#24566B] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-[#24566B]">
               <div className="flex items-center gap-2">
-                <Plus size={18} className="text-[#00B8B0]" />
+                <LuPlus size={18} className="text-[#00B8B0]" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Create Custom Role</h3>
               </div>
               <button
                 onClick={() => setShowAddRoleModal(false)}
                 className="text-slate-400 hover:text-slate-600 dark:hover:text-white"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -1377,7 +1344,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
                 onClick={() => setShowCreateUserModal(false)}
                 className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -1510,7 +1477,7 @@ const RolesPermissions = ({ defaultTab = 'roles' }) => {
               disabled={savingUserAccess}
               className="px-4 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-lg transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <Save size={14} />
+              <LuSave size={14} />
               <span>{savingUserAccess ? 'Saving...' : 'Save User Access'}</span>
             </button>
           </div>

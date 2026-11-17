@@ -1,27 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  LifeBuoy,
-  HelpCircle,
-  ChevronDown,
-  ChevronUp,
-  Search,
-  Mail,
-  Phone,
-  Clock,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  ArrowLeft,
-  MapPin,
-  QrCode,
-  Radio,
-  KeyRound,
-  ShieldCheck,
-  Calendar,
-  Lock,
-  Wrench,
-} from 'lucide-react';
+import { LuLifeBuoy, LuCircleHelp as LuHelpCircle, LuChevronDown, LuChevronUp, LuSearch, LuMail, LuPhone, LuClock, LuSend, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuArrowLeft, LuMapPin, LuQrCode, LuRadio, LuKeyRound, LuShieldCheck, LuCalendar, LuLock, LuWrench } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 
 const Support = () => {
@@ -132,7 +111,7 @@ const Support = () => {
           onClick={handleBack}
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#53758A] dark:text-[#A9C4D5] bg-white dark:bg-[#082B40] hover:bg-slate-100 dark:hover:bg-[#0B3047] border border-[#D2E4EE] dark:border-[#24566B] transition shadow-xs"
         >
-          <ArrowLeft size={14} />
+          <LuArrowLeft size={14} />
           <span>Back</span>
         </button>
 
@@ -145,7 +124,7 @@ const Support = () => {
       <div className="app-card p-6 sm:p-8 relative overflow-hidden bg-gradient-to-r from-teal-900/10 via-cyan-900/5 to-transparent">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center shrink-0 shadow-xs">
-            <LifeBuoy size={26} />
+            <LuLifeBuoy size={26} />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
@@ -162,7 +141,7 @@ const Support = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="app-card p-5 space-y-2 border-t-4 border-t-[#00B8B0]">
           <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-[#00B8B0] flex items-center justify-center">
-            <Mail size={18} />
+            <LuMail size={18} />
           </div>
           <h3 className="text-sm font-extrabold text-[#082B40] dark:text-white">
             Email Support
@@ -180,7 +159,7 @@ const Support = () => {
 
         <div className="app-card p-5 space-y-2 border-t-4 border-t-blue-500">
           <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-            <Phone size={18} />
+            <LuPhone size={18} />
           </div>
           <h3 className="text-sm font-extrabold text-[#082B40] dark:text-white">
             Corporate Helpline
@@ -195,7 +174,7 @@ const Support = () => {
 
         <div className="app-card p-5 space-y-2 border-t-4 border-t-amber-500">
           <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <Clock size={18} />
+            <LuClock size={18} />
           </div>
           <h3 className="text-sm font-extrabold text-[#082B40] dark:text-white">
             Operating Hours
@@ -212,7 +191,7 @@ const Support = () => {
       {/* Common Issues & Troubleshooting Quick Guide */}
       <div className="app-card p-6 sm:p-7 space-y-4">
         <div className="flex items-center gap-2.5 text-[#00B8B0]">
-          <Wrench size={18} />
+          <LuWrench size={18} />
           <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
             Common Issues & Troubleshooting Guidance
           </h2>
@@ -221,7 +200,7 @@ const Support = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-              <MapPin size={14} className="text-[#00B8B0]" />
+              <LuMapPin size={14} className="text-[#00B8B0]" />
               GPS Location Denied in Browser
             </div>
             <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -231,7 +210,7 @@ const Support = () => {
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-              <QrCode size={14} className="text-[#00B8B0]" />
+              <LuQrCode size={14} className="text-[#00B8B0]" />
               QR Code Not Scanning
             </div>
             <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -241,7 +220,7 @@ const Support = () => {
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-              <KeyRound size={14} className="text-[#00B8B0]" />
+              <LuKeyRound size={14} className="text-[#00B8B0]" />
               Forgot Attendance PIN
             </div>
             <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -251,7 +230,7 @@ const Support = () => {
 
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-              <Radio size={14} className="text-[#00B8B0]" />
+              <LuRadio size={14} className="text-[#00B8B0]" />
               Unassigned RFID Card
             </div>
             <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -265,7 +244,7 @@ const Support = () => {
       <div className="app-card p-6 sm:p-7 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <HelpCircle size={18} />
+            <LuHelpCircle size={18} />
             <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
               Frequently Asked Questions (FAQs)
             </h2>
@@ -273,7 +252,7 @@ const Support = () => {
 
           {/* FAQ Search Bar */}
           <div className="relative w-full sm:w-64">
-            <Search size={14} className="absolute left-3 top-3 text-[#53758A]" />
+            <LuSearch size={14} className="absolute left-3 top-3 text-[#53758A]" />
             <input
               type="text"
               placeholder="Search help questions..."
@@ -311,9 +290,9 @@ const Support = () => {
                       </span>
                     </div>
                     {isOpen ? (
-                      <ChevronUp size={16} className="text-[#00B8B0] shrink-0" />
+                      <LuChevronUp size={16} className="text-[#00B8B0] shrink-0" />
                     ) : (
-                      <ChevronDown size={16} className="text-[#53758A] shrink-0" />
+                      <LuChevronDown size={16} className="text-[#53758A] shrink-0" />
                     )}
                   </button>
 
@@ -332,7 +311,7 @@ const Support = () => {
       {/* Support Request / Trouble Ticket Form */}
       <div className="app-card p-6 sm:p-7 space-y-4">
         <div className="flex items-center gap-2.5 text-[#00B8B0]">
-          <Send size={18} />
+          <LuSend size={18} />
           <h2 className="text-base sm:text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
             Submit a Support Request
           </h2>
@@ -344,7 +323,7 @@ const Support = () => {
         {ticketSuccess ? (
           <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
             <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-extrabold text-sm">
-              <CheckCircle2 size={18} />
+              <LuCheckCircle2 size={18} />
               <span>Support Ticket Registered Successfully!</span>
             </div>
             <p className="text-xs text-emerald-800 dark:text-emerald-200">
@@ -460,7 +439,7 @@ const Support = () => {
                 disabled={submitting}
                 className="btn-primary py-2.5 px-6 text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md"
               >
-                <Send size={14} />
+                <LuSend size={14} />
                 <span>{submitting ? 'Transmitting Ticket...' : 'Submit Support Request'}</span>
               </button>
             </div>

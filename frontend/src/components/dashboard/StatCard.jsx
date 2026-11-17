@@ -1,17 +1,23 @@
 import React from 'react';
-import { Users, UserCheck, UserX, Calendar, Clock, Home } from 'lucide-react';
+import { LuUsers, LuUserCheck, LuUserX, LuCalendar, LuClock, LuHouse as LuHome } from 'react-icons/lu';
 
 const iconMap = {
-  Users,
-  UserCheck,
-  UserX,
-  Calendar,
-  Clock,
-  Home,
+  Users: LuUsers,
+  UserCheck: LuUserCheck,
+  UserX: LuUserX,
+  Calendar: LuCalendar,
+  Clock: LuClock,
+  Home: LuHome,
+  LuUsers,
+  LuUserCheck,
+  LuUserX,
+  LuCalendar,
+  LuClock,
+  LuHome,
 };
 
 const StatCard = ({ title, value, subtext, subtextColor, icon, iconBg }) => {
-  const IconComponent = iconMap[icon] || Users;
+  const IconComponent = iconMap[icon] || LuUsers;
 
   return (
     <div className="app-card p-4 hover:border-[#00B8B0]/60 transition-all duration-200 flex flex-col justify-between">

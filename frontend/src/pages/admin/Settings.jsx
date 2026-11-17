@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Building, Clock, CheckCircle2 } from 'lucide-react';
+import { LuSave, LuBuilding, LuClock, LuCircleCheck as LuCheckCircle2 } from 'react-icons/lu';
 import { getSettings, updateSettings } from '../../services/admin/adminService';
 
 const Settings = () => {
@@ -64,13 +64,13 @@ const Settings = () => {
           onClick={handleSave}
           className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all"
         >
-          <Save size={16} /> Save Changes
+          <LuSave size={16} /> Save Changes
         </button>
       </div>
 
       {saved && (
         <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2 animate-pop-in">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>Configuration parameters updated successfully across the platform!</span>
         </div>
       )}
@@ -79,7 +79,7 @@ const Settings = () => {
         {/* Company Info */}
         <div className="app-card p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-[#24566B] font-bold text-sm text-slate-900 dark:text-white">
-            <Building size={18} className="text-[#00B8B0]" />
+            <LuBuilding size={18} className="text-[#00B8B0]" />
             <span>Company Identity & Branding</span>
           </div>
           <div className="space-y-3">
@@ -110,7 +110,7 @@ const Settings = () => {
         {/* Attendance Timing Policies */}
         <div className="app-card p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-[#24566B] font-bold text-sm text-slate-900 dark:text-white">
-            <Clock size={18} className="text-[#00B8B0]" />
+            <LuClock size={18} className="text-[#00B8B0]" />
             <span>Automatic Attendance Engine Rules</span>
           </div>
           <div className="space-y-3">

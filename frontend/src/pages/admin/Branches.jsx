@@ -1,21 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import {
-  MapPin,
-  Plus,
-  Users,
-  X,
-  Edit,
-  Trash2,
-  Crosshair,
-  Search,
-  Building2,
-  CheckCircle2,
-  AlertCircle,
-  Navigation,
-  Download,
-  FileSpreadsheet,
-  Upload,
-} from 'lucide-react';
+import { LuMapPin, LuPlus, LuUsers, LuX, LuSquarePen as LuEdit, LuTrash2, LuCrosshair, LuSearch, LuBuilding2, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuNavigation, LuDownload, LuFileSpreadsheet, LuUpload } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import {
   getBranches,
@@ -246,9 +230,9 @@ const Branches = () => {
         >
           <div className="flex items-center gap-2.5">
             {message.type === 'success' ? (
-              <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
+              <LuCheckCircle2 size={18} className="text-emerald-500 shrink-0" />
             ) : (
-              <AlertCircle size={18} className="text-rose-500 shrink-0" />
+              <LuAlertCircle size={18} className="text-rose-500 shrink-0" />
             )}
             <span>{message.text}</span>
           </div>
@@ -256,7 +240,7 @@ const Branches = () => {
             onClick={() => setMessage({ text: '', type: '' })}
             className="p-1 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition"
           >
-            <X size={15} />
+            <LuX size={15} />
           </button>
         </div>
       )}
@@ -278,7 +262,7 @@ const Branches = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export branches to Excel (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500" />
             <span>Excel</span>
           </button>
           <button
@@ -286,7 +270,7 @@ const Branches = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export branches to CSV"
           >
-            <FileSpreadsheet size={15} className="text-[#00B8B0]" />
+            <LuFileSpreadsheet size={15} className="text-[#00B8B0]" />
             <span>CSV</span>
           </button>
           <button
@@ -294,14 +278,14 @@ const Branches = () => {
             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Bulk Import Branches from Excel or CSV"
           >
-            <Upload size={15} />
+            <LuUpload size={15} />
             <span>Bulk Import</span>
           </button>
           <button
             onClick={handleOpenCreate}
             className="self-start sm:self-auto flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg transition-all cursor-pointer active:scale-95"
           >
-            <Plus size={16} /> Add Office Branch
+            <LuPlus size={16} /> Add Office Branch
           </button>
         </div>
       </div>
@@ -309,7 +293,7 @@ const Branches = () => {
       {/* Search & Status Filters */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <LuSearch size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             placeholder="Search branches by name, city, code..."
@@ -343,7 +327,7 @@ const Branches = () => {
         </div>
       ) : filteredBranches.length === 0 ? (
         <div className="py-16 text-center rounded-3xl bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] space-y-3">
-          <Building2 size={36} className="mx-auto text-slate-400" />
+          <LuBuilding2 size={36} className="mx-auto text-slate-400" />
           <div className="text-sm font-bold text-slate-700 dark:text-slate-300">
             No office branches found
           </div>
@@ -364,7 +348,7 @@ const Branches = () => {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-2xl bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center font-bold border border-[#00B8B0]/20 shadow-xs">
-                      <MapPin size={20} />
+                      <LuMapPin size={20} />
                     </div>
                     <div>
                       <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight">
@@ -415,7 +399,7 @@ const Branches = () => {
               {/* Card Footer: Employee Count + Action Buttons */}
               <div className="pt-3 border-t border-slate-100 dark:border-[#24566B]/60 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
-                  <Users size={14} className="text-[#00B8B0]" />
+                  <LuUsers size={14} className="text-[#00B8B0]" />
                   <span>{b.employee_count} Assigned Staff</span>
                 </div>
 
@@ -425,7 +409,7 @@ const Branches = () => {
                     className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#00B8B0] hover:bg-[#00B8B0]/10 rounded-lg transition cursor-pointer"
                     title="Edit Branch Information"
                   >
-                    <Edit size={13} />
+                    <LuEdit size={13} />
                     <span>Edit</span>
                   </button>
                   <button
@@ -434,7 +418,7 @@ const Branches = () => {
                     className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 rounded-lg transition cursor-pointer disabled:opacity-50"
                     title="Delete or Deactivate Branch"
                   >
-                    <Trash2 size={13} />
+                    <LuTrash2 size={13} />
                     <span>Delete</span>
                   </button>
                 </div>
@@ -457,7 +441,7 @@ const Branches = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
-                  <Building2 size={18} />
+                  <LuBuilding2 size={18} />
                 </div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
                   {editingBranch ? `Edit Branch: ${editingBranch.name}` : 'Add Office Branch'}
@@ -467,7 +451,7 @@ const Branches = () => {
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#061B2C] transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -548,7 +532,7 @@ const Branches = () => {
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#061B2C] border border-slate-200 dark:border-[#24566B] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <Navigation size={14} className="text-[#00B8B0]" />
+                    <LuNavigation size={14} className="text-[#00B8B0]" />
                     GPS Coordinates
                   </span>
                   <button
@@ -557,7 +541,7 @@ const Branches = () => {
                     disabled={detectingGps}
                     className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#00B8B0] hover:bg-[#00B8B0]/10 rounded-lg transition border border-[#00B8B0]/30 cursor-pointer disabled:opacity-50"
                   >
-                    <Crosshair size={12} className={detectingGps ? 'animate-spin' : ''} />
+                    <LuCrosshair size={12} className={detectingGps ? 'animate-spin' : ''} />
                     <span>{detectingGps ? 'Detecting...' : 'Detect GPS'}</span>
                   </button>
                 </div>

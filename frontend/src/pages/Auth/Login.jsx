@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { getAuthMeta } from '../../services/authService';
-import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { LuLock, LuMail, LuEye, LuEyeOff, LuArrowRight, LuShieldCheck, LuCircleAlert as LuAlertCircle, LuLoaderCircle as LuLoader2 } from 'react-icons/lu';
 import CorporateBrandPanel, { CorporateShieldLogo } from './CorporateBrandPanel';
 import './auth-theme.css';
 
@@ -206,7 +206,7 @@ const Login = () => {
           {/* Error Alert Box */}
           {error && (
             <div className="bg-[#F87171]/15 border border-[#F87171]/40 text-[#F87171] px-4 py-3 rounded-xl text-xs font-medium mb-5 flex items-center gap-2.5 animate-pop-in">
-              <AlertCircle size={16} className="shrink-0" />
+              <LuAlertCircle size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -219,7 +219,7 @@ const Login = () => {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Mail size={16} />
+                  <LuMail size={16} />
                 </div>
                 <input
                   type="text"
@@ -238,7 +238,7 @@ const Login = () => {
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                  <Lock size={16} />
+                  <LuLock size={16} />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -254,7 +254,7 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <LuEyeOff size={16} /> : <LuEye size={16} />}
                 </button>
               </div>
             </div>
@@ -287,13 +287,13 @@ const Login = () => {
             >
               {loading ? (
                 <>
-                  <Loader2 size={16} className="animate-spin text-[#041421]" />
+                  <LuLoader2 size={16} className="animate-spin text-[#041421]" />
                   <span>Authenticating...</span>
                 </>
               ) : (
                 <>
                   <span>Sign In</span>
-                  <ArrowRight size={16} />
+                  <LuArrowRight size={16} />
                 </>
               )}
             </button>
@@ -317,7 +317,7 @@ const Login = () => {
           >
             {googleLoading ? (
               <>
-                <Loader2 size={15} className="animate-spin text-[#19D8E5]" />
+                <LuLoader2 size={15} className="animate-spin text-[#19D8E5]" />
                 <span>Signing in with Google...</span>
               </>
             ) : (

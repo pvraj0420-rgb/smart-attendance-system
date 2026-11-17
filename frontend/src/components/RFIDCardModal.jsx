@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Radio,
-  CheckCircle2,
-  X,
-  Wifi,
-  Cpu,
-  User,
-  ShieldCheck,
-  CreditCard,
-} from 'lucide-react';
+import { LuRadio, LuCircleCheck as LuCheckCircle2, LuX, LuWifi, LuCpu, LuUser, LuShieldCheck, LuCreditCard } from 'react-icons/lu';
 
 const RFIDCardModal = ({
   isOpen,
@@ -60,7 +51,7 @@ const RFIDCardModal = ({
         <div className="modal-header">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-              <Radio size={18} />
+              <LuRadio size={18} />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-[#082B40] dark:text-white leading-tight">
@@ -72,7 +63,7 @@ const RFIDCardModal = ({
             </div>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 
@@ -88,7 +79,7 @@ const RFIDCardModal = ({
           >
             <div className="rfid-card-visual relative w-full max-w-[340px] h-[205px] rounded-2xl mx-auto p-5 text-left text-white overflow-hidden shadow-2xl transition-all duration-300 hover:shadow-cyan-500/20 hover:-translate-y-1 bg-gradient-to-br from-[#0B2545] via-[#134074] to-[#00B8B0]">
               {/* Background watermark icon */}
-              <Radio
+              <LuRadio
                 size={140}
                 className="absolute -right-6 -bottom-6 text-white/5 pointer-events-none"
               />
@@ -96,13 +87,13 @@ const RFIDCardModal = ({
               {/* Card Header */}
               <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-[#00B8B0]" />
+                  <LuShieldCheck size={16} className="text-[#00B8B0]" />
                   <span className="text-[10px] font-extrabold tracking-widest text-white/90 uppercase">
                     Smart HRM Security
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-teal-200">
-                  <Wifi size={16} className="rotate-90 animate-pulse" />
+                  <LuWifi size={16} className="rotate-90 animate-pulse" />
                   <span className="text-[9px] font-bold tracking-wider">NFC READY</span>
                 </div>
               </div>
@@ -111,7 +102,7 @@ const RFIDCardModal = ({
               <div className="flex items-center justify-between mt-3">
                 {/* Gold Microchip visual */}
                 <div className="w-11 h-9 rounded-md bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-500 border border-amber-600/40 p-1 flex items-center justify-center shadow-inner">
-                  <Cpu size={20} className="text-amber-900/70" />
+                  <LuCpu size={20} className="text-amber-900/70" />
                 </div>
                 <div className="text-right">
                   <span className="text-[9px] uppercase tracking-wider text-teal-100 font-semibold block">
@@ -130,7 +121,7 @@ const RFIDCardModal = ({
                     Cardholder Name
                   </div>
                   <div className="text-sm font-black tracking-tight text-white flex items-center gap-1.5 truncate max-w-[190px]">
-                    <User size={13} className="text-teal-300 shrink-0" />
+                    <LuUser size={13} className="text-teal-300 shrink-0" />
                     <span>{employeeName}</span>
                   </div>
                 </div>
@@ -166,7 +157,7 @@ const RFIDCardModal = ({
               <span className="text-[#00B8B0] animate-pulse">Reading RFID card frequency...</span>
             ) : success ? (
               <span className="text-emerald-500 font-bold flex items-center justify-center gap-1">
-                <CheckCircle2 size={14} /> Badge Verified & Clocked In!
+                <LuCheckCircle2 size={14} /> Badge Verified & Clocked In!
               </span>
             ) : (
               'Click card visual above or tap button below to punch'
@@ -189,7 +180,7 @@ const RFIDCardModal = ({
             onClick={handleTap}
             className="btn-primary flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
           >
-            <CreditCard size={15} />
+            <LuCreditCard size={15} />
             <span>{success ? 'Verified ✓' : tapping ? 'Reading Badge...' : 'Tap Badge Now'}</span>
           </button>
         </div>

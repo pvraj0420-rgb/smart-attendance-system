@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Sparkles } from 'lucide-react';
+import { LuInfo, LuSparkles } from 'react-icons/lu';
 
 const AttendanceInsights = ({ data }) => {
     const growthVal = data?.growth?.value || '0%';
@@ -14,7 +14,7 @@ const AttendanceInsights = ({ data }) => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Attendance Insights</h3>
-                <Info size={16} className="text-slate-400" />
+                <LuInfo size={16} className="text-slate-400" />
             </div>
 
             <div className="space-y-2.5">
@@ -41,7 +41,7 @@ const AttendanceInsights = ({ data }) => {
                 </div>
 
                 <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3 flex items-start gap-2.5">
-                    <Sparkles size={16} className="text-amber-500 shrink-0 mt-0.5" />
+                    <LuSparkles size={16} className="text-amber-500 shrink-0 mt-0.5" />
                     <div>
                         <div className="text-xs font-bold text-amber-900 dark:text-amber-300">
                             Live AI Diagnostics

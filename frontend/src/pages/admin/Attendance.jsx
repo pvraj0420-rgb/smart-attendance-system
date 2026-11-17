@@ -1,20 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Clock,
-  QrCode,
-  MapPin,
-  Radio,
-  Search,
-  Plus,
-  Zap,
-  CheckCircle2,
-  X,
-  Download,
-  Edit2,
-  Trash2,
-  UploadCloud,
-  FileSpreadsheet,
-} from 'lucide-react';
+import { LuClock, LuQrCode, LuMapPin, LuRadio, LuSearch, LuPlus, LuZap, LuCircleCheck as LuCheckCircle2, LuX, LuDownload, LuPen as LuEdit2, LuTrash2, LuCloudUpload as LuUploadCloud, LuFileSpreadsheet } from 'react-icons/lu';
 import {
   getAttendance,
   getQRCodeToken,
@@ -226,7 +211,7 @@ const Attendance = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
             title="Download Excel (.xlsx) Attendance Report"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500" />
             <span>Export Excel</span>
           </button>
           <button
@@ -234,7 +219,7 @@ const Attendance = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-blue-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
             title="Download CSV (.csv) Attendance Report"
           >
-            <Download size={15} className="text-blue-500" />
+            <LuDownload size={15} className="text-blue-500" />
             <span>Export CSV</span>
           </button>
           <button
@@ -242,21 +227,21 @@ const Attendance = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
             title="Upload Excel or CSV file"
           >
-            <UploadCloud size={15} className="text-[#00B8B0]" />
+            <LuUploadCloud size={15} className="text-[#00B8B0]" />
             <span>Bulk Import</span>
           </button>
           <button
             onClick={handleGenerateQR}
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition cursor-pointer"
           >
-            <QrCode size={15} className="text-[#00B8B0]" />
+            <LuQrCode size={15} className="text-[#00B8B0]" />
             <span>Generate QR</span>
           </button>
           <button
             onClick={() => setManualModalOpen(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition-all active:scale-95 cursor-pointer"
           >
-            <Plus size={15} />
+            <LuPlus size={15} />
             <span>Record Attendance</span>
           </button>
         </div>
@@ -266,7 +251,7 @@ const Attendance = () => {
       <div className="bg-gradient-to-r from-[#00B8B0]/15 via-[#19D8E5]/5 to-transparent border border-[#00B8B0]/30 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#00B8B0] text-[#061B2C] flex items-center justify-center shrink-0 shadow-md font-bold">
-            <Zap size={20} />
+            <LuZap size={20} />
           </div>
           <div>
             <div className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -302,7 +287,7 @@ const Attendance = () => {
 
       {schedulerMsg && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 animate-pop-in">
-          <CheckCircle2 size={16} /> {schedulerMsg}
+          <LuCheckCircle2 size={16} /> {schedulerMsg}
         </div>
       )}
 
@@ -327,7 +312,7 @@ const Attendance = () => {
         <div className="flex items-center gap-3">
           <div className="relative w-full sm:w-56">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-[#6A8EAA]">
-              <Search size={14} />
+              <LuSearch size={14} />
             </div>
             <input
               type="text"
@@ -416,11 +401,11 @@ const Attendance = () => {
                       title={att.policy_applied ? `Policy: ${att.policy_applied} ${att.distance_from_office !== null && att.distance_from_office !== undefined ? `(${att.distance_from_office}m from office)` : ''}` : undefined}
                     >
                       {String(att.attendance_method).toUpperCase() === 'GPS' ? (
-                        <MapPin size={11} className="text-[#00B8B0]" />
+                        <LuMapPin size={11} className="text-[#00B8B0]" />
                       ) : String(att.attendance_method).toUpperCase() === 'QR_CODE' ? (
-                        <QrCode size={11} className="text-emerald-500" />
+                        <LuQrCode size={11} className="text-emerald-500" />
                       ) : (
-                        <Radio size={11} className="text-[#19D8E5]" />
+                        <LuRadio size={11} className="text-[#19D8E5]" />
                       )}
                       {att.attendance_method}
                     </span>
@@ -444,14 +429,14 @@ const Attendance = () => {
                         className="p-1.5 rounded-lg text-slate-400 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition"
                         title="Edit Punch Record"
                       >
-                        <Edit2 size={14} />
+                        <LuEdit2 size={14} />
                       </button>
                       <button
                         onClick={() => handleDelete(att)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                         title="Delete Attendance Record"
                       >
-                        <Trash2 size={14} />
+                        <LuTrash2 size={14} />
                       </button>
                     </div>
                   </td>
@@ -492,7 +477,7 @@ const Attendance = () => {
                 }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -608,7 +593,7 @@ const Attendance = () => {
                 onClick={() => setQrModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -681,7 +666,7 @@ const Attendance = () => {
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <LuCheckCircle2 size={16} className="text-emerald-500 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

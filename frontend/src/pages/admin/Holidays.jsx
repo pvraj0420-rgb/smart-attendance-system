@@ -1,18 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  PartyPopper,
-  CalendarDays,
-  Plus,
-  Trash2,
-  X,
-  RefreshCw,
-  Globe,
-  Edit2,
-  Download,
-  CheckCircle2,
-  FileSpreadsheet,
-  Upload,
-} from 'lucide-react';
+import { LuPartyPopper, LuCalendarDays, LuPlus, LuTrash2, LuX, LuRefreshCw, LuGlobe, LuPen as LuEdit2, LuDownload, LuCircleCheck as LuCheckCircle2, LuFileSpreadsheet, LuUpload } from 'react-icons/lu';
 import {
   getHolidays,
   createCustomHoliday,
@@ -189,7 +176,7 @@ const Holidays = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-            <PartyPopper className="text-[#00B8B0]" size={24} />
+            <LuPartyPopper className="text-[#00B8B0]" size={24} />
             Permanent Automatic Holiday Calendar
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-[#A9C4D5] mt-0.5">
@@ -200,7 +187,7 @@ const Holidays = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Year Selector Dropdown */}
           <div className="h-9 px-3.5 app-card rounded-xl inline-flex items-center justify-center gap-1.5 shadow-xs shrink-0">
-            <CalendarDays size={15} className="text-[#00B8B0] shrink-0" />
+            <LuCalendarDays size={15} className="text-[#00B8B0] shrink-0" />
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
@@ -224,7 +211,7 @@ const Holidays = () => {
             className="h-9 px-3.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
             title="Export holidays to Excel (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500 shrink-0" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500 shrink-0" />
             <span>Export Excel</span>
           </button>
 
@@ -234,7 +221,7 @@ const Holidays = () => {
             className="h-9 px-3.5 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
             title="Export holidays to CSV"
           >
-            <FileSpreadsheet size={15} className="text-[#00B8B0] shrink-0" />
+            <LuFileSpreadsheet size={15} className="text-[#00B8B0] shrink-0" />
             <span>Export CSV</span>
           </button>
 
@@ -244,7 +231,7 @@ const Holidays = () => {
             className="h-9 px-3.5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
             title="Bulk Import Holidays from Excel or CSV"
           >
-            <Upload size={15} className="shrink-0" />
+            <LuUpload size={15} className="shrink-0" />
             <span>Bulk Import</span>
           </button>
 
@@ -255,7 +242,7 @@ const Holidays = () => {
             className="h-9 px-3.5 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition disabled:opacity-50 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs shrink-0"
             title="Sync live statutory holidays"
           >
-            <RefreshCw size={15} className={`text-[#00B8B0] shrink-0 ${syncing ? 'animate-spin' : ''}`} />
+            <LuRefreshCw size={15} className={`text-[#00B8B0] shrink-0 ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? 'Syncing...' : 'Sync Provider'}</span>
           </button>
 
@@ -264,7 +251,7 @@ const Holidays = () => {
             onClick={openCreateModal}
             className="h-9 px-3.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95 cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
           >
-            <Plus size={15} className="shrink-0" />
+            <LuPlus size={15} className="shrink-0" />
             <span>Add Holiday</span>
           </button>
         </div>
@@ -273,7 +260,7 @@ const Holidays = () => {
       {/* Sync / Status Toast Alert */}
       {feedbackMessage && (
         <div className="p-3 bg-[#00B8B0]/10 border border-[#00B8B0]/30 rounded-xl text-xs font-medium text-[#061B2C] dark:text-[#19D8E5] flex items-center gap-2 animate-fade-in">
-          <Globe size={15} className="text-[#00B8B0]" />
+          <LuGlobe size={15} className="text-[#00B8B0]" />
           {feedbackMessage}
         </div>
       )}
@@ -281,7 +268,7 @@ const Holidays = () => {
       {/* Holidays Grid */}
       {loading ? (
         <div className="py-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-          <RefreshCw size={18} className="animate-spin text-[#00B8B0]" /> Loading {selectedYear} holidays...
+          <LuRefreshCw size={18} className="animate-spin text-[#00B8B0]" /> Loading {selectedYear} holidays...
         </div>
       ) : holidays.length === 0 ? (
         <div className="py-12 app-card text-center text-slate-400 text-xs">
@@ -336,14 +323,14 @@ const Holidays = () => {
                         className="p-1.5 rounded-xl text-slate-400 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition"
                         title="Edit Holiday"
                       >
-                        <Edit2 size={15} />
+                        <LuEdit2 size={15} />
                       </button>
                       <button
                         onClick={() => handleDelete(h.id, h.name)}
                         className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition"
                         title="Delete Holiday"
                       >
-                        <Trash2 size={15} />
+                        <LuTrash2 size={15} />
                       </button>
                     </>
                   )}
@@ -378,7 +365,7 @@ const Holidays = () => {
                 }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -495,7 +482,7 @@ const Holidays = () => {
       {/* Toast Feedback */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <LuCheckCircle2 size={16} className="text-emerald-500 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

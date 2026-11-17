@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DollarSign, Download, Zap, CheckCircle2, FileSpreadsheet, Check } from 'lucide-react';
+import { LuDollarSign, LuDownload, LuZap, LuCircleCheck as LuCheckCircle2, LuFileSpreadsheet, LuCheck } from 'react-icons/lu';
 import {
   getPayroll,
   generatePayroll,
@@ -139,7 +139,7 @@ const Payroll = () => {
             className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
             title="Export all payroll records to CSV"
           >
-            <FileSpreadsheet size={16} className="text-[#00B8B0]" />
+            <LuFileSpreadsheet size={16} className="text-[#00B8B0]" />
             <span>Export CSV</span>
           </button>
           {hasPermission('payroll.generate') && (
@@ -148,7 +148,7 @@ const Payroll = () => {
               disabled={loading}
               className="flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50"
             >
-              <Zap size={16} /> {loading ? 'Computing...' : 'Generate Payroll'}
+              <LuZap size={16} /> {loading ? 'Computing...' : 'Generate Payroll'}
             </button>
           )}
         </div>
@@ -276,7 +276,7 @@ const Payroll = () => {
                         className="p-1.5 rounded-lg text-slate-500 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition"
                         title="Download Payslip PDF"
                       >
-                        <Download size={15} />
+                        <LuDownload size={15} />
                       </button>
                       {p.status !== 'Paid' && hasPermission('payroll.update') && (
                         <button
@@ -297,7 +297,7 @@ const Payroll = () => {
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>{toastMsg}</span>
         </div>
       )}

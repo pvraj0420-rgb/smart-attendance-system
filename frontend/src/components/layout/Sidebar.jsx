@@ -3,69 +3,45 @@ import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useSidebar } from '../../context/SidebarContext';
-import {
-  Users,
-  LayoutDashboard,
-  Clock,
-  Calendar,
-  Building2,
-  Briefcase,
-  GitBranch,
-  Timer,
-  PartyPopper,
-  DollarSign,
-  TrendingUp,
-  FileBarChart2,
-  Bell,
-  Settings,
-  ShieldAlert,
-  ShieldCheck,
-  TerminalSquare,
-  LogOut,
-  X,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-} from 'lucide-react';
+import { LuUsers, LuLayoutDashboard, LuClock, LuCalendar, LuBuilding2, LuBriefcase, LuGitBranch, LuTimer, LuPartyPopper, LuDollarSign, LuTrendingUp, LuChartColumn as LuFileBarChart2, LuBell, LuSettings, LuShieldAlert, LuShieldCheck, LuSquareTerminal as LuTerminalSquare, LuLogOut, LuX, LuFileText, LuChevronLeft, LuChevronRight, LuChevronDown } from 'react-icons/lu';
 
 const CorporateShieldLogo = () => (
   <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] flex items-center justify-center text-white shadow-md shadow-[#00B8B0]/30 shrink-0">
-    <ShieldCheck size={20} className="text-white" />
+    <LuShieldCheck size={20} className="text-white" />
   </div>
 );
 
 const adminMainNavItems = [
-  { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
-  { name: 'Punch-In / Logs', path: '/admin/attendance', icon: Clock, permission: 'attendance.view' },
-  { name: 'Employees', path: '/admin/employees', icon: Users, permission: 'employee.view' },
-  { name: 'Leaves', path: '/admin/leaves', icon: Calendar, permission: 'leave.view' },
-  { name: 'Departments', path: '/admin/departments', icon: Building2, permission: 'employee.view' },
-  { name: 'Designations', path: '/admin/designations', icon: Briefcase, permission: 'employee.view' },
-  { name: 'Branches', path: '/admin/branches', icon: GitBranch, permission: 'employee.view' },
-  { name: 'Shifts', path: '/admin/shifts', icon: Timer, permission: 'attendance.view' },
-  { name: 'Holidays', path: '/admin/holidays', icon: PartyPopper, permission: 'holiday.view' },
-  { name: 'Payroll', path: '/admin/payroll', icon: DollarSign, permission: 'payroll.view' },
-  { name: 'Analytics', path: '/admin/performance', icon: TrendingUp, permission: 'dashboard.analytics.view' },
-  { name: 'Reports', path: '/admin/reports', icon: FileBarChart2, permission: 'reports.attendance.view' },
+  { name: 'Dashboard', path: '/admin/dashboard', icon: LuLayoutDashboard, permission: 'dashboard.view' },
+  { name: 'Punch-In / Logs', path: '/admin/attendance', icon: LuClock, permission: 'attendance.view' },
+  { name: 'Employees', path: '/admin/employees', icon: LuUsers, permission: 'employee.view' },
+  { name: 'Leaves', path: '/admin/leaves', icon: LuCalendar, permission: 'leave.view' },
+  { name: 'Departments', path: '/admin/departments', icon: LuBuilding2, permission: 'employee.view' },
+  { name: 'Designations', path: '/admin/designations', icon: LuBriefcase, permission: 'employee.view' },
+  { name: 'Branches', path: '/admin/branches', icon: LuGitBranch, permission: 'employee.view' },
+  { name: 'Shifts', path: '/admin/shifts', icon: LuTimer, permission: 'attendance.view' },
+  { name: 'Holidays', path: '/admin/holidays', icon: LuPartyPopper, permission: 'holiday.view' },
+  { name: 'Payroll', path: '/admin/payroll', icon: LuDollarSign, permission: 'payroll.view' },
+  { name: 'Analytics', path: '/admin/performance', icon: LuTrendingUp, permission: 'dashboard.analytics.view' },
+  { name: 'Reports', path: '/admin/reports', icon: LuFileBarChart2, permission: 'reports.attendance.view' },
 ];
 
 const adminOtherNavItems = [
-  { name: 'Notifications', path: '/admin/notifications', icon: Bell, permission: 'notification.view' },
-  { name: 'System Settings', path: '/admin/settings', icon: Settings, permission: 'settings.view' },
-  { name: 'Roles & User Access', path: '/admin/roles-permissions', icon: ShieldAlert, any: ['role.view', 'permission.assign', 'user.manage'] },
-  { name: 'System Logs', path: '/admin/logs', icon: TerminalSquare, permission: 'logs.audit.view' },
+  { name: 'Notifications', path: '/admin/notifications', icon: LuBell, permission: 'notification.view' },
+  { name: 'System Settings', path: '/admin/settings', icon: LuSettings, permission: 'settings.view' },
+  { name: 'Roles & User Access', path: '/admin/roles-permissions', icon: LuShieldAlert, any: ['role.view', 'permission.assign', 'user.manage'] },
+  { name: 'System Logs', path: '/admin/logs', icon: LuTerminalSquare, permission: 'logs.audit.view' },
 ];
 
 const employeeNavItems = [
-  { name: 'Dashboard', path: '/employee/dashboard', icon: LayoutDashboard },
-  { name: 'Punch-In', path: '/employee/attendance', icon: Clock },
-  { name: 'Attendance Logs', path: '/employee/attendance', icon: FileText },
-  { name: 'My Leaves', path: '/employee/leaves', icon: Calendar },
-  { name: 'Holidays', path: '/employee/holidays', icon: PartyPopper },
-  { name: 'Notifications', path: '/employee/notifications', icon: Bell },
-  { name: 'My Payslips', path: '/employee/payroll', icon: DollarSign },
-  { name: 'Settings', path: '/employee/profile', icon: Settings },
+  { name: 'Dashboard', path: '/employee/dashboard', icon: LuLayoutDashboard },
+  { name: 'Punch-In', path: '/employee/attendance', icon: LuClock },
+  { name: 'Attendance Logs', path: '/employee/attendance', icon: LuFileText },
+  { name: 'My Leaves', path: '/employee/leaves', icon: LuCalendar },
+  { name: 'Holidays', path: '/employee/holidays', icon: LuPartyPopper },
+  { name: 'Notifications', path: '/employee/notifications', icon: LuBell },
+  { name: 'My Payslips', path: '/employee/payroll', icon: LuDollarSign },
+  { name: 'Settings', path: '/employee/profile', icon: LuSettings },
 ];
 
 /**
@@ -318,7 +294,7 @@ const NavItem = ({ item, isCollapsed, onClose }) => {
             <Icon size={17} className="shrink-0" />
             <span className="truncate">{item.name}</span>
           </div>
-          <ChevronDown
+          <LuChevronDown
             size={14}
             className={`transition-transform duration-200 text-[#A9C4D5] ${
               submenuOpen ? 'rotate-180 text-white' : ''
@@ -429,9 +405,9 @@ const Sidebar = ({
           title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
         >
           {isCollapsed ? (
-            <ChevronRight size={14} className="stroke-[2.5] ml-0.5" />
+            <LuChevronRight size={14} className="stroke-[2.5] ml-0.5" />
           ) : (
-            <ChevronLeft size={14} className="stroke-[2.5] mr-0.5" />
+            <LuChevronLeft size={14} className="stroke-[2.5] mr-0.5" />
           )}
         </button>
 
@@ -465,7 +441,7 @@ const Sidebar = ({
               onClick={onClose}
               className="lg:hidden text-[#A9C4D5] hover:text-white p-1 rounded-md"
             >
-              <X size={18} />
+              <LuX size={18} />
             </button>
           </div>
 
@@ -544,7 +520,7 @@ const Sidebar = ({
                   onClick={onLogout}
                   className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition-colors border border-rose-500/20"
                 >
-                  <LogOut size={15} />
+                  <LuLogOut size={15} />
                   <span>Sign Out</span>
                 </button>
               </>
@@ -575,7 +551,7 @@ const Sidebar = ({
                     className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors border border-rose-500/20"
                     aria-label="Sign Out"
                   >
-                    <LogOut size={16} />
+                    <LuLogOut size={16} />
                   </button>
                 </SidebarTooltip>
               </div>

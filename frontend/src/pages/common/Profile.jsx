@@ -1,26 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react';
-import {
-  Mail,
-  Phone,
-  Radio,
-  ShieldCheck,
-  Building2,
-  MapPin,
-  Clock,
-  User,
-  Lock,
-  Edit3,
-  Key,
-  Check,
-  X,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  Camera,
-  Save,
-  Home,
-  HeartHandshake,
-} from 'lucide-react';
+import { LuMail, LuPhone, LuRadio, LuShieldCheck, LuBuilding2, LuMapPin, LuClock, LuUser, LuLock, LuPenLine as LuEdit3, LuKey, LuCheck, LuX, LuCircleAlert as LuAlertCircle, LuEye, LuEyeOff, LuCamera, LuSave, LuHouse as LuHome, LuHeartHandshake } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import { updateProfile, changePassword } from '../../services/authService';
 
@@ -182,7 +161,7 @@ const Profile = () => {
                 : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
-            <User size={14} />
+            <LuUser size={14} />
             <span>Overview</span>
           </button>
 
@@ -197,7 +176,7 @@ const Profile = () => {
                 : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
-            <Edit3 size={14} />
+            <LuEdit3 size={14} />
             <span>Edit Profile</span>
           </button>
 
@@ -212,7 +191,7 @@ const Profile = () => {
                 : 'text-slate-600 dark:text-slate-300 hover:text-[#00B8B0]'
             }`}
           >
-            <Key size={14} />
+            <LuKey size={14} />
             <span>Security</span>
           </button>
         </div>
@@ -228,11 +207,11 @@ const Profile = () => {
           }`}
         >
           <div className="flex items-center gap-2.5">
-            {message.type === 'success' ? <Check size={18} /> : <AlertCircle size={18} />}
+            {message.type === 'success' ? <LuCheck size={18} /> : <LuAlertCircle size={18} />}
             <span>{message.text}</span>
           </div>
           <button onClick={() => setMessage({ text: '', type: '' })}>
-            <X size={16} />
+            <LuX size={16} />
           </button>
         </div>
       )}
@@ -254,7 +233,7 @@ const Profile = () => {
                   className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#00B8B0] text-white shadow-md hover:bg-[#009E97] transition"
                   title="Edit Profile Photo"
                 >
-                  <Camera size={13} />
+                  <LuCamera size={13} />
                 </button>
               </div>
 
@@ -273,17 +252,17 @@ const Profile = () => {
 
             <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-left space-y-3 text-xs">
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
-                <Mail size={15} className="text-slate-400 shrink-0" />
+                <LuMail size={15} className="text-slate-400 shrink-0" />
                 <span className="truncate font-semibold">{user?.email || 'N/A'}</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
-                <Phone size={15} className="text-slate-400 shrink-0" />
+                <LuPhone size={15} className="text-slate-400 shrink-0" />
                 <span className="font-semibold">{userPhone}</span>
               </div>
 
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
-                <Radio size={15} className="text-purple-500 shrink-0" />
+                <LuRadio size={15} className="text-purple-500 shrink-0" />
                 <span>
                   RFID UID: <strong className="text-slate-900 dark:text-white">{rfidCode}</strong>
                 </span>
@@ -291,7 +270,7 @@ const Profile = () => {
 
               {formData.emergency_contact && (
                 <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-400">
-                  <HeartHandshake size={15} className="text-rose-500 shrink-0" />
+                  <LuHeartHandshake size={15} className="text-rose-500 shrink-0" />
                   <span>
                     Emergency:{' '}
                     <strong className="text-slate-900 dark:text-white">
@@ -314,7 +293,7 @@ const Profile = () => {
                   onClick={() => setActiveTab('edit')}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00B8B0] hover:text-[#009E97] transition"
                 >
-                  <Edit3 size={13} />
+                  <LuEdit3 size={13} />
                   <span>Edit Details</span>
                 </button>
               </div>
@@ -358,7 +337,7 @@ const Profile = () => {
 
             <div className="bg-[#00B8B0]/10 border border-[#00B8B0]/30 rounded-xl p-4 flex items-center gap-3.5">
               <div className="p-2.5 rounded-xl bg-[#00B8B0]/20 text-[#00B8B0] shrink-0">
-                <ShieldCheck size={24} />
+                <LuShieldCheck size={24} />
               </div>
               <div>
                 <div className="text-xs font-extrabold text-[#061B2C] dark:text-[#19D8E5]">
@@ -379,7 +358,7 @@ const Profile = () => {
         <div className="app-card p-6 max-w-2xl mx-auto">
           <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-[#24566B]/50">
             <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
-              <Edit3 size={20} />
+              <LuEdit3 size={20} />
             </div>
             <div>
               <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
@@ -472,7 +451,7 @@ const Profile = () => {
                 disabled={loading}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
               >
-                <Save size={15} />
+                <LuSave size={15} />
                 <span>{loading ? 'Saving...' : 'Save Profile Changes'}</span>
               </button>
             </div>
@@ -485,7 +464,7 @@ const Profile = () => {
         <div className="app-card p-6 max-w-xl mx-auto">
           <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-200 dark:border-[#24566B]/50">
             <div className="p-2 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0]">
-              <Lock size={20} />
+              <LuLock size={20} />
             </div>
             <div>
               <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
@@ -514,7 +493,7 @@ const Profile = () => {
                   onClick={() => setShowCurrentPass(!showCurrentPass)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {showCurrentPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showCurrentPass ? <LuEyeOff size={15} /> : <LuEye size={15} />}
                 </button>
               </div>
             </div>
@@ -537,7 +516,7 @@ const Profile = () => {
                   onClick={() => setShowNewPass(!showNewPass)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {showNewPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showNewPass ? <LuEyeOff size={15} /> : <LuEye size={15} />}
                 </button>
               </div>
             </div>
@@ -569,7 +548,7 @@ const Profile = () => {
                 disabled={loading}
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white font-extrabold text-xs rounded-xl shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
               >
-                <Save size={15} />
+                <LuSave size={15} />
                 <span>{loading ? 'Changing...' : 'Update Password'}</span>
               </button>
             </div>

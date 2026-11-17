@@ -1,23 +1,6 @@
 import React, { useState, useEffect, useRef, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Menu,
-  Search,
-  Sun,
-  Moon,
-  Bell,
-  Grid,
-  ChevronDown,
-  CheckCircle2,
-  Calendar,
-  AlertCircle,
-  Megaphone,
-  User,
-  Clock,
-  X,
-  ExternalLink,
-  LogOut,
-} from 'lucide-react';
+import { LuMenu, LuSearch, LuSun, LuMoon, LuBell, LuLayoutGrid as LuGrid, LuChevronDown, LuCircleCheck as LuCheckCircle2, LuCalendar, LuCircleAlert as LuAlertCircle, LuMegaphone, LuUser, LuClock, LuX, LuExternalLink, LuLogOut } from 'react-icons/lu';
 import api from '../../services/api';
 import { AuthContext } from '../../context/AuthContext';
 import { formatDate } from '../../utils/dateUtils';
@@ -149,7 +132,7 @@ const Header = ({
               className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               title="Toggle Menu"
             >
-              <Menu size={20} />
+              <LuMenu size={20} />
             </button>
 
             <div
@@ -157,7 +140,7 @@ const Header = ({
               className="relative w-full max-w-sm hidden sm:block cursor-pointer group"
             >
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 group-hover:text-[#00B8B0] transition">
-                <Search size={15} />
+                <LuSearch size={15} />
               </div>
               <input
                 type="text"
@@ -184,9 +167,9 @@ const Header = ({
               aria-label="Toggle Theme"
             >
               {darkMode ? (
-                <Moon size={19} className="text-[#19D8E5]" />
+                <LuMoon size={19} className="text-[#19D8E5]" />
               ) : (
-                <Sun size={19} className="text-amber-500" />
+                <LuSun size={19} className="text-amber-500" />
               )}
             </button>
 
@@ -203,7 +186,7 @@ const Header = ({
                 aria-label="Notifications"
                 aria-expanded={dropdownOpen}
               >
-                <Bell size={19} />
+                <LuBell size={19} />
                 {unreadCount > 0 && (
                   <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-[#082B40] shadow-sm">
                     {unreadCount > 99 ? '99+' : unreadCount}
@@ -232,7 +215,7 @@ const Header = ({
                         disabled={loading}
                         className="text-[11px] font-bold text-[#00B8B0] hover:underline flex items-center gap-1"
                       >
-                        <CheckCircle2 size={12} />
+                        <LuCheckCircle2 size={12} />
                         <span>Mark all read</span>
                       </button>
                     )}
@@ -243,7 +226,7 @@ const Header = ({
                     {recentNotifications.length === 0 ? (
                       <div className="py-10 text-center px-4">
                         <div className="w-10 h-10 rounded-full bg-[#00B8B0]/15 text-[#00B8B0] dark:text-[#19D8E5] mx-auto flex items-center justify-center mb-2">
-                          <Bell size={18} />
+                          <LuBell size={18} />
                         </div>
                         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                           You're all caught up!
@@ -274,13 +257,13 @@ const Header = ({
                             }`}
                           >
                             {notif.category === 'HOLIDAY' ? (
-                              <Calendar size={15} />
+                              <LuCalendar size={15} />
                             ) : notif.category === 'URGENT' ? (
-                              <AlertCircle size={15} />
+                              <LuAlertCircle size={15} />
                             ) : notif.category === 'ANNOUNCEMENT' ? (
-                              <Megaphone size={15} />
+                              <LuMegaphone size={15} />
                             ) : (
-                              <Bell size={15} />
+                              <LuBell size={15} />
                             )}
                           </div>
 
@@ -321,7 +304,7 @@ const Header = ({
                       className="text-xs font-bold text-[#00B8B0] hover:text-[#009E97] dark:text-[#19D8E5] transition flex items-center justify-center gap-1.5 w-full py-1"
                     >
                       <span>View All Notifications & History</span>
-                      <ExternalLink size={13} />
+                      <LuExternalLink size={13} />
                     </button>
                   </div>
                 </div>
@@ -334,7 +317,7 @@ const Header = ({
               className="flex items-center gap-2.5 pl-1 py-1 cursor-pointer group"
             >
               <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#082B40] border border-slate-200 dark:border-[#24566B] flex items-center justify-center text-[#00B8B0] shrink-0 overflow-hidden group-hover:border-[#00B8B0]/60 transition">
-                <User size={16} />
+                <LuUser size={16} />
               </div>
               <div className="hidden md:block text-left">
                 <div className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
@@ -344,7 +327,7 @@ const Header = ({
                   {userRole}
                 </div>
               </div>
-              <ChevronDown
+              <LuChevronDown
                 size={14}
                 className="text-slate-400 group-hover:text-[#00B8B0] dark:group-hover:text-[#19D8E5] transition"
               />
@@ -357,7 +340,7 @@ const Header = ({
               title="Sign Out / Logout"
               aria-label="Logout"
             >
-              <LogOut size={18} />
+              <LuLogOut size={18} />
             </button>
           </div>
         </div>
@@ -371,7 +354,7 @@ const Header = ({
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-[#24566B]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#00B8B0]/15 text-[#00B8B0] dark:text-[#19D8E5] flex items-center justify-center shrink-0">
-                  <Bell size={20} />
+                  <LuBell size={20} />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -393,7 +376,7 @@ const Header = ({
                 onClick={() => setSelectedNotif(null)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -412,7 +395,7 @@ const Header = ({
                     Sender Information
                   </span>
                   <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <User size={13} className="text-blue-500" />
+                    <LuUser size={13} className="text-blue-500" />
                     {selectedNotif.sender_name || 'System Administrator'}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
@@ -425,7 +408,7 @@ const Header = ({
                     Sent Date & Time
                   </span>
                   <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Clock size={13} className="text-emerald-500" />
+                    <LuClock size={13} className="text-emerald-500" />
                     {selectedNotif.created_at
                       ? formatDate(selectedNotif.created_at)
                       : 'Today'}

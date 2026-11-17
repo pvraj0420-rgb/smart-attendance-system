@@ -1,20 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  LogIn,
-  LogOut,
-  MapPin,
-  QrCode,
-  Radio,
-  AlertCircle,
-  CheckCircle2,
-  Lock,
-  Delete,
-  X,
-  Coffee,
-  Check,
-  Download,
-  KeyRound,
-} from 'lucide-react';
+import { LuLogIn, LuLogOut, LuMapPin, LuQrCode, LuRadio, LuCircleAlert as LuAlertCircle, LuCircleCheck as LuCheckCircle2, LuLock, LuDelete, LuX, LuCoffee, LuCheck, LuDownload, LuKeyRound } from 'react-icons/lu';
 import { getMyAttendanceHistory, clockIn, clockOut } from '../../services/employee/employeeService';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate } from '../../utils/dateUtils';
@@ -161,7 +146,7 @@ const Attendance = () => {
               : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
           }`}
         >
-          {feedbackMsg.isError ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+          {feedbackMsg.isError ? <LuAlertCircle size={18} /> : <LuCheckCircle2 size={18} />}
           <span>{feedbackMsg.text}</span>
         </div>
       )}
@@ -184,7 +169,7 @@ const Attendance = () => {
             {/* Quick Fill Assigned PIN banner */}
             <div className="flex items-center justify-between p-2.5 mb-2 rounded-xl bg-teal-50/80 dark:bg-[#0B3047] border border-teal-200 dark:border-[#24566B] text-xs font-semibold text-[#082B40] dark:text-white w-full max-w-[280px]">
               <div className="flex items-center gap-2">
-                <KeyRound size={15} className="text-[#00B8B0]" />
+                <LuKeyRound size={15} className="text-[#00B8B0]" />
                 <span className="text-[11px]">Your PIN: <strong className="font-mono text-xs tracking-widest text-[#00B8B0]">{employeePin}</strong></span>
               </div>
               <button
@@ -253,7 +238,7 @@ const Attendance = () => {
 
             {/* Bottom Lock Banner matching Reference Image */}
             <div className="mt-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] bg-slate-50 dark:bg-[#0B3047] py-2 px-4 rounded-full border border-[#D2E4EE] dark:border-[#24566B] w-full max-w-[280px]">
-              <Lock size={13} className="text-[#00B8B0]" />
+              <LuLock size={13} className="text-[#00B8B0]" />
               <span>
                 {pin.length > 0 ? `${pin.length} digits entered` : 'Enter your PIN to continue'}
               </span>
@@ -274,7 +259,7 @@ const Attendance = () => {
                 <div className="text-xs text-teal-100 font-medium mt-0.5">Start your workday</div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <LogIn size={20} className="text-white" />
+                <LuLogIn size={20} className="text-white" />
               </div>
             </button>
 
@@ -290,7 +275,7 @@ const Attendance = () => {
                 <div className="text-xs text-blue-100 font-medium mt-0.5">End your workday</div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <LogOut size={20} className="text-white" />
+                <LuLogOut size={20} className="text-white" />
               </div>
             </button>
 
@@ -306,7 +291,7 @@ const Attendance = () => {
                 <div className="text-xs text-amber-100 font-medium mt-0.5">Take a break</div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <Coffee size={20} className="text-white" />
+                <LuCoffee size={20} className="text-white" />
               </div>
             </button>
 
@@ -323,21 +308,21 @@ const Attendance = () => {
                 onClick={() => setActiveModal('gps')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#00B8B0]/10 text-[#00B8B0] dark:text-[#19D8E5] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
-                <MapPin size={13} /> GPS
+                <LuMapPin size={13} /> GPS
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModal('qr')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#10B981]/10 text-[#10B981] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
-                <QrCode size={13} /> QR
+                <LuQrCode size={13} /> QR
               </button>
               <button
                 type="button"
                 onClick={() => setActiveModal('rfid')}
                 className="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-[#0B3047] hover:bg-[#8B5CF6]/10 text-[#8B5CF6] font-bold border border-[#D2E4EE] dark:border-[#24566B] flex items-center justify-center gap-1.5 transition"
               >
-                <Radio size={13} /> RFID
+                <LuRadio size={13} /> RFID
               </button>
             </div>
           </div>
@@ -359,7 +344,7 @@ const Attendance = () => {
             onClick={exportMyAttendanceCSV}
             className="flex items-center gap-1.5 px-3 py-1.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
           >
-            <Download size={14} className="text-emerald-500" />
+            <LuDownload size={14} className="text-emerald-500" />
             <span>Export CSV</span>
           </button>
         </div>

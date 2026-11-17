@@ -8,7 +8,7 @@ import MobileBottomNav from '../components/MobileBottomNav';
 import Footer from '../components/layout/Footer';
 import Header from '../components/layout/Header';
 import GlobalSearchModal from '../components/GlobalSearchModal';
-import { Bot } from 'lucide-react';
+import { LuBot } from 'react-icons/lu';
 import '../styles/authenticated-theme.css';
 
 const EmployeeLayout = () => {
@@ -106,7 +106,7 @@ const EmployeeLayout = () => {
         className="fixed bottom-20 lg:bottom-12 right-6 lg:right-8 z-40 w-12 h-12 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center focus:outline-none"
         title="Ask Smart Attendance AI"
       >
-        <Bot size={22} />
+        <LuBot size={22} />
       </button>
 
       <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />

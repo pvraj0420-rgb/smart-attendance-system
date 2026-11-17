@@ -1,16 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Bot,
-  Sparkles,
-  RefreshCw,
-  MessageSquare,
-  ArrowRight,
-  Zap,
-  TrendingUp,
-  ShieldAlert,
-  CheckCircle2,
-  Download,
-} from 'lucide-react';
+import { LuBot, LuSparkles, LuRefreshCw, LuMessageSquare, LuArrowRight, LuZap, LuTrendingUp, LuShieldAlert, LuCircleCheck as LuCheckCircle2, LuDownload } from 'react-icons/lu';
 import { getAIInsights } from '../../services/admin/adminService';
 import AIChatbotModal from '../../components/AIChatbotModal';
 
@@ -71,7 +60,7 @@ const AIAnalytics = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight flex items-center gap-2.5">
-            <Sparkles size={22} className="text-[#00B8B0] dark:text-[#19D8E5]" />
+            <LuSparkles size={22} className="text-[#00B8B0] dark:text-[#19D8E5]" />
             <span>AI Attendance Intelligence & Predictions</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#53758A] dark:text-[#A9C4D5] mt-0.5">
@@ -84,14 +73,14 @@ const AIAnalytics = () => {
             onClick={exportInsightsCSV}
             className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
           >
-            <Download size={14} className="text-emerald-500" />
+            <LuDownload size={14} className="text-emerald-500" />
             <span>Export Forecast</span>
           </button>
           <button
             onClick={() => setChatOpen(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 hover:shadow-lg hover:brightness-110 active:scale-95 transition"
           >
-            <MessageSquare size={14} />
+            <LuMessageSquare size={14} />
             <span>Open AI Chat Assistant</span>
           </button>
           <button
@@ -99,7 +88,7 @@ const AIAnalytics = () => {
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] text-[#082B40] dark:text-white rounded-xl text-xs font-bold shadow-xs hover:border-[#00B8B0] transition disabled:opacity-50"
           >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <LuRefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             <span>Refresh</span>
           </button>
         </div>
@@ -110,7 +99,7 @@ const AIAnalytics = () => {
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#00B8B0]/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="flex items-center gap-3.5 mb-3">
           <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-[#19D8E5] shadow-inner">
-            <Bot size={24} />
+            <LuBot size={24} />
           </div>
           <div>
             <h2 className="text-lg font-extrabold tracking-tight">Executive AI Summary</h2>
@@ -130,7 +119,7 @@ const AIAnalytics = () => {
         {/* Interactive Chat Prompt Banner within Hero */}
         <div className="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#A9C4D5]">
-            <Zap size={15} className="text-[#19D8E5] shrink-0" />
+            <LuZap size={15} className="text-[#19D8E5] shrink-0" />
             <span>Have a specific question about an employee or team?</span>
           </div>
           <button
@@ -138,7 +127,7 @@ const AIAnalytics = () => {
             className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold backdrop-blur-md transition active:scale-95"
           >
             <span>Ask AI Copilot</span>
-            <ArrowRight size={13} />
+            <LuArrowRight size={13} />
           </button>
         </div>
       </div>
@@ -147,7 +136,7 @@ const AIAnalytics = () => {
       <div className="app-card p-4">
         <div className="flex items-center justify-between mb-2.5">
           <div className="text-xs font-extrabold text-[#082B40] dark:text-white flex items-center gap-1.5">
-            <Sparkles size={14} className="text-[#00B8B0]" />
+            <LuSparkles size={14} className="text-[#00B8B0]" />
             <span>Instant AI Chat Prompts</span>
           </div>
           <span className="text-[11px] text-[#53758A] dark:text-[#A9C4D5]">
@@ -162,7 +151,7 @@ const AIAnalytics = () => {
               className="text-left p-3 rounded-xl bg-slate-50 dark:bg-[#0B3047] hover:bg-[#00B8B0]/10 border border-[#D2E4EE] dark:border-[#24566B] hover:border-[#00B8B0] text-xs font-medium text-[#082B40] dark:text-white transition flex items-center justify-between group"
             >
               <span className="line-clamp-1">{q}</span>
-              <ArrowRight
+              <LuArrowRight
                 size={13}
                 className="text-slate-400 group-hover:text-[#00B8B0] group-hover:translate-x-0.5 transition-all shrink-0 ml-1.5"
               />
@@ -177,7 +166,7 @@ const AIAnalytics = () => {
         <div className="lg:col-span-2 app-card p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-bold text-[#082B40] dark:text-white flex items-center gap-2">
-              <TrendingUp size={18} className="text-[#00B8B0]" />
+              <LuTrendingUp size={18} className="text-[#00B8B0]" />
               <span>Department Absenteeism Risk Forecast</span>
             </h3>
             <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
@@ -256,7 +245,7 @@ const AIAnalytics = () => {
               onClick={() => setChatOpen(true)}
               className="w-full py-2.5 bg-[#00B8B0]/10 hover:bg-[#00B8B0]/20 text-[#00B8B0] dark:text-[#19D8E5] border border-[#00B8B0]/30 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition"
             >
-              <Bot size={15} />
+              <LuBot size={15} />
               <span>Query AI for Detailed Breakdown</span>
             </button>
           </div>

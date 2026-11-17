@@ -1,28 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import {
-  Scale,
-  ShieldCheck,
-  FileText,
-  Lock,
-  Clock,
-  ArrowLeft,
-  CheckCircle2,
-  AlertTriangle,
-  Ban,
-  Building2,
-  Mail,
-  Phone,
-  MapPin,
-  Radio,
-  QrCode,
-  KeyRound,
-  Database,
-  Server,
-  Globe,
-  ExternalLink,
-  Shield
-} from 'lucide-react';
+import { LuScale, LuShieldCheck, LuFileText, LuLock, LuClock, LuArrowLeft, LuCircleCheck as LuCheckCircle2, LuTriangleAlert as LuAlertTriangle, LuBan, LuBuilding2, LuMail, LuPhone, LuMapPin, LuRadio, LuQrCode, LuKeyRound, LuDatabase, LuServer, LuGlobe, LuExternalLink, LuShield } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import { CorporateShieldLogo } from '../Auth/CorporateBrandPanel';
 
@@ -63,7 +41,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#A9C4D5] bg-[#082B40] hover:bg-[#0B3047] hover:text-white border border-[#24566B] transition shadow-xs cursor-pointer focus:outline-none"
               title="Go Back"
             >
-              <ArrowLeft size={14} />
+              <LuArrowLeft size={14} />
               <span>Back</span>
             </button>
             <div className="flex items-center gap-2">
@@ -76,7 +54,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
           <div className="flex items-center gap-3 text-xs text-[#A9C4D5]">
             <span className="flex items-center gap-1.5 font-semibold">
-              <Clock size={13} className="text-[#00B8B0]" />
+              <LuClock size={13} className="text-[#00B8B0]" />
               Effective: <strong className="text-white">{effectiveDate}</strong>
             </span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00B8B0]/20 text-[#19D8E5] border border-[#00B8B0]/30">
@@ -92,7 +70,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-[#061B2C] flex items-center justify-center shrink-0 shadow-lg font-black">
-                {activeTab === 'terms' ? <Scale size={24} /> : <ShieldCheck size={24} />}
+                {activeTab === 'terms' ? <LuScale size={24} /> : <LuShieldCheck size={24} />}
               </div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
@@ -117,7 +95,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
                     : 'text-[#A9C4D5] hover:text-white'
                 }`}
               >
-                <Scale size={14} />
+                <LuScale size={14} />
                 <span>Terms of Service</span>
               </button>
               <button
@@ -129,7 +107,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
                     : 'text-[#A9C4D5] hover:text-white'
                 }`}
               >
-                <ShieldCheck size={14} />
+                <LuShieldCheck size={14} />
                 <span>Privacy Policy</span>
               </button>
             </div>
@@ -142,7 +120,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 1. Introduction and Acceptance */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <FileText size={18} />
+                <LuFileText size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   1. Scope & Acceptance of Agreement
                 </h2>
@@ -158,7 +136,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 2. User Accounts & Multi-Factor Credentials */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <Lock size={18} />
+                <LuLock size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   2. User Eligibility & Credential Security
                 </h2>
@@ -176,7 +154,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 3. Punch Verification Methods & Integrity */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-4 shadow-md">
               <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <CheckCircle2 size={18} />
+                <LuCheckCircle2 size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   3. Verified Attendance Punching Protocols
                 </h2>
@@ -188,7 +166,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <KeyRound size={15} />
+                    <LuKeyRound size={15} />
                     <span>Digital PIN Keypad</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -198,7 +176,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <QrCode size={15} />
+                    <LuQrCode size={15} />
                     <span>Dynamic Office QR Code</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -208,7 +186,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <Radio size={15} />
+                    <LuRadio size={15} />
                     <span>Contactless RFID Smartcard</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -218,7 +196,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <MapPin size={15} />
+                    <LuMapPin size={15} />
                     <span>GPS Geofence & WFH Remote</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -231,7 +209,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 4. Strict Ban on Buddy Punching & Fraud */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-rose-400">
-                <Ban size={18} />
+                <LuBan size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   4. Prohibition of Fraud & Proxy Punching
                 </h2>
@@ -251,7 +229,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 5. Shift Schedules & Attendance Corrections */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <Clock size={18} />
+                <LuClock size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   5. Shift Rules & Attendance Corrections
                 </h2>
@@ -267,7 +245,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 6. Leave Applications & Automated Payroll */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <FileText size={18} />
+                <LuFileText size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   6. Leave Management & Automated Payroll Calculation
                 </h2>
@@ -280,7 +258,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 7. Corporate Legal Contact */}
             <section className="app-card bg-[#0B3047] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <Mail size={18} />
+                <LuMail size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   7. Legal & Compliance Inquiry Desk
                 </h2>
@@ -304,7 +282,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 1. Introduction & Zero Tracking Policy */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <Shield size={18} />
+                <LuShield size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   1. Privacy Commitment & Zero Advertising
                 </h2>
@@ -320,7 +298,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 2. Categories of Information Collected */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-4 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <Database size={18} />
+                <LuDatabase size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   2. Categories of Information Collected
                 </h2>
@@ -329,7 +307,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <Building2 size={14} />
+                    <LuBuilding2 size={14} />
                     <span>Profile & Employment Data</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -339,7 +317,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <Clock size={14} />
+                    <LuClock size={14} />
                     <span>Attendance Time Records</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -349,7 +327,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <MapPin size={14} />
+                    <LuMapPin size={14} />
                     <span>Instantaneous GPS Coordinates</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -359,7 +337,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 
                 <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
                   <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <Radio size={14} />
+                    <LuRadio size={14} />
                     <span>Security & Credential Identifiers</span>
                   </div>
                   <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -372,7 +350,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 3. Strict Geofencing & Location Transparency */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <MapPin size={18} />
+                <LuMapPin size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   3. Punctual Geolocation Verification & Privacy
                 </h2>
@@ -390,7 +368,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 4. Data Security & Cryptographic Standards */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <Lock size={18} />
+                <LuLock size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   4. Enterprise Security & Encryption Architecture
                 </h2>
@@ -417,7 +395,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 5. Employee Data Rights & Self-Service */}
             <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <CheckCircle2 size={18} />
+                <LuCheckCircle2 size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   5. Employee Privacy & Self-Service Rights
                 </h2>
@@ -435,7 +413,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
             {/* 6. Data Protection Officer Contact */}
             <section className="app-card bg-[#0B3047] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
               <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <Mail size={18} />
+                <LuMail size={18} />
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   6. Data Protection Officer & Privacy Desk
                 </h2>

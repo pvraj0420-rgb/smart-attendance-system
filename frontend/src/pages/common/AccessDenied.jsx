@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert, ArrowLeft, Home, Lock, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { LuShieldAlert, LuArrowLeft, LuHouse as LuHome, LuLock, LuRefreshCw, LuCircleCheck as LuCheckCircle2 } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 
 const AccessDenied = ({ requiredPermission }) => {
@@ -67,12 +67,12 @@ const AccessDenied = ({ requiredPermission }) => {
     <div className="min-h-[70vh] flex items-center justify-center p-6 animate-fade-in">
       <div className="max-w-md w-full bg-white dark:bg-[#082B40] rounded-3xl p-8 border border-slate-200 dark:border-[#24566B] shadow-xl text-center space-y-6">
         <div className="w-20 h-20 rounded-2xl bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center mx-auto shadow-lg shadow-rose-500/15">
-          <ShieldAlert size={42} />
+          <LuShieldAlert size={42} />
         </div>
 
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 uppercase tracking-wider mb-2">
-            <Lock size={12} />
+            <LuLock size={12} />
             403 - Forbidden Access
           </span>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -107,21 +107,21 @@ const AccessDenied = ({ requiredPermission }) => {
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00B8B0]/15 hover:bg-[#00B8B0] text-[#00B8B0] hover:text-white text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
             title="Check if permissions were recently granted by administrator"
           >
-            <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
+            <LuRefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
             <span>{syncing ? 'Syncing...' : 'Sync Permissions'}</span>
           </button>
           <button
             onClick={() => navigate(-1)}
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#061B2C] text-xs font-bold transition-all cursor-pointer"
           >
-            <ArrowLeft size={16} />
+            <LuArrowLeft size={16} />
             Go Back
           </button>
           <button
             onClick={handleReturn}
             className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00B8B0] to-[#19D8E5] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/25 hover:shadow-lg transition-all cursor-pointer"
           >
-            <Home size={16} />
+            <LuHome size={16} />
             Dashboard
           </button>
         </div>

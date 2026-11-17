@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  QrCode,
-  X,
-  RefreshCw,
-  Building2,
-  ShieldCheck,
-  Zap,
-} from 'lucide-react';
+import { LuQrCode, LuX, LuRefreshCw, LuBuilding2, LuShieldCheck, LuZap } from 'react-icons/lu';
 import api from '../services/api';
 
 const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
@@ -80,7 +73,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
         <div className="modal-header">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <QrCode size={18} />
+              <LuQrCode size={18} />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-[#082B40] dark:text-white leading-tight">
@@ -92,7 +85,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
             </div>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 
@@ -100,7 +93,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
         <div className="modal-body text-center p-6 space-y-4">
           {/* Branch indicator */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#0B3047] text-xs font-semibold text-[#082B40] dark:text-white border border-[#D2E4EE] dark:border-[#24566B]">
-            <Building2 size={13} className="text-[#00B8B0]" />
+            <LuBuilding2 size={13} className="text-[#00B8B0]" />
             <span>Active Terminal: <strong>{branchName}</strong></span>
           </div>
 
@@ -115,7 +108,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
             <div className="p-3 text-center flex flex-col items-center justify-center z-10 w-full h-full">
               {loading ? (
                 <div className="flex flex-col items-center gap-2 text-slate-300">
-                  <RefreshCw size={36} className="animate-spin text-emerald-400" />
+                  <LuRefreshCw size={36} className="animate-spin text-emerald-400" />
                   <span className="text-xs font-semibold mt-2">Loading Daily QR Code...</span>
                 </div>
               ) : qrImage ? (
@@ -126,13 +119,13 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                     className="w-44 h-44 object-contain rounded-xl bg-white p-2 shadow-lg"
                   />
                   <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                    <ShieldCheck size={13} />
+                    <LuShieldCheck size={13} />
                     <span>Live Dynamic QR Valid</span>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 text-slate-300">
-                  <QrCode size={52} className="text-emerald-400 animate-pulse" />
+                  <LuQrCode size={52} className="text-emerald-400 animate-pulse" />
                   <span className="text-xs font-semibold">Active Token Ready</span>
                   <span className="text-[10px] text-slate-400 px-2 font-mono truncate max-w-[200px]">
                     {token || 'OFFICE-AHMEDABAD-LIVE-QR'}
@@ -153,7 +146,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                 onClick={fetchActiveQR}
                 className="text-[11px] font-semibold text-[#00B8B0] hover:underline flex items-center gap-1"
               >
-                <RefreshCw size={11} /> Refresh Token
+                <LuRefreshCw size={11} /> Refresh Token
               </button>
             </div>
             <input
@@ -187,7 +180,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
             onClick={() => handlePunch()}
             className="btn-primary flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
           >
-            <Zap size={15} />
+            <LuZap size={15} />
             <span>{punching ? 'Recording Punch...' : 'Scan & Punch Now'}</span>
           </button>
         </div>

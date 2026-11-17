@@ -1,19 +1,6 @@
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  FileText,
-  ShieldAlert,
-  CheckCircle2,
-  AlertTriangle,
-  Scale,
-  Lock,
-  UserCheck,
-  Ban,
-  Clock,
-  ArrowLeft,
-  Mail,
-  Building2,
-} from 'lucide-react';
+import { LuFileText, LuShieldAlert, LuCircleCheck as LuCheckCircle2, LuTriangleAlert as LuAlertTriangle, LuScale, LuLock, LuUserCheck, LuBan, LuClock, LuArrowLeft, LuMail, LuBuilding2 } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 
 const Terms = () => {
@@ -40,12 +27,12 @@ const Terms = () => {
           onClick={handleBack}
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#53758A] dark:text-[#A9C4D5] bg-white dark:bg-[#082B40] hover:bg-slate-100 dark:hover:bg-[#0B3047] border border-[#D2E4EE] dark:border-[#24566B] transition shadow-xs"
         >
-          <ArrowLeft size={14} />
+          <LuArrowLeft size={14} />
           <span>Back</span>
         </button>
 
         <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] flex items-center gap-1.5">
-          <Clock size={13} className="text-[#00B8B0]" />
+          <LuClock size={13} className="text-[#00B8B0]" />
           Effective Date: <strong>{effectiveDate}</strong>
         </span>
       </div>
@@ -54,7 +41,7 @@ const Terms = () => {
       <div className="app-card p-6 sm:p-8 relative overflow-hidden bg-gradient-to-r from-blue-900/10 via-cyan-900/5 to-transparent">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 shadow-xs">
-            <Scale size={26} />
+            <LuScale size={26} />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
@@ -72,7 +59,7 @@ const Terms = () => {
         {/* 1. Introduction and Acceptance */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <FileText size={18} />
+            <LuFileText size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               1. Introduction & Acceptance of Terms
             </h2>
@@ -88,7 +75,7 @@ const Terms = () => {
         {/* 2. User Eligibility & Account Responsibilities */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <UserCheck size={18} />
+            <LuUserCheck size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               2. User Eligibility and Account Responsibilities
             </h2>
@@ -106,7 +93,7 @@ const Terms = () => {
         {/* 3. Rules for Using the Application */}
         <section className="app-card p-6 sm:p-7 space-y-4">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <ShieldAlert size={18} />
+            <LuShieldAlert size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               3. Attendance Recording Rules & Punch Integrity
             </h2>
@@ -118,7 +105,7 @@ const Terms = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <div className="p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-300">
-                <Ban size={14} />
+                <LuBan size={14} />
                 Strict Ban on Proxy / Buddy Punching
               </div>
               <p className="text-xs text-rose-800 dark:text-rose-200/80 leading-relaxed">
@@ -128,7 +115,7 @@ const Terms = () => {
 
             <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
-                <AlertTriangle size={14} />
+                <LuAlertTriangle size={14} />
                 No GPS or Token Spoofing
               </div>
               <p className="text-xs text-amber-800 dark:text-amber-200/80 leading-relaxed">
@@ -141,7 +128,7 @@ const Terms = () => {
         {/* 4. User Responsibilities and Restrictions */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <CheckCircle2 size={18} />
+            <LuCheckCircle2 size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               4. User Responsibilities & Shift Adherence
             </h2>
@@ -156,7 +143,7 @@ const Terms = () => {
         {/* 5. Data & Account-Related Terms */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Lock size={18} />
+            <LuLock size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               5. Data Records, Audit Trails & Monitoring
             </h2>
@@ -169,7 +156,7 @@ const Terms = () => {
         {/* 6. Service Availability & Limitations */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Clock size={18} />
+            <LuClock size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               6. Service Availability and Limitations
             </h2>
@@ -182,7 +169,7 @@ const Terms = () => {
         {/* 7. Intellectual Property Rights */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Building2 size={18} />
+            <LuBuilding2 size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               7. Intellectual Property Rights
             </h2>
@@ -195,7 +182,7 @@ const Terms = () => {
         {/* 8. Termination of Accounts or Services */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Ban size={18} />
+            <LuBan size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               8. Account Suspension and Termination
             </h2>
@@ -208,7 +195,7 @@ const Terms = () => {
         {/* 9. Limitation of Liability */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Scale size={18} />
+            <LuScale size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               9. Limitation of Liability
             </h2>
@@ -221,7 +208,7 @@ const Terms = () => {
         {/* 10. Contact Information for Legal Queries */}
         <section className="app-card p-6 sm:p-7 space-y-3 bg-slate-50 dark:bg-[#0B3047]/40 border border-[#D2E4EE] dark:border-[#24566B]">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Mail size={18} />
+            <LuMail size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               10. Legal & Compliance Contact
             </h2>

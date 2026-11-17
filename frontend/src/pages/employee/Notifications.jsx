@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Bell,
-  CheckCircle2,
-  Calendar,
-  AlertTriangle,
-  Megaphone,
-  User,
-  Clock,
-  Search,
-  Check,
-  X,
-  Download,
-} from 'lucide-react';
+import { LuBell, LuCircleCheck as LuCheckCircle2, LuCalendar, LuTriangleAlert as LuAlertTriangle, LuMegaphone, LuUser, LuClock, LuSearch, LuCheck, LuX, LuDownload } from 'react-icons/lu';
 import {
   getMyNotifications,
   markNotificationRead,
@@ -125,14 +113,14 @@ const EmployeeNotifications = () => {
             onClick={exportMyNotificationsCSV}
             className="px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
           >
-            <Download size={14} className="text-emerald-500" />
+            <LuDownload size={14} className="text-emerald-500" />
             <span>Export CSV</span>
           </button>
           <button
             onClick={handleMarkAllRead}
             className="px-3 py-2 bg-[#00B8B0]/10 border border-[#00B8B0]/30 text-[#00B8B0] rounded-xl text-xs font-bold hover:bg-[#00B8B0]/20 transition flex items-center justify-center gap-1.5"
           >
-            <Check size={14} />
+            <LuCheck size={14} />
             <span>Mark all as read</span>
           </button>
         </div>
@@ -162,7 +150,7 @@ const EmployeeNotifications = () => {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+          <LuSearch size={14} className="absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
             placeholder="Search your notifications..."
@@ -182,7 +170,7 @@ const EmployeeNotifications = () => {
         ) : filteredNotifications.length === 0 ? (
           <div className="py-16 text-center app-card p-8">
             <div className="w-12 h-12 rounded-full bg-[#00B8B0]/10 text-[#00B8B0] mx-auto flex items-center justify-center mb-3">
-              <Bell size={22} />
+              <LuBell size={22} />
             </div>
             <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
               No notifications found
@@ -211,13 +199,13 @@ const EmployeeNotifications = () => {
                   }`}
               >
                 {n.category === 'HOLIDAY' ? (
-                  <Calendar size={20} />
+                  <LuCalendar size={20} />
                 ) : n.category === 'URGENT' ? (
-                  <AlertTriangle size={20} />
+                  <LuAlertTriangle size={20} />
                 ) : n.category === 'ANNOUNCEMENT' ? (
-                  <Megaphone size={20} />
+                  <LuMegaphone size={20} />
                 ) : (
-                  <Bell size={20} />
+                  <LuBell size={20} />
                 )}
               </div>
 
@@ -287,7 +275,7 @@ const EmployeeNotifications = () => {
                 onClick={() => setSelectedNotif(null)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 

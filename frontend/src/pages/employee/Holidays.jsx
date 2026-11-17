@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarDays, RefreshCw, PartyPopper, Info, ShieldCheck, Filter, Download } from 'lucide-react';
+import { LuCalendarDays, LuRefreshCw, LuPartyPopper, LuInfo, LuShieldCheck, LuFilter, LuDownload } from 'react-icons/lu';
 import { getHolidays } from '../../services/holidayApi';
 import { formatDate } from '../../utils/dateUtils';
 
@@ -80,7 +80,7 @@ const Holidays = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight flex items-center gap-2.5">
-            <PartyPopper className="text-[#00B8B0] dark:text-[#19D8E5]" size={24} />
+            <LuPartyPopper className="text-[#00B8B0] dark:text-[#19D8E5]" size={24} />
             Company & International Holiday Calendar
           </h1>
           <p className="text-xs sm:text-sm text-[#53758A] dark:text-[#A9C4D5] mt-0.5">
@@ -94,12 +94,12 @@ const Holidays = () => {
             onClick={exportHolidaysCSV}
             className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] rounded-xl text-xs font-bold text-slate-700 dark:text-[#F8FAFC] hover:border-emerald-500 transition shadow-xs"
           >
-            <Download size={14} className="text-emerald-500" />
+            <LuDownload size={14} className="text-emerald-500" />
             <span>Export CSV</span>
           </button>
           {/* Year Selector */}
           <div className="flex items-center gap-2 bg-white dark:bg-[#082B40] border border-[#D2E4EE] dark:border-[#24566B] px-3.5 py-2 rounded-xl shadow-xs">
-            <CalendarDays size={15} className="text-[#53758A] dark:text-[#A9C4D5]" />
+            <LuCalendarDays size={15} className="text-[#53758A] dark:text-[#A9C4D5]" />
             <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5]">
               Calendar Year:
             </span>
@@ -124,7 +124,7 @@ const Holidays = () => {
 
       {/* Attendance Policy Clarification Card */}
       <div className="p-3.5 bg-[#00B8B0]/10 dark:bg-[#082B40]/70 border border-[#00B8B0]/25 dark:border-[#24566B] rounded-2xl flex items-start sm:items-center gap-3 text-xs text-[#082B40] dark:text-[#A9C4D5]">
-        <Info size={18} className="text-[#00B8B0] shrink-0 mt-0.5 sm:mt-0" />
+        <LuInfo size={18} className="text-[#00B8B0] shrink-0 mt-0.5 sm:mt-0" />
         <div>
           <span className="font-bold">Official Company Policy:</span> Statutory public holidays and
           approved company holidays waive attendance requirements. International Observances (such
@@ -137,7 +137,7 @@ const Holidays = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 app-card p-3 shadow-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold text-[#53758A] dark:text-[#A9C4D5] flex items-center gap-1">
-            <Filter size={13} /> Filter:
+            <LuFilter size={13} /> Filter:
           </span>
 
           <select
@@ -176,7 +176,7 @@ const Holidays = () => {
       {/* Grid */}
       {loading ? (
         <div className="py-16 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
-          <RefreshCw size={18} className="animate-spin text-[#00B8B0]" />
+          <LuRefreshCw size={18} className="animate-spin text-[#00B8B0]" />
           Loading {selectedYear} holidays & observances...
         </div>
       ) : holidays.length === 0 ? (
@@ -234,7 +234,7 @@ const Holidays = () => {
                   </span>
 
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                    <ShieldCheck size={12} /> Verified
+                    <LuShieldCheck size={12} /> Verified
                   </span>
                 </div>
               </div>

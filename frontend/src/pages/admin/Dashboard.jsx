@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { CalendarDays, ChevronDown } from 'lucide-react';
+import { LuCalendarDays, LuChevronDown } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import { getAdminDashboard } from '../../services/admin/adminService';
 import StatCard from '../../components/dashboard/StatCard';
@@ -125,11 +125,11 @@ const Dashboard = () => {
         </div>
 
         <button className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs hover:border-blue-500/50 transition">
-          <CalendarDays size={16} className="text-blue-600 dark:text-blue-400" />
+          <LuCalendarDays size={16} className="text-blue-600 dark:text-blue-400" />
           <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
             Today: {todayFormatted}
           </span>
-          <ChevronDown size={14} className="text-slate-400" />
+          <LuChevronDown size={14} className="text-slate-400" />
         </button>
       </div>
 

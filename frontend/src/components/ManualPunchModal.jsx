@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, UserCheck, X } from 'lucide-react';
+import { LuClock, LuUserCheck, LuX } from 'react-icons/lu';
 import { manualPunchOverride } from '../services/admin/adminService';
 
 const ManualPunchModal = ({ isOpen, onClose, employees = [], onSaveSuccess }) => {
@@ -41,13 +41,13 @@ const ManualPunchModal = ({ isOpen, onClose, employees = [], onSaveSuccess }) =>
       <div className="modal-card max-w-lg p-0" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header bg-slate-50 dark:bg-slate-800/60">
           <div className="flex items-center gap-2">
-            <Clock size={19} className="text-blue-600 dark:text-cyan-400" />
+            <LuClock size={19} className="text-blue-600 dark:text-cyan-400" />
             <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
               Record / Modify Attendance
             </h3>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 

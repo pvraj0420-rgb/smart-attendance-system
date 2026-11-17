@@ -1,22 +1,5 @@
 import React, { useState, useRef, useEffect, useContext } from 'react';
-import {
-  Bot,
-  Send,
-  X,
-  Sparkles,
-  User,
-  Trash2,
-  Maximize2,
-  Minimize2,
-  Copy,
-  Check,
-  HelpCircle,
-  Clock,
-  Calendar,
-  ShieldCheck,
-  DollarSign,
-  AlertCircle,
-} from 'lucide-react';
+import { LuBot, LuSend, LuX, LuSparkles, LuUser, LuTrash2, LuMaximize2, LuMinimize2, LuCopy, LuCheck, LuCircleHelp as LuHelpCircle, LuClock, LuCalendar, LuShieldCheck, LuDollarSign, LuCircleAlert as LuAlertCircle } from 'react-icons/lu';
 import { AuthContext } from '../context/AuthContext';
 import { sendAIChatQuery } from '../services/admin/adminService';
 
@@ -135,12 +118,12 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
   };
 
   const quickPrompts = [
-    { text: 'How to apply leave from employee side and approve from admin side?', icon: Calendar, label: 'Leave Guide' },
-    { text: 'Show my leave balance & pending leaves', icon: Calendar, label: 'My Leaves' },
-    { text: 'Who is absent today?', icon: AlertCircle, label: 'Absentees' },
-    { text: 'When is the next holiday?', icon: Clock, label: 'Next Holiday' },
-    { text: 'What is the GPS Geofence radius?', icon: ShieldCheck, label: 'GPS Policy' },
-    { text: 'How is overtime calculated?', icon: DollarSign, label: 'Overtime' },
+    { text: 'How to apply leave from employee side and approve from admin side?', icon: LuCalendar, label: 'Leave Guide' },
+    { text: 'Show my leave balance & pending leaves', icon: LuCalendar, label: 'My Leaves' },
+    { text: 'Who is absent today?', icon: LuAlertCircle, label: 'Absentees' },
+    { text: 'When is the next holiday?', icon: LuClock, label: 'Next Holiday' },
+    { text: 'What is the GPS Geofence radius?', icon: LuShieldCheck, label: 'GPS Policy' },
+    { text: 'How is overtime calculated?', icon: LuDollarSign, label: 'Overtime' },
   ];
 
   return (
@@ -165,7 +148,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
           <div className="flex items-center gap-3">
             <div className="relative">
               <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-inner">
-                <Bot size={22} className="animate-pulse" />
+                <LuBot size={22} className="animate-pulse" />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-indigo-700"></span>
             </div>
@@ -191,7 +174,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
               title="Clear Conversation"
               className="p-2 hover:bg-white/10 hover:text-white rounded-xl transition"
             >
-              <Trash2 size={16} />
+              <LuTrash2 size={16} />
             </button>
 
             {/* Expand / Minimize Toggle (Desktop) */}
@@ -200,7 +183,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
               title={isExpanded ? 'Collapse view' : 'Expand view'}
               className="hidden sm:flex p-2 hover:bg-white/10 hover:text-white rounded-xl transition"
             >
-              {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              {isExpanded ? <LuMinimize2 size={16} /> : <LuMaximize2 size={16} />}
             </button>
 
             {/* Close Popup */}
@@ -209,7 +192,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
               title="Close Chat"
               className="p-2 hover:bg-white/20 hover:text-white rounded-xl transition ml-1"
             >
-              <X size={18} />
+              <LuX size={18} />
             </button>
           </div>
         </div>
@@ -217,7 +200,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
         {/* Quick Suggestion Chips (Horizontally Scrollable) */}
         <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 dark:text-slate-400 shrink-0 pr-1">
-            <Sparkles size={13} className="text-amber-500" />
+            <LuSparkles size={13} className="text-amber-500" />
             <span>Ask:</span>
           </div>
           {quickPrompts.map((p, idx) => {
@@ -265,10 +248,10 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
                         className="w-full h-full rounded-xl object-cover"
                       />
                     ) : (
-                      <User size={16} />
+                      <LuUser size={16} />
                     )
                   ) : (
-                    <Bot size={17} />
+                    <LuBot size={17} />
                   )}
                 </div>
 
@@ -323,12 +306,12 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
                       >
                         {isCopied ? (
                           <>
-                            <Check size={11} className="text-emerald-500" />
+                            <LuCheck size={11} className="text-emerald-500" />
                             <span className="text-[10px] text-emerald-500">Copied</span>
                           </>
                         ) : (
                           <>
-                            <Copy size={11} />
+                            <LuCopy size={11} />
                             <span className="text-[10px]">Copy</span>
                           </>
                         )}
@@ -344,7 +327,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
           {loading && (
             <div className="flex gap-3 items-start animate-pop-in">
               <div className="w-8 h-8 rounded-xl bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-xs">
-                <Bot size={17} className="animate-spin" />
+                <LuBot size={17} className="animate-spin" />
               </div>
               <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl rounded-tl-none p-3.5 shadow-xs flex items-center gap-2">
                 <span
@@ -393,7 +376,7 @@ const AIChatbotModal = ({ isOpen, onClose }) => {
               className="w-11 h-11 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center justify-center shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shrink-0"
               title="Send Message"
             >
-              <Send size={16} />
+              <LuSend size={16} />
             </button>
           </form>
 

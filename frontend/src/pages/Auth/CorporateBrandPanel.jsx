@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, Clock, CheckCircle2, Lock, Sparkles, Building, QrCode } from 'lucide-react';
+import { LuShield, LuClock, LuCircleCheck as LuCheckCircle2, LuLock, LuSparkles, LuBuilding, LuQrCode } from 'react-icons/lu';
 
 export const CorporateShieldLogo = ({ size = 'md' }) => {
   const isLarge = size === 'lg';
@@ -157,7 +157,7 @@ const CorporateBrandPanel = ({ isRegister = false }) => {
         {isRegister ? (
           <div className="space-y-3.5 bg-[#082B40]/75 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-[#24566B]/60 shadow-xl shadow-[#061B2C]/40">
             <div className="text-xs font-bold uppercase tracking-wider text-[#19D8E5] flex items-center gap-1.5">
-              <Sparkles size={14} className="text-[#00B8B0]" />
+              <LuSparkles size={14} className="text-[#00B8B0]" />
               <span>Next-Gen Workforce Suite</span>
             </div>
             <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -165,15 +165,15 @@ const CorporateBrandPanel = ({ isRegister = false }) => {
             </p>
             <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[#1a3f55]/60 text-[11px] text-[#F8FAFC]">
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
+                <LuCheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
                 <span>Zero-Trust Real-time Verification</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
+                <LuCheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
                 <span>Geofenced & QR Kiosk Punching</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
+                <LuCheckCircle2 size={14} className="text-[#00B8B0] shrink-0" />
                 <span>Automated Payroll & Leave Tracking</span>
               </div>
             </div>
@@ -181,7 +181,7 @@ const CorporateBrandPanel = ({ isRegister = false }) => {
         ) : (
           <div className="hidden sm:block space-y-3 bg-[#082B40]/60 backdrop-blur-md rounded-2xl p-4.5 border border-[#24566B]/50 shadow-xl shadow-[#061B2C]/40">
             <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-              <Lock size={14} className="text-[#00B8B0]" />
+              <LuLock size={14} className="text-[#00B8B0]" />
               <span>Multi-Tier Role Guard Active</span>
             </div>
             <p className="text-xs text-[#A9C4D5] leading-relaxed">
@@ -189,11 +189,11 @@ const CorporateBrandPanel = ({ isRegister = false }) => {
             </p>
             <div className="flex items-center gap-3 pt-2 text-[11px] font-medium text-[#A9C4D5] border-t border-[#1a3f55]/50">
               <span className="flex items-center gap-1 text-[#F8FAFC]">
-                <Clock size={13} className="text-[#19D8E5]" /> Live Sync
+                <LuClock size={13} className="text-[#19D8E5]" /> Live Sync
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 text-[#F8FAFC]">
-                <Shield size={13} className="text-[#00B8B0]" /> 256-Bit SSL
+                <LuShield size={13} className="text-[#00B8B0]" /> 256-Bit SSL
               </span>
             </div>
           </div>

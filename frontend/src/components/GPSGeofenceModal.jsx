@@ -1,15 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import {
-  MapPin,
-  Navigation,
-  CheckCircle2,
-  AlertTriangle,
-  X,
-  RefreshCw,
-  Building2,
-  Globe2,
-  Briefcase,
-} from 'lucide-react';
+import { LuMapPin, LuNavigation, LuCircleCheck as LuCheckCircle2, LuTriangleAlert as LuAlertTriangle, LuX, LuRefreshCw, LuBuilding2, LuEarth as LuGlobe2, LuBriefcase } from 'react-icons/lu';
 import { AuthContext } from '../context/AuthContext';
 
 const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
@@ -185,7 +175,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
         <div className="modal-header">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center text-[#00B8B0]">
-              <MapPin size={18} />
+              <LuMapPin size={18} />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-[#082B40] dark:text-white leading-tight">
@@ -197,7 +187,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             </div>
           </div>
           <button className="btn-icon-close" onClick={onClose}>
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 
@@ -209,7 +199,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             <div className={`radar-ring ring-2 ${loading ? 'pulsing' : ''}`}></div>
             <div className={`radar-ring ring-3 ${loading ? 'pulsing' : ''}`}></div>
             <div className="radar-center-pin w-10 h-10 rounded-full bg-[#00B8B0] text-white flex items-center justify-center shadow-lg shadow-teal-500/40 z-10">
-              <Navigation size={20} className={loading ? 'spinning-needle animate-spin' : ''} />
+              <LuNavigation size={20} className={loading ? 'spinning-needle animate-spin' : ''} />
             </div>
           </div>
 
@@ -218,17 +208,17 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-teal-50 dark:bg-teal-950/40 text-[#00B8B0] border border-teal-200 dark:border-teal-800">
               {policyType === 'ANYWHERE' ? (
                 <>
-                  <Globe2 size={13} />
+                  <LuGlobe2 size={13} />
                   <span>Assigned Policy: Anywhere in India</span>
                 </>
               ) : policyType === 'HYBRID' ? (
                 <>
-                  <Briefcase size={13} />
+                  <LuBriefcase size={13} />
                   <span>Assigned Policy: Hybrid Attendance</span>
                 </>
               ) : (
                 <>
-                  <Building2 size={13} />
+                  <LuBuilding2 size={13} />
                   <span>Assigned Policy: Office Location</span>
                 </>
               )}
@@ -253,9 +243,9 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             }`}
           >
             {isAllowed && !errorMsg ? (
-              <CheckCircle2 size={22} className="text-emerald-600 shrink-0 mt-0.5" />
+              <LuCheckCircle2 size={22} className="text-emerald-600 shrink-0 mt-0.5" />
             ) : (
-              <AlertTriangle size={22} className="text-rose-500 shrink-0 mt-0.5" />
+              <LuAlertTriangle size={22} className="text-rose-500 shrink-0 mt-0.5" />
             )}
             <div className="min-w-0">
               <div
@@ -296,7 +286,7 @@ const GPSGeofenceModal = ({ isOpen, onClose, branchData, onPunchSuccess }) => {
             onClick={fetchLocation}
             disabled={loading}
           >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            <LuRefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             <span>Refresh GPS</span>
           </button>
 

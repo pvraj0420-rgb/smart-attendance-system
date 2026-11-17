@@ -1,22 +1,6 @@
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ShieldCheck,
-  Lock,
-  Eye,
-  FileText,
-  Database,
-  UserCheck,
-  Server,
-  Globe,
-  Mail,
-  ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  MapPin,
-  Radio,
-} from 'lucide-react';
+import { LuShieldCheck, LuLock, LuEye, LuFileText, LuDatabase, LuUserCheck, LuServer, LuGlobe, LuMail, LuArrowLeft, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuClock, LuMapPin, LuRadio } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 
 const PrivacyPolicy = () => {
@@ -43,12 +27,12 @@ const PrivacyPolicy = () => {
           onClick={handleBack}
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-[#53758A] dark:text-[#A9C4D5] bg-white dark:bg-[#082B40] hover:bg-slate-100 dark:hover:bg-[#0B3047] border border-[#D2E4EE] dark:border-[#24566B] transition shadow-xs"
         >
-          <ArrowLeft size={14} />
+          <LuArrowLeft size={14} />
           <span>Back</span>
         </button>
 
         <span className="text-xs font-semibold text-[#53758A] dark:text-[#A9C4D5] flex items-center gap-1.5">
-          <Clock size={13} className="text-[#00B8B0]" />
+          <LuClock size={13} className="text-[#00B8B0]" />
           Last Updated: <strong>{lastUpdated}</strong>
         </span>
       </div>
@@ -57,7 +41,7 @@ const PrivacyPolicy = () => {
       <div className="app-card p-6 sm:p-8 relative overflow-hidden bg-gradient-to-r from-teal-900/10 via-cyan-900/5 to-transparent">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center shrink-0 shadow-xs">
-            <ShieldCheck size={26} />
+            <LuShieldCheck size={26} />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-[#082B40] dark:text-white tracking-tight">
@@ -75,7 +59,7 @@ const PrivacyPolicy = () => {
         {/* 1. Introduction & Purpose */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <FileText size={18} />
+            <LuFileText size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               1. Introduction & Purpose
             </h2>
@@ -91,7 +75,7 @@ const PrivacyPolicy = () => {
         {/* 2. Information Collected from Users */}
         <section className="app-card p-6 sm:p-7 space-y-4">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Database size={18} />
+            <LuDatabase size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               2. Information We Collect
             </h2>
@@ -103,7 +87,7 @@ const PrivacyPolicy = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-                <UserCheck size={14} className="text-[#00B8B0]" />
+                <LuUserCheck size={14} className="text-[#00B8B0]" />
                 Identity & Employment Data
               </div>
               <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -113,7 +97,7 @@ const PrivacyPolicy = () => {
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-                <Clock size={14} className="text-[#00B8B0]" />
+                <LuClock size={14} className="text-[#00B8B0]" />
                 Attendance & Time Logs
               </div>
               <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -123,7 +107,7 @@ const PrivacyPolicy = () => {
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-                <MapPin size={14} className="text-[#00B8B0]" />
+                <LuMapPin size={14} className="text-[#00B8B0]" />
                 GPS Geolocation (Punctual Check)
               </div>
               <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -133,7 +117,7 @@ const PrivacyPolicy = () => {
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B3047]/60 border border-[#D2E4EE] dark:border-[#24566B] space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#082B40] dark:text-white">
-                <Radio size={14} className="text-[#00B8B0]" />
+                <LuRadio size={14} className="text-[#00B8B0]" />
                 Badge & Security Identifiers
               </div>
               <p className="text-xs text-[#53758A] dark:text-[#A9C4D5] leading-relaxed">
@@ -146,7 +130,7 @@ const PrivacyPolicy = () => {
         {/* 3. How User Information is Used */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <CheckCircle2 size={18} />
+            <LuCheckCircle2 size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               3. How We Use Your Information
             </h2>
@@ -166,7 +150,7 @@ const PrivacyPolicy = () => {
         {/* 4. Data Storage & Security Practices */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Lock size={18} />
+            <LuLock size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               4. Data Storage and Security Practices
             </h2>
@@ -193,7 +177,7 @@ const PrivacyPolicy = () => {
         {/* 5. User Privacy & Data Protection Rights */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <UserCheck size={18} />
+            <LuUserCheck size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               5. User Privacy and Data Protection Rights
             </h2>
@@ -212,7 +196,7 @@ const PrivacyPolicy = () => {
         {/* 6. Cookies and Related Technologies */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Server size={18} />
+            <LuServer size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               6. Cookies and Local Session Technologies
             </h2>
@@ -230,7 +214,7 @@ const PrivacyPolicy = () => {
         {/* 7. Third-Party Services and Data Sharing */}
         <section className="app-card p-6 sm:p-7 space-y-3">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Globe size={18} />
+            <LuGlobe size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               7. Third-Party Services and Data Sharing
             </h2>
@@ -248,7 +232,7 @@ const PrivacyPolicy = () => {
         {/* 8. Contact Information */}
         <section className="app-card p-6 sm:p-7 space-y-3 bg-slate-50 dark:bg-[#0B3047]/40 border border-[#D2E4EE] dark:border-[#24566B]">
           <div className="flex items-center gap-2.5 text-[#00B8B0]">
-            <Mail size={18} />
+            <LuMail size={18} />
             <h2 className="text-base sm:text-lg font-extrabold tracking-tight">
               8. Privacy Queries & Data Protection Contact
             </h2>

@@ -1,21 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Download,
-  Upload,
-  Calendar,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  ChevronDown,
-  TrendingUp,
-  FileBarChart2,
-  FileText,
-  FileSpreadsheet,
-  Table,
-  X,
-  FileUp,
-  Check,
-} from 'lucide-react';
+import { LuDownload, LuUpload, LuCalendar, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuClock, LuChevronDown, LuTrendingUp, LuChartColumn as LuFileBarChart2, LuFileText, LuFileSpreadsheet, LuTable, LuX, LuFileUp, LuCheck } from 'react-icons/lu';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -507,7 +491,7 @@ const Reports = () => {
               <option value={new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })}>Last Month</option>
               <option value={`Year ${new Date().getFullYear()}`}>This Year ({new Date().getFullYear()})</option>
             </select>
-            <ChevronDown
+            <LuChevronDown
               size={14}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
@@ -519,7 +503,7 @@ const Reports = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/60 rounded-xl text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
             title="Import attendance records from CSV / Excel"
           >
-            <Upload size={14} />
+            <LuUpload size={14} />
             <span>Import</span>
           </button>
 
@@ -530,7 +514,7 @@ const Reports = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 rounded-xl text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Download formatted executive PDF report"
           >
-            <FileText size={14} />
+            <LuFileText size={14} />
             <span>PDF</span>
           </button>
 
@@ -541,7 +525,7 @@ const Reports = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 rounded-xl text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Download formatted Excel spreadsheet"
           >
-            <FileSpreadsheet size={14} />
+            <LuFileSpreadsheet size={14} />
             <span>Excel</span>
           </button>
 
@@ -552,7 +536,7 @@ const Reports = () => {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95 cursor-pointer disabled:opacity-50"
             title="Download raw CSV dataset"
           >
-            <Table size={14} />
+            <LuTable size={14} />
             <span>CSV</span>
           </button>
         </div>
@@ -571,7 +555,7 @@ const Reports = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Calendar size={22} />
+            <LuCalendar size={22} />
           </div>
         </div>
 
@@ -589,7 +573,7 @@ const Reports = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center shrink-0">
-            <CheckCircle2 size={22} />
+            <LuCheckCircle2 size={22} />
           </div>
         </div>
 
@@ -607,7 +591,7 @@ const Reports = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#EF4444]/15 text-[#EF4444] flex items-center justify-center shrink-0">
-            <AlertCircle size={22} />
+            <LuAlertCircle size={22} />
           </div>
         </div>
 
@@ -625,7 +609,7 @@ const Reports = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center shrink-0">
-            <Clock size={22} />
+            <LuClock size={22} />
           </div>
         </div>
       </div>
@@ -833,7 +817,7 @@ const Reports = () => {
             {/* Average Daily Hours Callout */}
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 rounded-xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center shrink-0">
-                <Clock size={20} />
+                <LuClock size={20} />
               </div>
               <div>
                 <div className="text-xl font-black text-[#082B40] dark:text-white tracking-tight">
@@ -985,10 +969,10 @@ const Reports = () => {
               : 'bg-[#00B8B0] text-white border-teal-400 shadow-[#00B8B0]/30'
             }`}
         >
-          {toast.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+          {toast.type === 'error' ? <LuAlertCircle size={18} /> : <LuCheckCircle2 size={18} />}
           <span>{toast.message}</span>
           <button onClick={() => setToast(null)} className="ml-2 hover:opacity-80 p-0.5 cursor-pointer">
-            <X size={14} />
+            <LuX size={14} />
           </button>
         </div>
       )}

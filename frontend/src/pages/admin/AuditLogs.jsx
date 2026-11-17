@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TerminalSquare, ShieldAlert, Download, CheckCircle2 } from 'lucide-react';
+import { LuSquareTerminal as LuTerminalSquare, LuShieldAlert, LuDownload, LuCircleCheck as LuCheckCircle2 } from 'react-icons/lu';
 import { getAuditLogs, getLoginLogs } from '../../services/admin/adminService';
 import { formatDateTime } from '../../utils/dateUtils';
 
@@ -93,7 +93,7 @@ const AuditLogs = () => {
           onClick={exportLogsCSV}
           className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
         >
-          <Download size={16} className="text-emerald-500" />
+          <LuDownload size={16} className="text-emerald-500" />
           <span>Export {activeTab === 'AUDIT' ? 'Audit' : 'Login'} Logs</span>
         </button>
       </div>
@@ -230,7 +230,7 @@ const AuditLogs = () => {
       {/* Toast Feedback */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <LuCheckCircle2 size={16} className="text-emerald-500 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

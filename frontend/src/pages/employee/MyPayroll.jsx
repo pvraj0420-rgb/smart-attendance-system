@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, CheckCircle2 } from 'lucide-react';
+import { LuDownload, LuCircleCheck as LuCheckCircle2 } from 'react-icons/lu';
 import { getMyPayroll } from '../../services/employee/employeeService';
 import { downloadPayslipPDF } from '../../utils/payslipGenerator';
 
@@ -110,7 +110,7 @@ const MyPayroll = () => {
               onClick={() => handleDownload(p)}
               className="w-full py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2"
             >
-              <Download size={15} />
+              <LuDownload size={15} />
               <span>Download Payslip PDF</span>
             </button>
           </div>
@@ -119,7 +119,7 @@ const MyPayroll = () => {
 
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>{toastMsg}</span>
         </div>
       )}

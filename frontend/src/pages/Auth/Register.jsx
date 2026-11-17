@@ -2,22 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { getAuthMeta } from '../../services/authService';
-import {
-  User,
-  Mail,
-  Lock,
-  Phone,
-  Building2,
-  MapPin,
-  Clock,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  AlertCircle,
-  Loader2,
-  Shield,
-  Crown
-} from 'lucide-react';
+import { LuUser, LuMail, LuLock, LuPhone, LuBuilding2, LuMapPin, LuClock, LuEye, LuEyeOff, LuArrowRight, LuCircleAlert as LuAlertCircle, LuLoaderCircle as LuLoader2, LuShield, LuCrown } from 'react-icons/lu';
 import CorporateBrandPanel, { CorporateShieldLogo } from './CorporateBrandPanel';
 import './auth-theme.css';
 
@@ -203,7 +188,7 @@ const Register = () => {
                 setError('');
               }}
             >
-              <User size={14} className={role === 'EMPLOYEE' ? 'text-[#19D8E5]' : 'text-[#6A8EAA]'} />
+              <LuUser size={14} className={role === 'EMPLOYEE' ? 'text-[#19D8E5]' : 'text-[#6A8EAA]'} />
               <span className="truncate">Employee</span>
             </button>
             <button
@@ -218,7 +203,7 @@ const Register = () => {
                 setError('');
               }}
             >
-              <Shield size={14} className={role === 'HR' ? 'text-[#19D8E5]' : 'text-[#38bdf8]'} />
+              <LuShield size={14} className={role === 'HR' ? 'text-[#19D8E5]' : 'text-[#38bdf8]'} />
               <span className="truncate">HR</span>
             </button>
             <button
@@ -233,7 +218,7 @@ const Register = () => {
                 setError('');
               }}
             >
-              <Crown size={14} className={role === 'ADMIN' ? 'text-[#19D8E5]' : 'text-[#f59e0b]'} />
+              <LuCrown size={14} className={role === 'ADMIN' ? 'text-[#19D8E5]' : 'text-[#f59e0b]'} />
               <span className="truncate">Admin</span>
             </button>
           </div>
@@ -241,7 +226,7 @@ const Register = () => {
       {/* Error Alert Box */}
       {error && (
         <div className="bg-[#F87171]/15 border border-[#F87171]/40 text-[#F87171] px-4 py-2 rounded-xl text-xs font-medium mb-3 flex items-center gap-2.5 animate-pop-in">
-          <AlertCircle size={16} className="shrink-0" />
+          <LuAlertCircle size={16} className="shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -256,7 +241,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                <User size={15} />
+                <LuUser size={15} />
               </div>
               <input
                 type="text"
@@ -276,7 +261,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                <User size={15} />
+                <LuUser size={15} />
               </div>
               <input
                 type="text"
@@ -296,7 +281,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                <Mail size={15} />
+                <LuMail size={15} />
               </div>
               <input
                 type="email"
@@ -316,7 +301,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6A8EAA]">
-                <Phone size={15} />
+                <LuPhone size={15} />
               </div>
               <input
                 type="tel"
@@ -331,7 +316,7 @@ const Register = () => {
           {/* Row 3, Col 1: Department */}
           <div>
             <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-              <Building2 size={13} className="text-[#19D8E5]" />
+              <LuBuilding2 size={13} className="text-[#19D8E5]" />
               <span>Department</span>
             </label>
             <div className="relative">
@@ -352,7 +337,7 @@ const Register = () => {
           {/* Row 3, Col 2: Branch */}
           <div>
             <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-              <MapPin size={13} className="text-[#00B8B0]" />
+              <LuMapPin size={13} className="text-[#00B8B0]" />
               <span>Branch</span>
             </label>
             <div className="relative">
@@ -373,7 +358,7 @@ const Register = () => {
           {/* Row 4: Shift (Spanning 2 columns for comfortable dropdown width) */}
           <div className="sm:col-span-2">
             <label className="block text-xs font-bold text-[#F8FAFC] mb-1 flex items-center gap-1.5">
-              <Clock size={13} className="text-[#19D8E5]" />
+              <LuClock size={13} className="text-[#19D8E5]" />
               <span>Shift</span>
             </label>
             <div className="relative">
@@ -398,7 +383,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                <Lock size={15} />
+                <LuLock size={15} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -414,7 +399,7 @@ const Register = () => {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                {showPassword ? <LuEyeOff size={15} /> : <LuEye size={15} />}
               </button>
             </div>
           </div>
@@ -426,7 +411,7 @@ const Register = () => {
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6A8EAA]">
-                <Lock size={15} />
+                <LuLock size={15} />
               </div>
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -464,13 +449,13 @@ const Register = () => {
         >
           {loading ? (
             <>
-              <Loader2 size={16} className="animate-spin text-[#041421]" />
+              <LuLoader2 size={16} className="animate-spin text-[#041421]" />
               <span>Creating Account...</span>
             </>
           ) : (
             <>
               <span>Register</span>
-              <ArrowRight size={16} />
+              <LuArrowRight size={16} />
             </>
           )}
         </button>
@@ -494,7 +479,7 @@ const Register = () => {
       >
         {googleLoading ? (
           <>
-            <Loader2 size={15} className="animate-spin text-[#19D8E5]" />
+            <LuLoader2 size={15} className="animate-spin text-[#19D8E5]" />
             <span>Connecting to Google...</span>
           </>
         ) : (

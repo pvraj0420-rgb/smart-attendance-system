@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Briefcase, Plus, X, Edit2, Trash2, FileSpreadsheet, CheckCircle2, Upload } from 'lucide-react';
+import { LuBriefcase, LuPlus, LuX, LuPen as LuEdit2, LuTrash2, LuFileSpreadsheet, LuCircleCheck as LuCheckCircle2, LuUpload } from 'react-icons/lu';
 import {
   getDesignations,
   getDepartments,
@@ -134,7 +134,7 @@ const Designations = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export designations to Excel (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500" />
             <span>Excel</span>
           </button>
           <button
@@ -142,7 +142,7 @@ const Designations = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export designations to CSV"
           >
-            <FileSpreadsheet size={15} className="text-[#00B8B0]" />
+            <LuFileSpreadsheet size={15} className="text-[#00B8B0]" />
             <span>CSV</span>
           </button>
           <button
@@ -150,14 +150,14 @@ const Designations = () => {
             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Bulk Import Designations from Excel or CSV"
           >
-            <Upload size={15} />
+            <LuUpload size={15} />
             <span>Bulk Import</span>
           </button>
           <button
             onClick={openCreateModal}
             className="flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
           >
-            <Plus size={16} /> Add Designation
+            <LuPlus size={16} /> Add Designation
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ const Designations = () => {
                   <td className="py-3.5 align-middle">
                     <div className="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white">
                       <div className="w-7 h-7 rounded-lg bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center shrink-0">
-                        <Briefcase size={14} />
+                        <LuBriefcase size={14} />
                       </div>
                       <span>{des.name}</span>
                     </div>
@@ -217,14 +217,14 @@ const Designations = () => {
                         className="p-1.5 rounded-lg text-slate-500 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition cursor-pointer"
                         title="Edit Designation"
                       >
-                        <Edit2 size={14} />
+                        <LuEdit2 size={14} />
                       </button>
                       <button
                         onClick={() => handleDelete(des)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
                         title="Delete Designation"
                       >
-                        <Trash2 size={14} />
+                        <LuTrash2 size={14} />
                       </button>
                     </div>
                   </td>
@@ -253,7 +253,7 @@ const Designations = () => {
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -342,7 +342,7 @@ const Designations = () => {
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>{toastMsg}</span>
         </div>
       )}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Clock, FileText, Settings, Bot } from 'lucide-react';
+import { LuLayoutDashboard, LuClock, LuFileText, LuSettings, LuBot } from 'react-icons/lu';
 
 const MobileBottomNav = ({ role, onOpenAIChat }) => {
   const basePath = role === 'ADMIN_HR' ? '/admin' : '/employee';
@@ -12,7 +12,7 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         to={`${basePath}/dashboard`}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
-        <LayoutDashboard size={20} />
+        <LuLayoutDashboard size={20} />
         <span>Home</span>
       </NavLink>
 
@@ -21,7 +21,7 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         to={`${basePath}/attendance`}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
-        <Clock size={20} />
+        <LuClock size={20} />
         <span>Punch-In</span>
       </NavLink>
 
@@ -32,7 +32,7 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         onClick={onOpenAIChat}
         title="Ask Smart Attendance AI"
       >
-        <Bot size={22} color="#ffffff" />
+        <LuBot size={22} color="#ffffff" />
       </button>
 
       {/* 4. Logs */}
@@ -40,7 +40,7 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         to={`${basePath}/attendance`}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
-        <FileText size={20} />
+        <LuFileText size={20} />
         <span>Logs</span>
       </NavLink>
 
@@ -49,7 +49,7 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         to={role === 'ADMIN_HR' ? '/admin/settings' : '/employee/profile'}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
-        <Settings size={20} />
+        <LuSettings size={20} />
         <span>Settings</span>
       </NavLink>
     </nav>

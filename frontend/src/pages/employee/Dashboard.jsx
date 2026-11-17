@@ -1,23 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Calendar,
-  Clock,
-  LogIn,
-  LogOut,
-  Coffee,
-  CheckCircle2,
-  AlertCircle,
-  MapPin,
-  QrCode,
-  Radio,
-  Delete,
-  Check,
-  Building,
-  UserCheck,
-  Megaphone,
-  ArrowRight,
-} from 'lucide-react';
+import { LuCalendar, LuClock, LuLogIn, LuLogOut, LuCoffee, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuMapPin, LuQrCode, LuRadio, LuDelete, LuCheck, LuBuilding, LuUserCheck, LuMegaphone, LuArrowRight } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import {
   getEmployeeDashboard,
@@ -272,7 +255,7 @@ const Dashboard = () => {
         <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#00B8B0]/15 to-[#19D8E5]/10 border border-[#00B8B0]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs animate-slide-down">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-xl bg-[#00B8B0] text-white shrink-0 shadow-sm shadow-[#00B8B0]/30 mt-0.5 sm:mt-0">
-              <Megaphone size={18} />
+              <LuMegaphone size={18} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -299,7 +282,7 @@ const Dashboard = () => {
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#061B2C] text-[#00B8B0] hover:bg-[#00B8B0] hover:text-white text-xs font-extrabold border border-[#00B8B0]/30 transition shadow-xs shrink-0 cursor-pointer"
           >
             <span>View All Notices</span>
-            <ArrowRight size={13} />
+            <LuArrowRight size={13} />
           </button>
         </div>
       )}
@@ -313,7 +296,7 @@ const Dashboard = () => {
               : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
           }`}
         >
-          {feedbackMsg.isError ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+          {feedbackMsg.isError ? <LuAlertCircle size={18} /> : <LuCheckCircle2 size={18} />}
           <span>{feedbackMsg.text}</span>
         </div>
       )}
@@ -331,7 +314,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center shrink-0">
-            <Clock size={24} />
+            <LuClock size={24} />
           </div>
         </div>
 
@@ -346,7 +329,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center shrink-0">
-            <CheckCircle2 size={24} />
+            <LuCheckCircle2 size={24} />
           </div>
         </div>
 
@@ -361,7 +344,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#F59E0B]/15 text-[#F59E0B] flex items-center justify-center shrink-0">
-            <Coffee size={24} />
+            <LuCoffee size={24} />
           </div>
         </div>
 
@@ -376,7 +359,7 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-[#EF4444]/15 text-[#EF4444] flex items-center justify-center shrink-0">
-            <AlertCircle size={24} />
+            <LuAlertCircle size={24} />
           </div>
         </div>
       </div>
@@ -393,7 +376,7 @@ const Dashboard = () => {
             {/* Circular Ready to punch indicator */}
             <div className="flex flex-col items-center justify-center my-6 text-center">
               <div className="w-14 h-14 rounded-2xl bg-[#00B8B0]/15 text-[#00B8B0] border border-[#00B8B0]/30 flex items-center justify-center mb-3 shadow-xs">
-                <Check size={28} className="stroke-[2.5]" />
+                <LuCheck size={28} className="stroke-[2.5]" />
               </div>
               <h3 className="text-lg font-extrabold text-[#082B40] dark:text-white tracking-tight">
                 Ready to punch
@@ -448,7 +431,7 @@ const Dashboard = () => {
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#00B8B0] dark:text-[#19D8E5] font-bold flex items-center gap-1 text-[11px]"
                   title="GPS Geofence Punch"
                 >
-                  <MapPin size={13} /> GPS
+                  <LuMapPin size={13} /> GPS
                 </button>
                 <button
                   type="button"
@@ -456,7 +439,7 @@ const Dashboard = () => {
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#10B981] font-bold flex items-center gap-1 text-[11px]"
                   title="Scan QR Code"
                 >
-                  <QrCode size={13} /> QR
+                  <LuQrCode size={13} /> QR
                 </button>
                 <button
                   type="button"
@@ -464,7 +447,7 @@ const Dashboard = () => {
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#8B5CF6] font-bold flex items-center gap-1 text-[11px]"
                   title="RFID Card Tap"
                 >
-                  <Radio size={13} /> RFID
+                  <LuRadio size={13} /> RFID
                 </button>
                 <button
                   type="button"
@@ -472,7 +455,7 @@ const Dashboard = () => {
                   className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0B3047] text-[#2563EB] font-bold flex items-center gap-1 text-[11px]"
                   title="Open PIN Terminal"
                 >
-                  <Clock size={13} /> PIN Pad
+                  <LuClock size={13} /> PIN Pad
                 </button>
               </div>
             </div>
@@ -569,7 +552,7 @@ const Dashboard = () => {
           >
             {/* Animated Checkmark Badge */}
             <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-500 flex items-center justify-center mx-auto mb-4 animate-checkmark">
-              <Check size={40} className="text-emerald-500 stroke-[3]" />
+              <LuCheck size={40} className="text-emerald-500 stroke-[3]" />
             </div>
 
             <h3 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">

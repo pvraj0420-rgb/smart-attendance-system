@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Timer, Clock, Plus, Users, X, Edit2, Trash2, Download, CheckCircle2, FileSpreadsheet, Upload } from 'lucide-react';
+import { LuTimer, LuClock, LuPlus, LuUsers, LuX, LuPen as LuEdit2, LuTrash2, LuDownload, LuCircleCheck as LuCheckCircle2, LuFileSpreadsheet, LuUpload } from 'react-icons/lu';
 import {
   getShifts,
   createShift,
@@ -175,7 +175,7 @@ const Shifts = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export shifts to Excel (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500" />
             <span>Excel</span>
           </button>
           <button
@@ -183,7 +183,7 @@ const Shifts = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export shifts to CSV"
           >
-            <FileSpreadsheet size={15} className="text-[#00B8B0]" />
+            <LuFileSpreadsheet size={15} className="text-[#00B8B0]" />
             <span>CSV</span>
           </button>
           <button
@@ -191,14 +191,14 @@ const Shifts = () => {
             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Bulk Import Shifts from Excel or CSV"
           >
-            <Upload size={15} />
+            <LuUpload size={15} />
             <span>Bulk Import</span>
           </button>
           <button
             onClick={openCreateModal}
             className="flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
           >
-            <Plus size={16} /> Create Shift
+            <LuPlus size={16} /> Create Shift
           </button>
         </div>
       </div>
@@ -216,7 +216,7 @@ const Shifts = () => {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center font-bold">
-                    <Timer size={20} />
+                    <LuTimer size={20} />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
@@ -266,7 +266,7 @@ const Shifts = () => {
 
             <div className="pt-3 border-t border-slate-100 dark:border-[#24566B]/60 flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
-                <Users size={14} className="text-[#00B8B0]" />
+                <LuUsers size={14} className="text-[#00B8B0]" />
                 <span>{s.employee_count ?? s.assigned_employees ?? 0} Employees Assigned</span>
               </div>
               <div className="flex items-center gap-1">
@@ -275,7 +275,7 @@ const Shifts = () => {
                   className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-[#00B8B0] hover:bg-[#00B8B0]/10 rounded-lg transition"
                   title="Edit Shift"
                 >
-                  <Edit2 size={13} />
+                  <LuEdit2 size={13} />
                   <span>Edit</span>
                 </button>
                 <button
@@ -283,7 +283,7 @@ const Shifts = () => {
                   className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
                   title="Permanently Delete Shift"
                 >
-                  <Trash2 size={14} />
+                  <LuTrash2 size={14} />
                 </button>
               </div>
             </div>
@@ -315,7 +315,7 @@ const Shifts = () => {
                 }}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -522,7 +522,7 @@ const Shifts = () => {
       {/* Toast Feedback */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <LuCheckCircle2 size={16} className="text-emerald-500 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

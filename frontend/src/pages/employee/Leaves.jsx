@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Plus,
-  X,
-  Calendar as CalendarIcon,
-  Sparkles,
-  Info,
-  ChevronLeft,
-  ChevronRight,
-  CheckCircle2,
-  AlertCircle,
-  Trash2,
-  Download,
-} from 'lucide-react';
+import { LuPlus, LuX, LuCalendar as CalendarIcon, LuSparkles, LuInfo, LuChevronLeft, LuChevronRight, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuTrash2, LuDownload } from 'react-icons/lu';
 import {
   getMyLeaves,
   applyLeave,
@@ -213,14 +201,14 @@ const Leaves = () => {
             onClick={exportMyLeavesCSV}
             className="flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
           >
-            <Download size={16} className="text-emerald-500" />
+            <LuDownload size={16} className="text-emerald-500" />
             <span>Export CSV</span>
           </button>
           <button
             onClick={() => setModalOpen(true)}
             className="self-start sm:self-auto flex items-center gap-2 px-4 py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95"
           >
-            <Plus size={16} /> Apply for Leave
+            <LuPlus size={16} /> Apply for Leave
           </button>
         </div>
       </div>
@@ -277,13 +265,13 @@ const Leaves = () => {
                 onClick={prevMonth}
                 className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#061B2C] text-slate-600 dark:text-[#A9C4D5]"
               >
-                <ChevronLeft size={16} />
+                <LuChevronLeft size={16} />
               </button>
               <button
                 onClick={nextMonth}
                 className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#061B2C] text-slate-600 dark:text-[#A9C4D5]"
               >
-                <ChevronRight size={16} />
+                <LuChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -393,7 +381,7 @@ const Leaves = () => {
         <div className="app-card p-5 space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#24566B]/50">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Sparkles size={16} className="text-[#00B8B0]" />
+              <LuSparkles size={16} className="text-[#00B8B0]" />
               Upcoming Holidays
             </h2>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00B8B0]/15 text-[#00B8B0] dark:text-[#19D8E5]">
@@ -488,7 +476,7 @@ const Leaves = () => {
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                         title="Cancel Pending Application"
                       >
-                        <Trash2 size={14} />
+                        <LuTrash2 size={14} />
                       </button>
                     ) : (
                       <span className="text-slate-400 text-[11px]">--</span>
@@ -519,7 +507,7 @@ const Leaves = () => {
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -578,7 +566,7 @@ const Leaves = () => {
               {/* Automatic Holiday Notification Banner */}
               {detectedHolidaysInSelection.length > 0 && (
                 <div className="p-3 rounded-xl bg-[#00B8B0]/10 border border-[#00B8B0]/30 text-[11px] text-[#061B2C] dark:text-[#19D8E5] flex items-start gap-2">
-                  <Info size={16} className="text-[#00B8B0] shrink-0 mt-0.5" />
+                  <LuInfo size={16} className="text-[#00B8B0] shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold">Automatic Holiday Detection:</span>
                     <ul className="list-disc list-inside mt-1 space-y-0.5">
@@ -647,7 +635,7 @@ const Leaves = () => {
       {/* Toast Feedback */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 border border-slate-700 dark:border-slate-200 text-xs font-semibold animate-fade-in">
-          <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+          <LuCheckCircle2 size={16} className="text-emerald-500 shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}

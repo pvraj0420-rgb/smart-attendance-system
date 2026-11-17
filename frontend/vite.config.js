@@ -21,7 +21,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-charts': ['recharts'],
           'vendor-export': ['jspdf', 'jspdf-autotable', 'xlsx'],
-          'vendor-icons': ['lucide-react']
+          'vendor-icons': ['react-icons']
         }
       }
     }

@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Search,
-  Users,
-  Building2,
-  GitBranch,
-  Calendar,
-  DollarSign,
-  Clock,
-  X,
-  ArrowRight,
-} from 'lucide-react';
+import { LuSearch, LuUsers, LuBuilding2, LuGitBranch, LuCalendar, LuDollarSign, LuClock, LuX, LuArrowRight } from 'react-icons/lu';
 import { getEmployees, getDepartments, getBranches } from '../services/admin/adminService';
 
 const GlobalSearchModal = ({ isOpen, onClose }) => {
@@ -85,19 +75,19 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
     {
       title: 'Live Attendance Monitor',
       path: '/admin/attendance',
-      icon: Clock,
+      icon: LuClock,
       desc: 'Real-time punches & QR generator',
     },
     {
       title: 'Leave Approvals Queue',
       path: '/admin/leaves',
-      icon: Calendar,
+      icon: LuCalendar,
       desc: 'Review staff time-off requests',
     },
     {
       title: 'Monthly Payroll Engine',
       path: '/admin/payroll',
-      icon: DollarSign,
+      icon: LuDollarSign,
       desc: 'Generate salaries & payslips',
     },
   ];
@@ -118,7 +108,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
       >
         {/* Search Input Header */}
         <div className="flex items-center px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
-          <Search size={20} className="text-blue-600 dark:text-blue-400 shrink-0 mr-3" />
+          <LuSearch size={20} className="text-blue-600 dark:text-blue-400 shrink-0 mr-3" />
           <input
             type="text"
             autoFocus
@@ -131,7 +121,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg ml-2"
           >
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 
@@ -172,7 +162,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
           {filteredEmployees.length > 0 && (
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-2 flex items-center gap-1.5">
-                <Users size={12} />
+                <LuUsers size={12} />
                 <span>Employees ({filteredEmployees.length})</span>
               </div>
               <div className="space-y-1">
@@ -200,7 +190,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                         </div>
                       </div>
                     </div>
-                    <ArrowRight size={14} className="text-slate-400" />
+                    <LuArrowRight size={14} className="text-slate-400" />
                   </div>
                 ))}
               </div>
@@ -211,7 +201,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
           {filteredDepartments.length > 0 && (
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-2 flex items-center gap-1.5">
-                <Building2 size={12} />
+                <LuBuilding2 size={12} />
                 <span>Departments ({filteredDepartments.length})</span>
               </div>
               <div className="space-y-1">
@@ -222,7 +212,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                     className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
                   >
                     <div className="flex items-center gap-2">
-                      <Building2 size={15} className="text-blue-600 dark:text-blue-400" />
+                      <LuBuilding2 size={15} className="text-blue-600 dark:text-blue-400" />
                       <span className="font-bold text-slate-900 dark:text-white">{dept.name}</span>
                       <span className="text-[10px] text-slate-400">({dept.code})</span>
                     </div>
@@ -239,7 +229,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
           {filteredBranches.length > 0 && (
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-2 flex items-center gap-1.5">
-                <GitBranch size={12} />
+                <LuGitBranch size={12} />
                 <span>Office Branches ({filteredBranches.length})</span>
               </div>
               <div className="space-y-1">
@@ -250,7 +240,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
                     className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
                   >
                     <div className="flex items-center gap-2">
-                      <GitBranch size={15} className="text-emerald-600 dark:text-emerald-400" />
+                      <LuGitBranch size={15} className="text-emerald-600 dark:text-emerald-400" />
                       <span className="font-bold text-slate-900 dark:text-white">{b.name}</span>
                       <span className="text-[10px] text-slate-500">{b.city}</span>
                     </div>

@@ -1,26 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import {
-  Bell,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  Megaphone,
-  User,
-  Clock,
-  Filter,
-  Search,
-  Check,
-  Calendar,
-  AlertTriangle,
-  X,
-  ShieldCheck,
-  Users,
-  Trash2,
-  Download,
-  Eye,
-  UserCheck,
-  UserX,
-} from 'lucide-react';
+import { LuBell, LuSend, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuMegaphone, LuUser, LuClock, LuFilter, LuSearch, LuCheck, LuCalendar, LuTriangleAlert as LuAlertTriangle, LuX, LuShieldCheck, LuUsers, LuTrash2, LuDownload, LuEye, LuUserCheck, LuUserX } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import {
   getNotifications,
@@ -324,14 +303,14 @@ const Notifications = () => {
           onClick={exportNotificationsCSV}
           className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2.5 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs"
         >
-          <Download size={16} className="text-emerald-500" />
+          <LuDownload size={16} className="text-emerald-500" />
           <span>Export Notices</span>
         </button>
       </div>
 
       {feedback && (
         <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>{feedback}</span>
         </div>
       )}
@@ -341,7 +320,7 @@ const Notifications = () => {
         <div className="lg:col-span-5 app-card p-5 shadow-sm space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-[#24566B]">
             <div className="w-8 h-8 rounded-xl bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center font-bold">
-              <Send size={15} />
+              <LuSend size={15} />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -383,7 +362,7 @@ const Notifications = () => {
               {recipientSummary && targetType !== 'SPECIFIC_EMPLOYEE' && (
                 <div className="mt-2 p-2.5 rounded-xl bg-slate-100 dark:bg-[#082B40]/80 border border-slate-200 dark:border-[#24566B] flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                    <Users size={14} className="text-[#00B8B0] shrink-0" />
+                    <LuUsers size={14} className="text-[#00B8B0] shrink-0" />
                     <span>
                       {targetType === 'ALL_EMPLOYEES' && (
                         <>
@@ -465,7 +444,7 @@ const Notifications = () => {
                 {verifiedEmployee && (
                   <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <ShieldCheck
+                      <LuShieldCheck
                         size={18}
                         className="text-emerald-600 dark:text-emerald-400 shrink-0"
                       />
@@ -492,7 +471,7 @@ const Notifications = () => {
 
                 {empError && (
                   <div className="text-[11px] text-rose-500 font-semibold flex items-center gap-1">
-                    <AlertCircle size={13} />
+                    <LuAlertCircle size={13} />
                     <span>{empError}</span>
                   </div>
                 )}
@@ -571,7 +550,7 @@ const Notifications = () => {
               disabled={sending || (targetType === 'SPECIFIC_EMPLOYEE' && !verifiedEmployee)}
               className="w-full py-2.5 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
-              <Send size={14} />
+              <LuSend size={14} />
               <span>{sending ? 'Dispatching Notice...' : 'Send Notification'}</span>
             </button>
           </form>
@@ -593,7 +572,7 @@ const Notifications = () => {
               onClick={handleMarkAllRead}
               className="text-xs font-bold text-[#00B8B0] hover:underline flex items-center gap-1 cursor-pointer"
             >
-              <Check size={14} />
+              <LuCheck size={14} />
               <span>Mark all as read</span>
             </button>
           </div>
@@ -624,7 +603,7 @@ const Notifications = () => {
             </div>
 
             <div className="relative w-full sm:w-48">
-              <Search size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
+              <LuSearch size={13} className="absolute left-2.5 top-2.5 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search notices..."
@@ -669,13 +648,13 @@ const Notifications = () => {
                     }`}
                   >
                     {n.category === 'HOLIDAY' ? (
-                      <Calendar size={18} />
+                      <LuCalendar size={18} />
                     ) : n.category === 'URGENT' ? (
-                      <AlertTriangle size={18} />
+                      <LuAlertTriangle size={18} />
                     ) : n.category === 'ANNOUNCEMENT' ? (
-                      <Megaphone size={18} />
+                      <LuMegaphone size={18} />
                     ) : (
-                      <Bell size={18} />
+                      <LuBell size={18} />
                     )}
                   </div>
 
@@ -744,7 +723,7 @@ const Notifications = () => {
                           }}
                           className="flex items-center gap-1 text-[#00B8B0] hover:underline font-bold cursor-pointer"
                         >
-                          <Eye size={12} />
+                          <LuEye size={12} />
                           <span>Recipients ({n.delivery_stats?.total || 1})</span>
                         </button>
 
@@ -761,7 +740,7 @@ const Notifications = () => {
                           className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                           title="Delete notice"
                         >
-                          <Trash2 size={13} />
+                          <LuTrash2 size={13} />
                         </button>
                       </div>
                     </div>
@@ -797,7 +776,7 @@ const Notifications = () => {
                 onClick={closeModal}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -858,11 +837,11 @@ const Notifications = () => {
               <div className="space-y-3 pt-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <h4 className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Users size={14} className="text-[#00B8B0]" />
+                    <LuUsers size={14} className="text-[#00B8B0]" />
                     <span>Recipient Delivery Breakdown (Who Got This Notice)</span>
                   </h4>
                   <div className="relative w-full sm:w-56">
-                    <Search size={12} className="absolute left-2.5 top-2.5 text-slate-400" />
+                    <LuSearch size={12} className="absolute left-2.5 top-2.5 text-slate-400" />
                     <input
                       type="text"
                       placeholder="Filter recipients by name, code..."
@@ -944,7 +923,7 @@ const Notifications = () => {
                             </td>
                             <td className="py-2 px-3">
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                                <CheckCircle2 size={12} />
+                                <LuCheckCircle2 size={12} />
                                 <span>Delivered</span>
                               </span>
                             </td>
@@ -974,7 +953,7 @@ const Notifications = () => {
                 onClick={() => handleDeleteNotification(selectedNotif.id)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-xl text-xs font-bold transition cursor-pointer"
               >
-                <Trash2 size={14} />
+                <LuTrash2 size={14} />
                 <span>Delete Notice & All Copies</span>
               </button>
               <button

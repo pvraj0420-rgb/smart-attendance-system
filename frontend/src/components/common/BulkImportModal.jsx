@@ -1,14 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  UploadCloud,
-  FileSpreadsheet,
-  Download,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  FileText,
-  Table,
-} from 'lucide-react';
+import { LuCloudUpload as LuUploadCloud, LuFileSpreadsheet, LuDownload, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuX, LuFileText, LuTable } from 'react-icons/lu';
 import { parseSpreadsheetFile, downloadTemplate } from '../../utils/excelHelper';
 
 /**
@@ -140,7 +131,7 @@ const BulkImportModal = ({
         <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-              <FileSpreadsheet size={18} />
+              <LuFileSpreadsheet size={18} />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h3>
@@ -151,7 +142,7 @@ const BulkImportModal = ({
             onClick={onClose}
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
           >
-            <X size={18} />
+            <LuX size={18} />
           </button>
         </div>
 
@@ -166,7 +157,7 @@ const BulkImportModal = ({
               onClick={() => downloadTemplate(columns, sampleData, baseFileName, 'xlsx')}
               className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg text-[11px] font-bold hover:bg-emerald-100 transition cursor-pointer"
             >
-              <Download size={12} />
+              <LuDownload size={12} />
               <span>Excel (.xlsx)</span>
             </button>
             <button
@@ -174,7 +165,7 @@ const BulkImportModal = ({
               onClick={() => downloadTemplate(columns, sampleData, baseFileName, 'csv')}
               className="flex items-center gap-1.5 px-2.5 py-1.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-[11px] font-bold hover:bg-blue-100 transition cursor-pointer"
             >
-              <Download size={12} />
+              <LuDownload size={12} />
               <span>CSV (.csv)</span>
             </button>
           </div>
@@ -191,7 +182,7 @@ const BulkImportModal = ({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
-            <UploadCloud size={13} />
+            <LuUploadCloud size={13} />
             <span>Upload File (Excel / CSV)</span>
           </button>
           <button
@@ -203,7 +194,7 @@ const BulkImportModal = ({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
             }`}
           >
-            <FileText size={13} />
+            <LuFileText size={13} />
             <span>Paste Raw CSV</span>
           </button>
         </div>
@@ -229,7 +220,7 @@ const BulkImportModal = ({
                 className="hidden"
               />
               <div className="w-12 h-12 rounded-2xl bg-[#00B8B0]/10 text-[#00B8B0] flex items-center justify-center mb-2">
-                <UploadCloud size={24} />
+                <LuUploadCloud size={24} />
               </div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 {file ? file.name : 'Click to select or drag and drop Excel / CSV file'}
@@ -241,7 +232,7 @@ const BulkImportModal = ({
               {file && (
                 <div className="mt-3 flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                    <CheckCircle2 size={13} />
+                    <LuCheckCircle2 size={13} />
                     <span>{(file.size / 1024).toFixed(1)} KB • {parsedData?.rowCount || 0} rows parsed</span>
                   </span>
                   <button
@@ -274,7 +265,7 @@ const BulkImportModal = ({
 
           {parseError && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle size={15} className="shrink-0" />
+              <LuAlertCircle size={15} className="shrink-0" />
               <span>{parseError}</span>
             </div>
           )}
@@ -284,7 +275,7 @@ const BulkImportModal = ({
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Table size={13} className="text-[#00B8B0]" />
+                  <LuTable size={13} className="text-[#00B8B0]" />
                   <span>Preview Data ({parsedData.rowCount} rows ready)</span>
                 </span>
                 <span className="text-[10px] text-slate-400">
@@ -335,7 +326,7 @@ const BulkImportModal = ({
               disabled={loading || !parsedData || parsedData.rows.length === 0}
               className="px-4 py-2 text-xs font-bold bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl shadow-md transition flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <UploadCloud size={15} />
+              <LuUploadCloud size={15} />
               <span>{loading ? 'Importing Data...' : `Confirm & Import (${parsedData?.rowCount || 0})`}</span>
             </button>
           </div>

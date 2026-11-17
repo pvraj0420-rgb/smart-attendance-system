@@ -1,27 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Building2,
-  Plus,
-  Users,
-  Search,
-  X,
-  Edit2,
-  Trash2,
-  FileSpreadsheet,
-  CheckCircle2,
-  UserPlus,
-  UserMinus,
-  Mail,
-  Phone,
-  Briefcase,
-  MapPin,
-  Clock,
-  ArrowRight,
-  Shield,
-  AlertCircle,
-  RefreshCw,
-  Upload,
-} from 'lucide-react';
+import { LuBuilding2, LuPlus, LuUsers, LuSearch, LuX, LuPen as LuEdit2, LuTrash2, LuFileSpreadsheet, LuCircleCheck as LuCheckCircle2, LuUserPlus, LuUserMinus, LuMail, LuPhone, LuBriefcase, LuMapPin, LuClock, LuArrowRight, LuShield, LuCircleAlert as LuAlertCircle, LuRefreshCw, LuUpload } from 'react-icons/lu';
 import {
   getDepartments,
   createDepartment,
@@ -394,7 +372,7 @@ const Departments = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-emerald-500 text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export all departments as Excel (.xlsx)"
           >
-            <FileSpreadsheet size={15} className="text-emerald-500" />
+            <LuFileSpreadsheet size={15} className="text-emerald-500" />
             <span>Excel</span>
           </button>
           <button
@@ -402,7 +380,7 @@ const Departments = () => {
             className="flex items-center gap-1.5 px-3 py-2 app-card hover:border-[#00B8B0] text-slate-700 dark:text-[#F8FAFC] rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Export all departments as CSV"
           >
-            <FileSpreadsheet size={15} className="text-[#00B8B0]" />
+            <LuFileSpreadsheet size={15} className="text-[#00B8B0]" />
             <span>CSV</span>
           </button>
           <button
@@ -410,14 +388,14 @@ const Departments = () => {
             className="flex items-center gap-1.5 px-3 py-2 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
             title="Bulk Import Departments from Excel or CSV"
           >
-            <Upload size={15} />
+            <LuUpload size={15} />
             <span>Bulk Import</span>
           </button>
           <button
             onClick={openCreateModal}
             className="flex items-center gap-2 px-4 py-2 bg-[#00B8B0] hover:bg-[#009E97] text-white rounded-xl text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition-all active:scale-95 cursor-pointer"
           >
-            <Plus size={16} /> Add Department
+            <LuPlus size={16} /> Add Department
           </button>
         </div>
       </div>
@@ -426,7 +404,7 @@ const Departments = () => {
       <div className="app-card p-4">
         <div className="relative w-full sm:w-80">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-[#6A8EAA]">
-            <Search size={14} />
+            <LuSearch size={14} />
           </div>
           <input
             type="text"
@@ -449,7 +427,7 @@ const Departments = () => {
               <div className="flex items-center justify-between mb-3.5">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center font-bold shadow-xs">
-                    <Building2 size={22} />
+                    <LuBuilding2 size={22} />
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight">
@@ -479,9 +457,9 @@ const Departments = () => {
                 className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#00B8B0]/15 hover:bg-[#00B8B0] text-[#00B8B0] hover:text-white font-extrabold transition-all duration-200 cursor-pointer shadow-xs active:scale-95 group"
                 title={`Inspect all staff assigned to ${dept.name}`}
               >
-                <Users size={14} className="group-hover:scale-110 transition-transform" />
+                <LuUsers size={14} className="group-hover:scale-110 transition-transform" />
                 <span>View Staff ({dept.employee_count || 0})</span>
-                <ArrowRight size={12} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
+                <LuArrowRight size={12} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
               </button>
 
               <div className="flex items-center gap-1.5">
@@ -490,14 +468,14 @@ const Departments = () => {
                   className="p-2 rounded-xl text-slate-500 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition cursor-pointer"
                   title="Edit Department Details"
                 >
-                  <Edit2 size={15} />
+                  <LuEdit2 size={15} />
                 </button>
                 <button
                   onClick={() => handleDelete(dept)}
                   className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
                   title="Delete Department"
                 >
-                  <Trash2 size={15} />
+                  <LuTrash2 size={15} />
                 </button>
               </div>
             </div>
@@ -521,7 +499,7 @@ const Departments = () => {
             <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#24566B]/50 flex items-center justify-between bg-slate-50/50 dark:bg-[#061B2C]/50 flex-wrap gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center font-bold">
-                  <Building2 size={20} />
+                  <LuBuilding2 size={20} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -545,7 +523,7 @@ const Departments = () => {
                   className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-700 dark:text-slate-200 hover:border-emerald-500 text-xs font-bold transition cursor-pointer"
                   title="Export staff roster to Excel (.xlsx)"
                 >
-                  <FileSpreadsheet size={14} className="text-emerald-500" />
+                  <LuFileSpreadsheet size={14} className="text-emerald-500" />
                   <span className="hidden sm:inline">Excel</span>
                 </button>
                 <button
@@ -553,21 +531,21 @@ const Departments = () => {
                   className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#24566B] text-slate-700 dark:text-slate-200 hover:border-[#00B8B0] text-xs font-bold transition cursor-pointer"
                   title="Export staff roster to CSV"
                 >
-                  <FileSpreadsheet size={14} className="text-[#00B8B0]" />
+                  <LuFileSpreadsheet size={14} className="text-[#00B8B0]" />
                   <span className="hidden sm:inline">CSV</span>
                 </button>
                 <button
                   onClick={handleOpenAssignModal}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00B8B0] hover:bg-[#009E97] text-white text-xs font-bold shadow-md shadow-[#00B8B0]/20 transition active:scale-95 cursor-pointer"
                 >
-                  <UserPlus size={14} />
+                  <LuUserPlus size={14} />
                   <span>Assign Staff</span>
                 </button>
                 <button
                   onClick={() => setViewStaffDept(null)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition cursor-pointer"
                 >
-                  <X size={20} />
+                  <LuX size={20} />
                 </button>
               </div>
             </div>
@@ -576,7 +554,7 @@ const Departments = () => {
             <div className="p-4 border-b border-slate-100 dark:border-[#24566B]/40 bg-white dark:bg-[#041320]">
               <div className="relative w-full sm:w-80">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-[#6A8EAA]">
-                  <Search size={14} />
+                  <LuSearch size={14} />
                 </div>
                 <input
                   type="text"
@@ -592,12 +570,12 @@ const Departments = () => {
             <div className="p-4 sm:p-5 overflow-y-auto max-h-[60vh] space-y-3">
               {staffLoading ? (
                 <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
-                  <RefreshCw size={24} className="animate-spin text-[#00B8B0]" />
+                  <LuRefreshCw size={24} className="animate-spin text-[#00B8B0]" />
                   <p className="text-xs font-semibold">Loading department personnel...</p>
                 </div>
               ) : filteredStaff.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 dark:text-[#6A8EAA] space-y-3">
-                  <Users size={36} className="mx-auto text-slate-300 dark:text-slate-600" />
+                  <LuUsers size={36} className="mx-auto text-slate-300 dark:text-slate-600" />
                   <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
                     {staffSearch ? 'No matching staff members found.' : 'No staff currently assigned to this department.'}
                   </p>
@@ -606,7 +584,7 @@ const Departments = () => {
                       onClick={handleOpenAssignModal}
                       className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#00B8B0] text-white text-xs font-bold hover:bg-[#009E97] transition shadow cursor-pointer"
                     >
-                      <UserPlus size={14} />
+                      <LuUserPlus size={14} />
                       <span>Assign Staff Member</span>
                     </button>
                   )}
@@ -665,12 +643,12 @@ const Departments = () => {
                           <td className="py-3 hidden md:table-cell text-slate-500 dark:text-[#A9C4D5]">
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-1 text-[11px]">
-                                <Mail size={11} className="text-slate-400" />
+                                <LuMail size={11} className="text-slate-400" />
                                 <span>{emp.email}</span>
                               </div>
                               {emp.phone && (
                                 <div className="flex items-center gap-1 text-[11px]">
-                                  <Phone size={11} className="text-slate-400" />
+                                  <LuPhone size={11} className="text-slate-400" />
                                   <span>{emp.phone}</span>
                                 </div>
                               )}
@@ -681,11 +659,11 @@ const Departments = () => {
                           <td className="py-3 hidden sm:table-cell text-slate-500 dark:text-[#A9C4D5]">
                             <div className="space-y-0.5 text-[11px]">
                               <div className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-                                <MapPin size={11} className="text-[#00B8B0]" />
+                                <LuMapPin size={11} className="text-[#00B8B0]" />
                                 <span>{emp.branch || 'Main HQ'}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <Clock size={11} className="text-slate-400" />
+                                <LuClock size={11} className="text-slate-400" />
                                 <span>{emp.shift || 'General Shift'}</span>
                               </div>
                             </div>
@@ -712,14 +690,14 @@ const Departments = () => {
                                 className="p-1.5 rounded-lg text-slate-500 hover:text-[#00B8B0] hover:bg-[#00B8B0]/10 transition cursor-pointer"
                                 title="Edit Staff Details"
                               >
-                                <Edit2 size={14} />
+                                <LuEdit2 size={14} />
                               </button>
                               <button
                                 onClick={() => handleRemoveStaff(emp)}
                                 className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition cursor-pointer"
                                 title={`Remove ${emp.name} from ${viewStaffDept.name}`}
                               >
-                                <UserMinus size={14} />
+                                <LuUserMinus size={14} />
                               </button>
                             </div>
                           </td>
@@ -763,7 +741,7 @@ const Departments = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]/50">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center">
-                  <UserPlus size={16} />
+                  <LuUserPlus size={16} />
                 </div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   Assign Staff to {viewStaffDept?.name}
@@ -773,7 +751,7 @@ const Departments = () => {
                 onClick={() => setAssignModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition cursor-pointer"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -814,7 +792,7 @@ const Departments = () => {
                   disabled={assignLoading || !selectedEmpToAssign}
                   className="px-4 py-1.5 text-xs font-bold bg-[#00B8B0] hover:bg-[#009E97] disabled:opacity-50 text-white rounded-xl shadow-md shadow-[#00B8B0]/20 transition cursor-pointer flex items-center gap-1.5"
                 >
-                  {assignLoading ? <RefreshCw size={14} className="animate-spin" /> : <UserPlus size={14} />}
+                  {assignLoading ? <LuRefreshCw size={14} className="animate-spin" /> : <LuUserPlus size={14} />}
                   <span>Assign Staff Member</span>
                 </button>
               </div>
@@ -838,7 +816,7 @@ const Departments = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#24566B]/50">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#00B8B0]/15 text-[#00B8B0] flex items-center justify-center">
-                  <Edit2 size={16} />
+                  <LuEdit2 size={16} />
                 </div>
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   Edit Staff: {editingStaff.name} ({editingStaff.employee_code || `EMP-${editingStaff.id}`})
@@ -848,7 +826,7 @@ const Departments = () => {
                 onClick={() => setEditingStaff(null)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition cursor-pointer"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -1032,7 +1010,7 @@ const Departments = () => {
                 onClick={() => setModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-[#19D8E5] transition cursor-pointer"
               >
-                <X size={18} />
+                <LuX size={18} />
               </button>
             </div>
 
@@ -1116,7 +1094,7 @@ const Departments = () => {
       {/* Floating Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#00B8B0] text-white shadow-xl text-xs font-bold border border-teal-400 animate-slide-up">
-          <CheckCircle2 size={16} />
+          <LuCheckCircle2 size={16} />
           <span>{toastMsg}</span>
         </div>
       )}
