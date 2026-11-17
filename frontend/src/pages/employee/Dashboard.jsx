@@ -155,7 +155,7 @@ const Dashboard = () => {
       });
       setSuccessModal({
         open: true,
-        title: 'Punch In Successful!',
+        title: res?.message || 'Punch In Successful!',
         time: formattedTime,
       });
       fetchDashboard();
@@ -600,6 +600,8 @@ const Dashboard = () => {
           latitude: emp.branch_latitude,
           longitude: emp.branch_longitude,
           geofence_radius: emp.geofence_radius,
+          attendance_policy: emp.attendance_policy,
+          remote_allowed: emp.remote_allowed,
         }}
         onPunchSuccess={handleModalPunchSuccess}
       />

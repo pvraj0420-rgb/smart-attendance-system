@@ -49,6 +49,8 @@ const getAllEmployees = async (req, res, next) => {
       avatar: emp.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.first_name + ' ' + emp.last_name)}&background=2563eb&color=fff`,
       rfid_card_number: emp.rfid_card_number,
       attendance_pin: emp.attendance_pin || '1234',
+      attendance_policy: emp.attendance_policy || 'OFFICE',
+      remote_allowed: Boolean(emp.remote_allowed),
       status: emp.status
     }));
 
@@ -135,6 +137,8 @@ const createEmployee = async (req, res, next) => {
       photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(first_name + ' ' + last_name)}&background=2563eb&color=fff`,
       rfid_card_number: rfidCardNumber,
       attendance_pin: attendancePin,
+      attendance_policy: req.body.attendance_policy || 'OFFICE',
+      remote_allowed: Boolean(req.body.remote_allowed),
       status: 'ACTIVE'
     });
 

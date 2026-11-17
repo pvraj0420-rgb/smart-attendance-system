@@ -47,6 +47,12 @@ const getAllAttendance = async (req, res, next) => {
       overtime_hours: att.overtime_hours || 0,
       status: att.status,
       attendance_method: att.attendance_method || 'QR_CODE',
+      latitude: att.latitude,
+      longitude: att.longitude,
+      accuracy: att.accuracy,
+      distance_from_office: att.distance_from_office,
+      policy_applied: att.policy_applied,
+      verification_status: att.verification_status || 'VERIFIED',
       remarks: att.remarks || ''
     }));
 

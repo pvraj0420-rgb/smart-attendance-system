@@ -102,7 +102,9 @@ const getEmployeeDashboard = async (req, res, next) => {
         geofence_radius: employee.branch?.geofence_radius || 300,
         shift: employee.shift?.name ? `${employee.shift.name} (${employee.shift.start_time} - ${employee.shift.end_time})` : null,
         attendance_pin: employee.attendance_pin || null,
-        rfid_card_number: employee.rfid_card_number || null
+        rfid_card_number: employee.rfid_card_number || null,
+        attendance_policy: employee.attendance_policy || 'OFFICE',
+        remote_allowed: Boolean(employee.remote_allowed)
       },
       stats,
       todayAttendance,

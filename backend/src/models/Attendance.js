@@ -55,6 +55,22 @@ const Attendance = sequelize.define('Attendance', {
     type: DataTypes.DECIMAL(10, 7),
     allowNull: true
   },
+  accuracy: {
+    type: DataTypes.DECIMAL(8, 2),
+    allowNull: true
+  },
+  distance_from_office: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  },
+  policy_applied: {
+    type: DataTypes.STRING(50),
+    allowNull: true
+  },
+  verification_status: {
+    type: DataTypes.STRING(30),
+    defaultValue: 'VERIFIED'
+  },
   remarks: {
     type: DataTypes.TEXT,
     allowNull: true

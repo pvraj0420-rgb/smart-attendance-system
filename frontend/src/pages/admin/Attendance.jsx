@@ -411,16 +411,24 @@ const Attendance = () => {
                     {att.overtime_hours > 0 ? `+${att.overtime_hours}h` : '--'}
                   </td>
                   <td className="py-3.5 align-middle text-center">
-                    <span className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-[#061B2C] border dark:border-[#24566B]/50 text-slate-600 dark:text-slate-300">
-                      {att.attendance_method === 'GPS' ? (
+                    <span
+                      className="inline-flex items-center justify-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-[#061B2C] border dark:border-[#24566B]/50 text-slate-600 dark:text-slate-300"
+                      title={att.policy_applied ? `Policy: ${att.policy_applied} ${att.distance_from_office !== null && att.distance_from_office !== undefined ? `(${att.distance_from_office}m from office)` : ''}` : undefined}
+                    >
+                      {String(att.attendance_method).toUpperCase() === 'GPS' ? (
                         <MapPin size={11} className="text-[#00B8B0]" />
-                      ) : att.attendance_method === 'QR_CODE' ? (
+                      ) : String(att.attendance_method).toUpperCase() === 'QR_CODE' ? (
                         <QrCode size={11} className="text-emerald-500" />
                       ) : (
                         <Radio size={11} className="text-[#19D8E5]" />
                       )}
                       {att.attendance_method}
                     </span>
+                    {att.policy_applied && (
+                      <div className="text-[9px] text-[#00B8B0] font-medium mt-0.5 max-w-[130px] truncate mx-auto" title={att.policy_applied}>
+                        {att.policy_applied}
+                      </div>
+                    )}
                   </td>
                   <td className="py-3.5 align-middle text-center">
                     <span

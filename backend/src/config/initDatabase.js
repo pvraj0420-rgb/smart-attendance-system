@@ -125,6 +125,54 @@ const ensureSchemaConsistency = async () => {
 
       // Ensure any existing rows have a default PIN assigned
       await sequelize.query("UPDATE `employees` SET `attendance_pin` = '1234' WHERE `attendance_pin` IS NULL OR `attendance_pin` = '';").catch(() => null);
+
+      // Dedicated self-healing for employees.attendance_policy and remote_allowed
+      const [policyCol] = await sequelize.query("SHOW COLUMNS FROM `employees` LIKE 'attendance_policy';").catch(() => [[]]);
+      if (!policyCol || policyCol.length === 0) {
+        console.log('🔄 [Schema Self-Healing]: Adding `attendance_policy` to `employees`...');
+        await sequelize.query("ALTER TABLE `employees` ADD COLUMN `attendance_policy` VARCHAR(30) NOT NULL DEFAULT 'OFFICE';").catch(() => null);
+      }
+      const [remoteCol] = await sequelize.query("SHOW COLUMNS FROM `employees` LIKE 'remote_allowed';").catch(() => [[]]);
+      if (!remoteCol || remoteCol.length === 0) {
+        console.log('🔄 [Schema Self-Healing]: Adding `remote_allowed` to `employees`...');
+        await sequelize.query("ALTER TABLE `employees` ADD COLUMN `remote_allowed` TINYINT(1) NOT NULL DEFAULT 0;").catch(() => null);
+      }
+
+      // Dedicated self-healing for attendance table GPS fields
+      const [attAccCol] = await sequelize.query("SHOW COLUMNS FROM `attendance` LIKE 'accuracy';").catch(() => [[]]);
+      if (!attAccCol || attAccCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance` ADD COLUMN `accuracy` DECIMAL(8, 2) NULL;").catch(() => null);
+      }
+      const [attDistCol] = await sequelize.query("SHOW COLUMNS FROM `attendance` LIKE 'distance_from_office';").catch(() => [[]]);
+      if (!attDistCol || attDistCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance` ADD COLUMN `distance_from_office` INT NULL;").catch(() => null);
+      }
+      const [attPolCol] = await sequelize.query("SHOW COLUMNS FROM `attendance` LIKE 'policy_applied';").catch(() => [[]]);
+      if (!attPolCol || attPolCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance` ADD COLUMN `policy_applied` VARCHAR(50) NULL;").catch(() => null);
+      }
+      const [attVerCol] = await sequelize.query("SHOW COLUMNS FROM `attendance` LIKE 'verification_status';").catch(() => [[]]);
+      if (!attVerCol || attVerCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance` ADD COLUMN `verification_status` VARCHAR(30) DEFAULT 'VERIFIED';").catch(() => null);
+      }
+
+      // Dedicated self-healing for attendance_logs table GPS fields
+      const [logAccCol] = await sequelize.query("SHOW COLUMNS FROM `attendance_logs` LIKE 'accuracy';").catch(() => [[]]);
+      if (!logAccCol || logAccCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance_logs` ADD COLUMN `accuracy` DECIMAL(8, 2) NULL;").catch(() => null);
+      }
+      const [logDistCol] = await sequelize.query("SHOW COLUMNS FROM `attendance_logs` LIKE 'distance_from_office';").catch(() => [[]]);
+      if (!logDistCol || logDistCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance_logs` ADD COLUMN `distance_from_office` INT NULL;").catch(() => null);
+      }
+      const [logPolCol] = await sequelize.query("SHOW COLUMNS FROM `attendance_logs` LIKE 'policy_applied';").catch(() => [[]]);
+      if (!logPolCol || logPolCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance_logs` ADD COLUMN `policy_applied` VARCHAR(50) NULL;").catch(() => null);
+      }
+      const [logVerCol] = await sequelize.query("SHOW COLUMNS FROM `attendance_logs` LIKE 'verification_status';").catch(() => [[]]);
+      if (!logVerCol || logVerCol.length === 0) {
+        await sequelize.query("ALTER TABLE `attendance_logs` ADD COLUMN `verification_status` VARCHAR(30) DEFAULT 'VERIFIED';").catch(() => null);
+      }
     } catch (colErr) {
       console.warn('⚠️ [Schema Self-Healing Notice - attendance_pin]:', colErr.message);
     }

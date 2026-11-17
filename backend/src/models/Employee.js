@@ -89,6 +89,14 @@ const Employee = sequelize.define('Employee', {
     type: DataTypes.STRING(10),
     defaultValue: '1234'
   },
+  attendance_policy: {
+    type: DataTypes.STRING(30),
+    defaultValue: 'OFFICE' // 'ANYWHERE', 'OFFICE', 'HYBRID'
+  },
+  remote_allowed: {
+    type: DataTypes.BOOLEAN,
+    defaultValue: false
+  },
   status: {
     type: DataTypes.STRING(20),
     defaultValue: 'ACTIVE' // ACTIVE, INACTIVE, TERMINATED, ON_LEAVE

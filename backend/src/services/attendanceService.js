@@ -1,4 +1,4 @@
-const { Attendance, AttendanceLog, Employee, Branch, Shift, AuditLog, QRToken, RFIDCard } = require('../models');
+const { Attendance, AttendanceLog, Employee, Branch, Shift, AuditLog, QRToken, RFIDCard, User } = require('../models');
 const holidayService = require('./holidayService');
 
 // Haversine formula to compute distance in meters between two GPS coordinates
@@ -43,6 +43,7 @@ class AttendanceService {
     method = 'manual',
     latitude,
     longitude,
+    accuracy,
     qrToken,
     rfidCard,
     pin,
@@ -55,7 +56,7 @@ class AttendanceService {
     const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     const attendanceMethod = String(method).toLowerCase();
 
-    // 1. Check Employee
+    // 1. Mandatory Employee Verification from MySQL
     const employee = await Employee.findByPk(employeeId, {
       include: [{ model: Branch, as: 'branch' }, { model: Shift, as: 'shift' }]
     });
@@ -70,8 +71,11 @@ class AttendanceService {
       throw { status: 400, message: `You have already checked in today at ${existing.check_in}` };
     }
 
-    // 3. Method validations
+    // 3. Method validations & Automatic Policy Enforcement
     let distanceMeters = null;
+    let policyApplied = null;
+    let verificationStatus = 'VERIFIED';
+    const accuracyValue = accuracy !== undefined && accuracy !== null && !isNaN(Number(accuracy)) ? Number(accuracy) : null;
 
     if (attendanceMethod === 'pin_keypad' || attendanceMethod === 'pin') {
       const validPin = employee.attendance_pin || '1234';
@@ -79,24 +83,98 @@ class AttendanceService {
         throw { status: 400, message: 'Invalid attendance PIN. Please check your PIN and try again.' };
       }
     } else if (attendanceMethod === 'gps') {
-      const isRemote = requestedStatus === 'Work From Home' || requestedStatus === 'Remote';
-      if (latitude && longitude && employee.branch && employee.branch.latitude && employee.branch.longitude) {
-        const bLat = parseFloat(employee.branch.latitude);
-        const bLng = parseFloat(employee.branch.longitude);
-        distanceMeters = calculateDistanceMeters(latitude, longitude, bLat, bLng);
+      // Coordinate existence validation
+      if (latitude === undefined || latitude === null || longitude === undefined || longitude === null) {
+        throw { status: 400, message: 'GPS coordinates (latitude, longitude) are required for GPS attendance.' };
+      }
+      const numLat = parseFloat(latitude);
+      const numLng = parseFloat(longitude);
+      if (isNaN(numLat) || isNaN(numLng) || numLat < -90 || numLat > 90 || numLng < -180 || numLng > 180) {
+        throw { status: 400, message: 'Invalid GPS coordinates provided. Latitude must be between -90 and 90, longitude between -180 and 180.' };
       }
 
-      if (!isRemote) {
-        if (!latitude || !longitude) {
-          throw { status: 400, message: 'GPS coordinates (latitude, longitude) are required for GPS attendance.' };
+      // Signal accuracy validation
+      if (accuracyValue !== null && accuracyValue > 5000) {
+        throw { status: 400, message: `GPS signal accuracy too low (±${Math.round(accuracyValue)}m). Please wait for a better GPS fix and retry.` };
+      }
+
+      // India Geographic Bounding Box (Lat: 6.0° - 38.0° N, Lng: 68.0° - 98.0° E)
+      const isInsideIndia = numLat >= 6.0 && numLat <= 38.0 && numLng >= 68.0 && numLng <= 98.0;
+
+      // Retrieve Employee's Assigned Attendance Policy from MySQL
+      const rawPolicy = String(employee.attendance_policy || 'OFFICE').toUpperCase().trim();
+      let policyType = 'OFFICE';
+      if (rawPolicy.includes('ANYWHERE')) {
+        policyType = 'ANYWHERE';
+      } else if (rawPolicy.includes('HYBRID')) {
+        policyType = 'HYBRID';
+      } else {
+        policyType = 'OFFICE';
+      }
+
+      // Calculate distance to assigned branch if branch coordinates exist
+      if (employee.branch && employee.branch.latitude && employee.branch.longitude) {
+        const bLat = parseFloat(employee.branch.latitude);
+        const bLng = parseFloat(employee.branch.longitude);
+        distanceMeters = calculateDistanceMeters(numLat, numLng, bLat, bLng);
+      }
+
+      // Policy A: Anywhere in India
+      if (policyType === 'ANYWHERE') {
+        if (!isInsideIndia) {
+          throw {
+            status: 403,
+            message: 'GPS Verification failed: Anywhere in India policy allows attendance only within Indian territory (Lat: 6°-38° N, Lng: 68°-98° E).'
+          };
         }
-        if (employee.branch && employee.branch.latitude && employee.branch.longitude) {
-          const radius = employee.branch.geofence_radius || 300;
-          if (distanceMeters !== null && distanceMeters > radius) {
+        policyApplied = 'Anywhere in India';
+        verificationStatus = 'VERIFIED';
+      }
+      // Policy B: Office Location (Strict Geofence)
+      else if (policyType === 'OFFICE') {
+        if (!employee.branch || !employee.branch.latitude || !employee.branch.longitude) {
+          throw {
+            status: 400,
+            message: 'Office attendance policy requires an assigned branch with valid GPS coordinates in MySQL. Please contact your administrator.'
+          };
+        }
+        const radius = employee.branch.geofence_radius || 250;
+        if (distanceMeters !== null && distanceMeters > radius) {
+          throw {
+            status: 403,
+            message: `GPS Geofence check failed: You are ${distanceMeters}m away from ${employee.branch.name} (Allowed radius: ${radius}m). Office policy strictly requires on-site attendance.`
+          };
+        }
+        policyApplied = 'Office Location';
+        verificationStatus = 'VERIFIED';
+      }
+      // Policy C: Hybrid Attendance (Office or Approved Remote/Field)
+      else if (policyType === 'HYBRID') {
+        const radius = employee.branch?.geofence_radius || 250;
+        const isAtOffice = distanceMeters !== null && distanceMeters <= radius;
+
+        if (isAtOffice) {
+          policyApplied = 'Hybrid Attendance (Office)';
+          verificationStatus = 'VERIFIED';
+        } else {
+          // Employee is outside office geofence -> check remote authorization in MySQL
+          const isRemoteAuthorized = Boolean(employee.remote_allowed);
+          if (!isRemoteAuthorized) {
             throw {
               status: 403,
-              message: `GPS Geofence check failed: You are ${distanceMeters}m away from ${employee.branch.name} (Allowed radius: ${radius}m). You may select "Work From Home (Remote)" if working remotely.`
+              message: `Hybrid Attendance check failed: You are outside the office geofence (${distanceMeters !== null ? distanceMeters + 'm away' : 'remote'}) and do not have an approved remote/field authorization.`
             };
+          }
+          if (!isInsideIndia) {
+            throw {
+              status: 403,
+              message: 'Hybrid Attendance check failed: Remote/field attendance is only permitted within Indian territory.'
+            };
+          }
+          policyApplied = 'Hybrid Attendance (Approved Remote/Field)';
+          verificationStatus = 'VERIFIED';
+          if (!requestedStatus) {
+            requestedStatus = 'Work From Home';
           }
         }
       }
@@ -154,6 +232,10 @@ class AttendanceService {
       existing.attendance_method = attendanceMethod;
       existing.latitude = latitude || null;
       existing.longitude = longitude || null;
+      existing.accuracy = accuracyValue;
+      existing.distance_from_office = distanceMeters;
+      existing.policy_applied = policyApplied;
+      existing.verification_status = verificationStatus;
       existing.working_hours = 'In Progress';
       await existing.save();
       record = existing;
@@ -167,11 +249,15 @@ class AttendanceService {
         status,
         attendance_method: attendanceMethod,
         latitude: latitude || null,
-        longitude: longitude || null
+        longitude: longitude || null,
+        accuracy: accuracyValue,
+        distance_from_office: distanceMeters,
+        policy_applied: policyApplied,
+        verification_status: verificationStatus
       });
     }
 
-    // Log punch
+    // Log punch in attendance_logs
     await AttendanceLog.create({
       attendance_id: record.id,
       employee_id: employeeId,
@@ -179,31 +265,42 @@ class AttendanceService {
       attendance_method: attendanceMethod,
       latitude: latitude || null,
       longitude: longitude || null,
+      accuracy: accuracyValue,
+      distance_from_office: distanceMeters,
+      policy_applied: policyApplied,
+      verification_status: verificationStatus,
       device_information: userAgent
     });
 
     // Audit log
+    let auditUserId = null;
+    if (userId) {
+      const u = await User.findByPk(userId).catch(() => null);
+      if (u) auditUserId = u.id;
+    }
     await AuditLog.create({
-      user_id: userId || employeeId,
+      user_id: auditUserId,
       user_name: `${employee.first_name} ${employee.last_name}`,
       action: 'MARK_ATTENDANCE',
       module: 'ATTENDANCE',
-      description: `Checked in via ${attendanceMethod.toUpperCase()} at ${timeString} (Status: ${status})`
-    });
+      description: `Checked in via ${attendanceMethod.toUpperCase()} at ${timeString} [Policy: ${policyApplied || 'N/A'}, Dist: ${distanceMeters !== null ? distanceMeters + 'm' : 'N/A'}] (Status: ${status})`
+    }).catch((err) => console.warn('AuditLog notice:', err.message));
 
     return {
       attendance: record,
       time: timeString,
       status,
       method: attendanceMethod,
-      distanceMeters
+      distanceMeters,
+      policyApplied,
+      verificationStatus
     };
   }
 
   /**
    * Process Check-Out
    */
-  async checkOut({ employeeId, method = 'manual', latitude, longitude, pin, userAgent = 'Web Browser', userId = null }) {
+  async checkOut({ employeeId, method = 'manual', latitude, longitude, accuracy, pin, userAgent = 'Web Browser', userId = null }) {
     const today = new Date().toISOString().split('T')[0];
     const now = new Date();
     const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -257,16 +354,22 @@ class AttendanceService {
       attendance_method: attendanceMethod,
       latitude: latitude || null,
       longitude: longitude || null,
+      accuracy: accuracy !== undefined && accuracy !== null && !isNaN(Number(accuracy)) ? Number(accuracy) : null,
       device_information: userAgent
     });
 
+    let auditUserId = null;
+    if (userId) {
+      const u = await User.findByPk(userId).catch(() => null);
+      if (u) auditUserId = u.id;
+    }
     await AuditLog.create({
-      user_id: userId || employeeId,
+      user_id: auditUserId,
       user_name: `${employee.first_name} ${employee.last_name}`,
       action: 'CHECK_OUT',
       module: 'ATTENDANCE',
       description: `Checked out via ${attendanceMethod.toUpperCase()} at ${timeString} (Working Hours: ${workingHoursStr})`
-    });
+    }).catch((err) => console.warn('AuditLog notice:', err.message));
 
     return {
       attendance: record,

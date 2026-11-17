@@ -55,6 +55,8 @@ const Employees = () => {
     salary: 50000,
     employment_type: 'Full-Time',
     emergency_contact: '',
+    attendance_policy: 'OFFICE',
+    remote_allowed: false,
   });
 
   const showToast = (msg) => {
@@ -96,6 +98,8 @@ const Employees = () => {
       salary: 50000,
       employment_type: 'Full-Time',
       emergency_contact: '',
+      attendance_policy: 'OFFICE',
+      remote_allowed: false,
     });
     setModalOpen(true);
   };
@@ -113,6 +117,8 @@ const Employees = () => {
       salary: emp.salary || 50000,
       employment_type: emp.employment_type || 'Full-Time',
       emergency_contact: emp.emergency_contact || '',
+      attendance_policy: emp.attendance_policy || 'OFFICE',
+      remote_allowed: Boolean(emp.remote_allowed),
     });
     setModalOpen(true);
   };
@@ -353,7 +359,14 @@ const Employees = () => {
                     {emp.designation}
                   </td>
                   <td className="py-3.5 align-middle text-slate-600 dark:text-slate-400">
-                    {emp.branch}
+                    <div>{emp.branch}</div>
+                    <div className="text-[10px] text-teal-600 dark:text-teal-400 font-semibold">
+                      {emp.attendance_policy === 'ANYWHERE'
+                        ? '🌐 Anywhere (India)'
+                        : emp.attendance_policy === 'HYBRID'
+                          ? `💼 Hybrid ${emp.remote_allowed ? '(Remote Auth)' : ''}`
+                          : '🏢 Office Geofence'}
+                    </div>
                   </td>
                   <td className="py-3.5 align-middle text-center">
                     <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -546,6 +559,34 @@ const Employees = () => {
                     onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Attendance Policy
+                  </label>
+                  <select
+                    className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 dark:text-white font-medium"
+                    value={formData.attendance_policy || 'OFFICE'}
+                    onChange={(e) => setFormData({ ...formData, attendance_policy: e.target.value })}
+                  >
+                    <option value="OFFICE">Office Location (Strict Geofence)</option>
+                    <option value="ANYWHERE">Anywhere in India (Field & Roaming)</option>
+                    <option value="HYBRID">Hybrid Attendance (Office / Approved Remote)</option>
+                  </select>
+                </div>
+                {formData.attendance_policy === 'HYBRID' && (
+                  <div className="flex items-center gap-2 pt-5">
+                    <input
+                      type="checkbox"
+                      id="remote_allowed_cb"
+                      checked={Boolean(formData.remote_allowed)}
+                      onChange={(e) => setFormData({ ...formData, remote_allowed: e.target.checked })}
+                      className="rounded text-blue-600 focus:ring-blue-500 h-4 w-4"
+                    />
+                    <label htmlFor="remote_allowed_cb" className="text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                      Authorize Remote / Field Work
+                    </label>
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -641,6 +682,16 @@ const Employees = () => {
                   <span className="text-slate-500 dark:text-slate-400">Shift:</span>
                   <span className="font-bold text-slate-900 dark:text-white">
                     {viewEmployee.shift}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400">Attendance Policy:</span>
+                  <span className="font-bold text-teal-600 dark:text-teal-400">
+                    {viewEmployee.attendance_policy === 'ANYWHERE'
+                      ? 'Anywhere in India'
+                      : viewEmployee.attendance_policy === 'HYBRID'
+                        ? `Hybrid (${viewEmployee.remote_allowed ? 'Remote Authorized' : 'Office Only'})`
+                        : 'Office Location (Geofenced)'}
                   </span>
                 </div>
                 {viewEmployee.joining_date && (
