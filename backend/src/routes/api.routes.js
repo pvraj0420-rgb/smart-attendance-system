@@ -26,6 +26,8 @@ const qrController = require('../controllers/qr.controller');
 const aiController = require('../controllers/admin/ai.controller');
 const settingController = require('../controllers/admin/setting.controller');
 const logController = require('../controllers/admin/log.controller');
+const legalPageController = require('../controllers/legalPage.controller');
+const supportController = require('../controllers/support.controller');
 
 // 1. Authentication
 router.post('/auth/login', authController.login);
@@ -186,5 +188,11 @@ router.delete('/settings/:key', verifyToken, checkPermission('settings.manage'),
 // 20. Audit & Login Logs
 router.get('/logs/audit', verifyToken, checkPermission('logs.audit.view'), logController.getAuditLogs);
 router.get('/logs/login', verifyToken, checkPermission('logs.audit.view'), logController.getLoginLogs);
+
+// 21. Dynamic Legal Pages & Support
+router.get('/legal-pages/:key', legalPageController.getPublicLegalPage);
+router.get('/support/faqs', supportController.getPublicFaqs);
+router.post('/support/tickets', verifyToken.optionalToken, supportController.submitTicket);
+router.get('/support/my-tickets', verifyToken, supportController.getMyTickets);
 
 module.exports = router;

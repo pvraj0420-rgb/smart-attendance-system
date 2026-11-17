@@ -17,6 +17,22 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+const optionalToken = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'smart_attendance_secret_jwt_key_2026');
+      req.user = decoded;
+    } catch (err) {
+      // Ignore token failure for public/optional requests
+    }
+  }
+  next();
+};
+
 verifyToken.authenticateToken = verifyToken;
+verifyToken.verifyToken = verifyToken;
+verifyToken.optionalToken = optionalToken;
 module.exports = verifyToken;
 

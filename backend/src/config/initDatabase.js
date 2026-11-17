@@ -239,6 +239,14 @@ const initDatabase = async () => {
     // Always ensure permission registry & default role permissions are synchronized
     await syncSystemPermissions();
 
+    // Ensure default Legal Pages (Terms, Privacy) & Support FAQs are seeded
+    try {
+      const { seedLegalPagesAndFaqs } = require('../seeds/legalAndSupportSeeder');
+      await seedLegalPagesAndFaqs();
+    } catch (seedErr) {
+      console.warn('⚠️ [Legal & Support Seed Notice]:', seedErr.message);
+    }
+
     // Check if initial users exist, if not seed initial records
     const userCount = await User.count();
     if (userCount === 0) {

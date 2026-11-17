@@ -454,3 +454,57 @@ export const bulkImportHolidays = async (records) => {
   return response.data;
 };
 
+// Legal Pages Management
+export const getAdminLegalPages = async () => {
+  const response = await api.get('/admin/legal-pages');
+  return response.data;
+};
+
+export const getAdminLegalPageByKey = async (key) => {
+  const response = await api.get(`/admin/legal-pages/${key}`);
+  return response.data;
+};
+
+export const updateLegalPage = async (key, data) => {
+  const response = await api.put(`/admin/legal-pages/${key}`, data);
+  return response.data;
+};
+
+export const publishLegalPage = async (key, data) => {
+  const response = await api.post(`/admin/legal-pages/${key}/publish`, data);
+  return response.data;
+};
+
+// Support FAQs Management
+export const getAdminFaqs = async () => {
+  const response = await api.get('/admin/faqs');
+  return response.data;
+};
+
+export const createFaq = async (data) => {
+  const response = await api.post('/admin/faqs', data);
+  return response.data;
+};
+
+export const updateFaq = async (id, data) => {
+  const response = await api.put(`/admin/faqs/${id}`, data);
+  return response.data;
+};
+
+export const deleteFaq = async (id) => {
+  const response = await api.delete(`/admin/faqs/${id}`);
+  return response.data;
+};
+
+// Support Tickets Management
+export const getAdminTickets = async () => {
+  const response = await api.get('/admin/support/tickets');
+  return response.data;
+};
+
+export const updateTicketStatus = async (id, data) => {
+  const response = await api.put(`/admin/support/tickets/${id}/status`, data);
+  return response.data;
+};
+
+

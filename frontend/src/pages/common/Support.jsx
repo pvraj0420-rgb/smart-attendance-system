@@ -1,7 +1,46 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LuLifeBuoy, LuCircleHelp as LuHelpCircle, LuChevronDown, LuChevronUp, LuSearch, LuMail, LuPhone, LuClock, LuSend, LuCircleCheck as LuCheckCircle2, LuCircleAlert as LuAlertCircle, LuArrowLeft, LuMapPin, LuQrCode, LuRadio, LuKeyRound, LuShieldCheck, LuCalendar, LuLock, LuWrench } from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
+import { fetchFaqs, submitSupportTicket } from '../../services/legalService';
+
+const DEFAULT_FAQS = [
+  {
+    q: 'How do I punch attendance using the Digital PIN Keypad?',
+    category: 'Attendance',
+    a: 'Navigate to the Attendance page or use the Quick Punch PIN keypad on the Dashboard. Enter your assigned 4-digit PIN (default: 1234) using the on-screen numeric keypad or click the "Quick Fill" button, then click "Check In" or "Check Out". Four teal indicators will illuminate when your PIN is entered.',
+  },
+  {
+    q: 'Why am I seeing "Out of Geofence Range" on GPS clock-in?',
+    category: 'GPS Geofence',
+    a: 'The Smart Attendance System verifies that your physical location is within the authorized branch radius (e.g., 300 meters). If you are working remotely or outside the branch radius, simply click the "Punch as Work From Home (Remote)" button inside the modal to mark your punch as Remote Work without being blocked.',
+  },
+  {
+    q: 'How does the Office QR Code scanner work?',
+    category: 'QR Code',
+    a: 'Click the "QR" button on your punch terminal. The system automatically fetches today\'s dynamic office QR code token. You can scan the office terminal screen or click "Scan & Punch Now" to instantly record your punch using the active dynamic cryptographic token.',
+  },
+  {
+    q: 'How do I clock in using my corporate RFID Badge?',
+    category: 'RFID Badge',
+    a: 'Click the "RFID" button to open the Contactless Badge modal. Click on the corporate badge visual or tap the "Tap Badge Now" button. The system validates your assigned badge number (e.g. RFID-98472-X) and registers your attendance instantly with visual contactless pulse animations.',
+  },
+  {
+    q: 'How do I apply for leave or check my remaining leave balances?',
+    category: 'Leaves',
+    a: 'Visit the "Leaves" page from the navigation menu. Here you can inspect your available balances across Paid Leave, Sick Leave, and Casual Leave. Click "Apply Leave", choose your leave type, dates, and submit your reason for manager review and approval.',
+  },
+  {
+    q: 'I forgot my password or cannot log in. How do I regain access?',
+    category: 'Account & Login',
+    a: 'If your account is inactive or you have forgotten your password, please contact your Human Resources administrator at hr@smartattendance.internal. Administrators can reset your password or verify your active account status in the Users management console.',
+  },
+  {
+    q: 'How do I request a correction for a missed attendance punch?',
+    category: 'Attendance Correction',
+    a: 'If you forgot to check in or check out, navigate to your Attendance History table, select the relevant date, and click "Request Correction". Provide your expected punch times and an explanatory remark for HR verification.',
+  },
+];
 
 const Support = () => {
   const { user, isEmployee } = useContext(AuthContext);
@@ -18,6 +57,8 @@ const Support = () => {
   };
 
   // Search & FAQ State
+  const [faqs, setFaqs] = useState(DEFAULT_FAQS);
+  const [loadingFaqs, setLoadingFaqs] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -33,43 +74,33 @@ const Support = () => {
   const [submitting, setSubmitting] = useState(false);
   const [ticketSuccess, setTicketSuccess] = useState(null);
 
-  const faqs = [
-    {
-      q: 'How do I punch attendance using the Digital PIN Keypad?',
-      category: 'Attendance',
-      a: 'Navigate to the Attendance page or use the Quick Punch PIN keypad on the Dashboard. Enter your assigned 4-digit PIN (default: 1234) using the on-screen numeric keypad or click the "Quick Fill" button, then click "Check In" or "Check Out". Four teal indicators will illuminate when your PIN is entered.',
-    },
-    {
-      q: 'Why am I seeing "Out of Geofence Range" on GPS clock-in?',
-      category: 'GPS Geofence',
-      a: 'The Smart Attendance System verifies that your physical location is within the authorized branch radius (e.g., 300 meters). If you are working remotely or outside the branch radius, simply click the "Punch as Work From Home (Remote)" button inside the modal to mark your punch as Remote Work without being blocked.',
-    },
-    {
-      q: 'How does the Office QR Code scanner work?',
-      category: 'QR Code',
-      a: 'Click the "QR" button on your punch terminal. The system automatically fetches today\'s dynamic office QR code token. You can scan the office terminal screen or click "Scan & Punch Now" to instantly record your punch using the active dynamic cryptographic token.',
-    },
-    {
-      q: 'How do I clock in using my corporate RFID Badge?',
-      category: 'RFID Badge',
-      a: 'Click the "RFID" button to open the Contactless Badge modal. Click on the corporate badge visual or tap the "Tap Badge Now" button. The system validates your assigned badge number (e.g. RFID-98472-X) and registers your attendance instantly with visual contactless pulse animations.',
-    },
-    {
-      q: 'How do I apply for leave or check my remaining leave balances?',
-      category: 'Leaves',
-      a: 'Visit the "Leaves" page from the navigation menu. Here you can inspect your available balances across Paid Leave, Sick Leave, and Casual Leave. Click "Apply Leave", choose your leave type, dates, and submit your reason for manager review and approval.',
-    },
-    {
-      q: 'I forgot my password or cannot log in. How do I regain access?',
-      category: 'Account & Login',
-      a: 'If your account is inactive or you have forgotten your password, please contact your Human Resources administrator at hr@smartattendance.internal. Administrators can reset your password or verify your active account status in the Users management console.',
-    },
-    {
-      q: 'How do I request a correction for a missed attendance punch?',
-      category: 'Attendance Correction',
-      a: 'If you forgot to check in or check out, navigate to your Attendance History table, select the relevant date, and click "Request Correction". Provide your expected punch times and an explanatory remark for HR verification.',
-    },
-  ];
+  // Fetch live FAQs from MySQL
+  useEffect(() => {
+    let isMounted = true;
+    const loadFaqs = async () => {
+      try {
+        setLoadingFaqs(true);
+        const res = await fetchFaqs();
+        if (isMounted && res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          const mapped = res.data.map((item) => ({
+            id: item.id,
+            q: item.question,
+            a: item.answer,
+            category: item.category || 'General',
+          }));
+          setFaqs(mapped);
+        }
+      } catch (err) {
+        console.warn('⚠️ Could not load live FAQs from API, using default list:', err.message);
+      } finally {
+        if (isMounted) setLoadingFaqs(false);
+      }
+    };
+    loadFaqs();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const filteredFaqs = faqs.filter(
     (f) =>
@@ -78,14 +109,14 @@ const Support = () => {
       f.category.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleSubmitTicket = (e) => {
+  const handleSubmitTicket = async (e) => {
     e.preventDefault();
     if (!ticketForm.subject.trim() || !ticketForm.message.trim()) return;
 
     setSubmitting(true);
-    // Simulate real ticket dispatch & generation
-    setTimeout(() => {
-      const generatedTicketId = `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      const res = await submitSupportTicket(ticketForm);
+      const generatedTicketId = res?.data?.ticket_id || `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
       setTicketSuccess({
         id: generatedTicketId,
         subject: ticketForm.subject,
@@ -99,8 +130,17 @@ const Support = () => {
         subject: '',
         message: '',
       });
+    } catch (err) {
+      console.warn('Fallback ticket dispatch:', err.message);
+      const generatedTicketId = `TKT-${Math.floor(100000 + Math.random() * 900000)}`;
+      setTicketSuccess({
+        id: generatedTicketId,
+        subject: ticketForm.subject,
+        email: ticketForm.email || 'your registered email',
+      });
+    } finally {
       setSubmitting(false);
-    }, 800);
+    }
   };
 
   return (

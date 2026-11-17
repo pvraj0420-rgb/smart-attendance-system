@@ -25,6 +25,8 @@ const announcementController = require('../../controllers/announcement.controlle
 const notificationController = require('../../controllers/notification.controller');
 const documentController = require('../../controllers/document.controller');
 const rolePermissionController = require('../../controllers/admin/rolePermission.controller');
+const legalPageController = require('../../controllers/legalPage.controller');
+const supportController = require('../../controllers/support.controller');
 
 // Trigger manual scheduler jobs
 const { markLateArrivals, markCutoffAbsents, calculateOvertimeAndHours } = require('../../jobs/attendanceScheduler');
@@ -152,6 +154,20 @@ router.post('/settings', checkPermission('settings.manage'), settingController.c
 router.put('/settings/:key', checkPermission('settings.manage'), settingController.updateSettingByKey);
 router.put('/settings', checkPermission('settings.manage'), settingController.updateSettings);
 router.delete('/settings/:key', checkPermission('settings.manage'), settingController.deleteSettingByKey);
+
+// 13b. Dynamic Legal Pages Management
+router.get('/legal-pages', checkPermission('settings.view'), legalPageController.getAdminLegalPages);
+router.get('/legal-pages/:key', checkPermission('settings.view'), legalPageController.getAdminLegalPageByKey);
+router.put('/legal-pages/:key', checkPermission('settings.manage'), legalPageController.updateLegalPage);
+router.post('/legal-pages/:key/publish', checkPermission('settings.manage'), legalPageController.publishLegalPage);
+
+// 13c. Support FAQs & Tickets Management
+router.get('/faqs', checkPermission('settings.view'), supportController.getAdminFaqs);
+router.post('/faqs', checkPermission('settings.manage'), supportController.createFaq);
+router.put('/faqs/:id', checkPermission('settings.manage'), supportController.updateFaq);
+router.delete('/faqs/:id', checkPermission('settings.manage'), supportController.deleteFaq);
+router.get('/support/tickets', checkPermission('settings.view'), supportController.getAdminTickets);
+router.put('/support/tickets/:id/status', checkPermission('settings.manage'), supportController.updateTicketStatus);
 
 // 14. RFID Management
 router.get('/rfid', checkPermission('attendance.view'), rfidController.getAllCards);

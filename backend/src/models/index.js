@@ -25,6 +25,9 @@ const QRToken = require('./QRToken');
 const Setting = require('./Setting');
 const AuditLog = require('./AuditLog');
 const LoginLog = require('./LoginLog');
+const LegalPage = require('./LegalPage');
+const SupportFaq = require('./SupportFaq');
+const SupportTicket = require('./SupportTicket');
 
 // === ASSOCIATIONS (Sections 60 & 61) ===
 
@@ -148,8 +151,17 @@ const models = {
   QRToken,
   Setting,
   AuditLog,
-  LoginLog
+  LoginLog,
+  LegalPage,
+  SupportFaq,
+  SupportTicket
 };
+
+// Legal & Support Associations
+LegalPage.belongsTo(User, { foreignKey: 'updated_by', as: 'editor' });
+SupportTicket.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+SupportTicket.belongsTo(Employee, { foreignKey: 'employee_id', as: 'employee' });
+User.hasMany(SupportTicket, { foreignKey: 'user_id', as: 'support_tickets' });
 
 // Polyfill findById and findByPk on Sequelize models for seamless compatibility
 Object.values(models).forEach(model => {

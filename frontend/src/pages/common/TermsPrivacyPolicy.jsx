@@ -1,15 +1,67 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { LuScale, LuShieldCheck, LuFileText, LuLock, LuClock, LuArrowLeft, LuCircleCheck as LuCheckCircle2, LuTriangleAlert as LuAlertTriangle, LuBan, LuBuilding2, LuMail, LuPhone, LuMapPin, LuRadio, LuQrCode, LuKeyRound, LuDatabase, LuServer, LuGlobe, LuExternalLink, LuShield } from 'react-icons/lu';
+import {
+  LuScale,
+  LuShieldCheck,
+  LuFileText,
+  LuLock,
+  LuClock,
+  LuArrowLeft,
+  LuCircleCheck as LuCheckCircle2,
+  LuTriangleAlert as LuAlertTriangle,
+  LuBan,
+  LuBuilding2,
+  LuMail,
+  LuPhone,
+  LuMapPin,
+  LuRadio,
+  LuQrCode,
+  LuKeyRound,
+  LuDatabase,
+  LuServer,
+  LuGlobe,
+  LuExternalLink,
+  LuShield,
+  LuUserCheck,
+  LuEye,
+  LuCircleAlert as LuAlertCircle
+} from 'react-icons/lu';
 import { AuthContext } from '../../context/AuthContext';
 import { CorporateShieldLogo } from '../Auth/CorporateBrandPanel';
+import { fetchLegalPage } from '../../services/legalService';
+
+const ICON_MAP = {
+  LuScale,
+  LuShieldCheck,
+  LuFileText,
+  LuLock,
+  LuClock,
+  LuArrowLeft,
+  LuCheckCircle2,
+  LuAlertTriangle,
+  LuBan,
+  LuBuilding2,
+  LuMail,
+  LuPhone,
+  LuMapPin,
+  LuRadio,
+  LuQrCode,
+  LuKeyRound,
+  LuDatabase,
+  LuServer,
+  LuGlobe,
+  LuExternalLink,
+  LuShield,
+  LuUserCheck,
+  LuEye,
+  LuAlertCircle
+};
 
 const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
   const { user, isEmployee } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Determine active tab from prop, location path, or state
   const getInitialTab = () => {
     if (location.pathname.includes('privacy')) return 'privacy';
     if (location.pathname.includes('terms')) return 'terms';
@@ -17,6 +69,87 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
   };
 
   const [activeTab, setActiveTab] = useState(getInitialTab);
+  const [loading, setLoading] = useState(true);
+  const [legalData, setLegalData] = useState({
+    terms: {
+      title: 'Smart Attendance Terms of Service',
+      subtitle:
+        'Official conditions, attendance recording protocols, punch integrity regulations, and usage standards for Smart HRM Enterprise.',
+      effective_date: 'November 04, 2026',
+      sections: []
+    },
+    privacy: {
+      title: 'Smart Attendance Privacy Policy',
+      subtitle:
+        'Transparent disclosure regarding personal data, biometric identifiers, punctual geofence coordinates, security safeguards, and employee rights.',
+      effective_date: 'November 04, 2026',
+      sections: []
+    }
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadBoth = async () => {
+      try {
+        setLoading(true);
+        const [termsRes, privacyRes] = await Promise.allSettled([
+          fetchLegalPage('terms'),
+          fetchLegalPage('privacy')
+        ]);
+
+        if (isMounted) {
+          setLegalData((prev) => ({
+            terms: {
+              title:
+                termsRes.status === 'fulfilled' && termsRes.value?.data?.title
+                  ? termsRes.value.data.title
+                  : prev.terms.title,
+              subtitle:
+                termsRes.status === 'fulfilled' && termsRes.value?.data?.subtitle
+                  ? termsRes.value.data.subtitle
+                  : prev.terms.subtitle,
+              effective_date:
+                termsRes.status === 'fulfilled' && termsRes.value?.data?.effective_date
+                  ? termsRes.value.data.effective_date
+                  : prev.terms.effective_date,
+              sections:
+                termsRes.status === 'fulfilled' &&
+                Array.isArray(termsRes.value?.data?.content)
+                  ? termsRes.value.data.content
+                  : []
+            },
+            privacy: {
+              title:
+                privacyRes.status === 'fulfilled' && privacyRes.value?.data?.title
+                  ? privacyRes.value.data.title
+                  : prev.privacy.title,
+              subtitle:
+                privacyRes.status === 'fulfilled' && privacyRes.value?.data?.subtitle
+                  ? privacyRes.value.data.subtitle
+                  : prev.privacy.subtitle,
+              effective_date:
+                privacyRes.status === 'fulfilled' && privacyRes.value?.data?.effective_date
+                  ? privacyRes.value.data.effective_date
+                  : prev.privacy.effective_date,
+              sections:
+                privacyRes.status === 'fulfilled' &&
+                Array.isArray(privacyRes.value?.data?.content)
+                  ? privacyRes.value.data.content
+                  : []
+            }
+          }));
+        }
+      } catch (err) {
+        console.warn('⚠️ Error loading legal data:', err.message);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    loadBoth();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -28,7 +161,12 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
     }
   };
 
-  const effectiveDate = 'November 04, 2026';
+  const currentDoc = activeTab === 'terms' ? legalData.terms : legalData.privacy;
+
+  const renderIcon = (iconName, fallbackIcon = LuFileText) => {
+    const IconComp = ICON_MAP[iconName] || fallbackIcon;
+    return <IconComp size={18} />;
+  };
 
   return (
     <div className="corporate-legal-root min-h-screen bg-[#061B2C] text-[#F8FAFC] py-6 sm:py-10 px-4 sm:px-6 lg:px-8 font-sans">
@@ -55,7 +193,7 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
           <div className="flex items-center gap-3 text-xs text-[#A9C4D5]">
             <span className="flex items-center gap-1.5 font-semibold">
               <LuClock size={13} className="text-[#00B8B0]" />
-              Effective: <strong className="text-white">{effectiveDate}</strong>
+              Effective: <strong className="text-white">{currentDoc.effective_date}</strong>
             </span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00B8B0]/20 text-[#19D8E5] border border-[#00B8B0]/30">
               v2.4 Enterprise Cloud
@@ -74,12 +212,10 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
               </div>
               <div>
                 <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  {activeTab === 'terms' ? 'Smart Attendance Terms of Service' : 'Smart Attendance Privacy Policy'}
+                  {currentDoc.title}
                 </h1>
                 <p className="text-xs sm:text-sm text-[#A9C4D5] mt-1.5 leading-relaxed max-w-2xl font-medium">
-                  {activeTab === 'terms'
-                    ? 'Official conditions, attendance recording protocols, punch integrity regulations, and usage standards for Smart HRM Enterprise.'
-                    : 'Transparent disclosure regarding personal data, biometric identifiers, punctual geofence coordinates, security safeguards, and employee rights.'}
+                  {currentDoc.subtitle}
                 </p>
               </div>
             </div>
@@ -114,340 +250,150 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
           </div>
         </div>
 
-        {/* Tab Content: 1. TERMS AND CONDITIONS */}
-        {activeTab === 'terms' && (
-          <div className="space-y-6 text-[#F8FAFC]">
-            {/* 1. Introduction and Acceptance */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <LuFileText size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  1. Scope & Acceptance of Agreement
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Welcome to the <strong>Smart Attendance System</strong>, operated by Smart HRM Enterprise. By creating an account, authenticating into your user dashboard, logging attendance punches, submitting leave applications, or reviewing payroll records, you confirm that you have read, understood, and agreed to be legally bound by these Terms of Service.
-              </p>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                If you do not agree with any terms outlined herein, you must immediately cease accessing the system and report your concern to your Human Resources or IT administration department.
-              </p>
-            </section>
-
-            {/* 2. User Accounts & Multi-Factor Credentials */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <LuLock size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  2. User Eligibility & Credential Security
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Access to the platform is restricted strictly to active corporate employees, contractors, department managers, HR personnel, and designated system administrators:
-              </p>
-              <ul className="space-y-2 text-xs sm:text-sm text-[#A9C4D5] list-disc list-inside leading-relaxed pl-1">
-                <li><strong>Personal Digital PIN:</strong> Each user is assigned a confidential 4-digit Digital Attendance PIN. You are strictly forbidden from sharing your PIN with colleagues or third parties.</li>
-                <li><strong>Corporate RFID Badges:</strong> Physical contactless RFID badges are serialized and bound exclusively to your employee profile. Lending or transferring badges to another individual is considered a violation of employment policy.</li>
-                <li><strong>Credential Safeguarding:</strong> Users are responsible for maintaining the confidentiality of their passwords. Any unauthorized activity performed under your credentials will be attributed to your profile until reported.</li>
-              </ul>
-            </section>
-
-            {/* 3. Punch Verification Methods & Integrity */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-4 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <LuCheckCircle2 size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  3. Verified Attendance Punching Protocols
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                The Smart Attendance System provides four multi-modal clock-in and clock-out mechanisms to support workplace flexibility:
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <LuKeyRound size={15} />
-                    <span>Digital PIN Keypad</span>
-                  </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Fast on-screen or physical keypad entry with real-time hash verification. Four illuminated indicators validate PIN entry before registering clock-in or clock-out.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <LuQrCode size={15} />
-                    <span>Dynamic Office QR Code</span>
-                  </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Cryptographic tokens dynamically generated per branch terminal. Codes rotate automatically and expire rapidly to prevent screenshot sharing or off-premise punching.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <LuRadio size={15} />
-                    <span>Contactless RFID Smartcard</span>
-                  </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Instant contactless badge tapping with near-field visual wave feedback. Validates serial identifier (e.g. RFID-98xxx-X) directly against active employee registry.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#19D8E5]">
-                    <LuMapPin size={15} />
-                    <span>GPS Geofence & WFH Remote</span>
-                  </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Validates on-site physical coordinates against designated branch perimeter (e.g., 300m radius). Telecommuting employees use the explicit "Punch as Remote (WFH)" workflow.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* 4. Strict Ban on Buddy Punching & Fraud */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-rose-400">
-                <LuBan size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  4. Prohibition of Fraud & Proxy Punching
-                </h2>
-              </div>
-              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs sm:text-sm text-[#F8FAFC]">
-                <p className="font-semibold text-rose-300">
-                  Zero-Tolerance for Proxy ("Buddy") Clock-In and Coordinate Spoofing:
-                </p>
-                <ul className="space-y-1.5 list-disc list-inside text-[#A9C4D5]">
-                  <li>Logging attendance on behalf of another employee is treated as deliberate fraud under company disciplinary codes.</li>
-                  <li>Injecting fabricated GPS coordinates, mock location emulators, or system clock manipulation tools triggers automated audit flags.</li>
-                  <li>Violations may result in formal disciplinary proceedings, attendance forfeiture, or termination of employment.</li>
-                </ul>
-              </div>
-            </section>
-
-            {/* 5. Shift Schedules & Attendance Corrections */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <LuClock size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  5. Shift Rules & Attendance Corrections
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Employees must adhere to their assigned shift timing (e.g., General Morning Shift, Evening Operations, Flexible Tech Shift). Clock-ins recorded past the designated grace period are logged as <strong>Late Arrival</strong>.
-              </p>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                If an employee fails to check in or check out due to an operational emergency or technical interruption, they must submit a formal <strong>Attendance Correction Request</strong> through the portal within 48 hours for managerial review and approval.
-              </p>
-            </section>
-
-            {/* 6. Leave Applications & Automated Payroll */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#19D8E5]">
-                <LuFileText size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  6. Leave Management & Automated Payroll Calculation
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Leave balances (Paid Leave, Sick Leave, Casual Leave) are tracked in real-time. Unplanned or unapproved absences are marked as <strong>Absent</strong> and automatically deducted from the monthly payroll cycle in accordance with local statutory labor regulations.
-              </p>
-            </section>
-
-            {/* 7. Corporate Legal Contact */}
-            <section className="app-card bg-[#0B3047] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuMail size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  7. Legal & Compliance Inquiry Desk
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                For questions regarding terms, shift classifications, or employment policies:
-              </p>
-              <div className="text-xs sm:text-sm text-[#F8FAFC] space-y-1 font-medium pt-1">
-                <div><strong>Entity:</strong> Smart HRM Enterprise Legal Compliance</div>
-                <div><strong>Email:</strong> <a href="mailto:hr@smartattendance.internal" className="text-[#19D8E5] hover:underline">hr@smartattendance.internal</a></div>
-                <div><strong>Support Helpline:</strong> +91 79 4000 1234</div>
-                <div><strong>Campus:</strong> Ahmedabad Technology Park, Gujarat, India</div>
-              </div>
-            </section>
+        {/* Content Sections */}
+        {loading && currentDoc.sections.length === 0 ? (
+          <div className="bg-[#082B40] border border-[#24566B] rounded-2xl p-12 text-center text-[#A9C4D5] space-y-3">
+            <div className="w-8 h-8 border-3 border-[#00B8B0] border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="text-xs font-semibold">Loading live corporate policies...</p>
           </div>
-        )}
-
-        {/* Tab Content: 2. PRIVACY POLICY */}
-        {activeTab === 'privacy' && (
+        ) : (
           <div className="space-y-6 text-[#F8FAFC]">
-            {/* 1. Introduction & Zero Tracking Policy */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuShield size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  1. Privacy Commitment & Zero Advertising
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Smart HRM Enterprise respects the personal dignity and privacy of all employees, managers, and system administrators. This Privacy Policy outlines how your personal data, attendance logs, and technical identifiers are handled across the Smart Attendance System platform.
-              </p>
-              <div className="p-3.5 rounded-xl bg-[#00B8B0]/10 border border-[#00B8B0]/30 text-xs sm:text-sm text-[#19D8E5] font-semibold">
-                ✓ We do NOT sell, rent, monetize, or disclose employee data to external marketing vendors. We employ zero third-party commercial trackers or advertising scripts.
-              </div>
-            </section>
+            {currentDoc.sections.map((section, idx) => (
+              <section
+                key={section.id || idx}
+                className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md"
+              >
+                <div className="flex items-center gap-2.5 text-[#19D8E5]">
+                  {renderIcon(section.icon, activeTab === 'terms' ? LuScale : LuShieldCheck)}
+                  <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                    {section.heading}
+                  </h2>
+                </div>
 
-            {/* 2. Categories of Information Collected */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-4 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuDatabase size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  2. Categories of Information Collected
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <LuBuilding2 size={14} />
-                    <span>Profile & Employment Data</span>
-                  </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Full name, employee code (EMP-xxxx), corporate email, phone number, branch assignment, department, designation, salary bracket, and profile picture.
+                {section.body && (
+                  <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed whitespace-pre-line">
+                    {section.body}
                   </p>
-                </div>
+                )}
 
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <LuClock size={14} />
-                    <span>Attendance Time Records</span>
+                {/* Optional Grid Cards */}
+                {Array.isArray(section.gridCards) && section.gridCards.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    {section.gridCards.map((card, cIdx) => (
+                      <div
+                        key={cIdx}
+                        className="p-4 rounded-xl bg-[#061B2C]/70 border border-[#24566B] space-y-1.5"
+                      >
+                        <div className="flex items-center gap-2 text-xs font-bold text-white">
+                          {renderIcon(card.icon, LuUserCheck)}
+                          <span>{card.title}</span>
+                        </div>
+                        <p className="text-xs text-[#A9C4D5] leading-relaxed">
+                          {card.description}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Exact millisecond timestamps of clock-in and clock-out, total daily working duration, break records, overtime, and verification method utilized.
-                  </p>
-                </div>
+                )}
 
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <LuMapPin size={14} />
-                    <span>Instantaneous GPS Coordinates</span>
+                {/* Optional Bullet Lists */}
+                {Array.isArray(section.listItems) && section.listItems.length > 0 && (
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-[#A9C4D5] list-disc list-inside leading-relaxed pl-1 pt-1">
+                    {section.listItems.map((item, itemIdx) => (
+                      <li key={itemIdx}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Optional Callouts */}
+                {Array.isArray(section.callouts) && section.callouts.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    {section.callouts.map((callout, cIdx) => (
+                      <div
+                        key={cIdx}
+                        className={`p-4 rounded-xl border space-y-1.5 ${
+                          callout.type === 'danger'
+                            ? 'bg-rose-950/30 border-rose-900/50 text-rose-200'
+                            : 'bg-amber-950/30 border-amber-900/50 text-amber-200'
+                        }`}
+                      >
+                        <div
+                          className={`flex items-center gap-2 text-xs font-bold ${
+                            callout.type === 'danger' ? 'text-rose-400' : 'text-amber-400'
+                          }`}
+                        >
+                          {callout.type === 'danger' ? (
+                            <LuBan size={14} />
+                          ) : (
+                            <LuAlertTriangle size={14} />
+                          )}
+                          <span>{callout.title}</span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-[#A9C4D5]">{callout.text}</p>
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Latitude, longitude, and device accuracy captured <strong>strictly at the exact moment</strong> of check-in to verify branch geofence radius.
-                  </p>
-                </div>
+                )}
 
-                <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] space-y-1.5">
-                  <div className="text-xs font-bold text-[#19D8E5] flex items-center gap-1.5">
-                    <LuRadio size={14} />
-                    <span>Security & Credential Identifiers</span>
+                {/* Optional Contact Card */}
+                {section.contactInfo && (
+                  <div className="p-4 rounded-xl bg-[#0B3047] border border-[#24566B] text-xs sm:text-sm text-[#F8FAFC] space-y-1 font-medium pt-2">
+                    {section.contactInfo.department && (
+                      <div>
+                        <strong>Department:</strong> {section.contactInfo.department}
+                      </div>
+                    )}
+                    {section.contactInfo.company && (
+                      <div>
+                        <strong>Company:</strong> {section.contactInfo.company}
+                      </div>
+                    )}
+                    {section.contactInfo.email && (
+                      <div>
+                        <strong>Direct Email:</strong>{' '}
+                        <a
+                          href={`mailto:${section.contactInfo.email}`}
+                          className="text-[#19D8E5] hover:underline"
+                        >
+                          {section.contactInfo.email}
+                        </a>
+                      </div>
+                    )}
+                    {section.contactInfo.phone && (
+                      <div>
+                        <strong>Corporate Phone:</strong> {section.contactInfo.phone}
+                      </div>
+                    )}
+                    {section.contactInfo.address && (
+                      <div>
+                        <strong>Address:</strong> {section.contactInfo.address}
+                      </div>
+                    )}
                   </div>
-                  <p className="text-xs text-[#A9C4D5] leading-relaxed">
-                    Assigned RFID card UIDs, bcrypt cryptographic hash of the personal Attendance PIN, IP address, user-agent string, and administrative action logs.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* 3. Strict Geofencing & Location Transparency */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuMapPin size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  3. Punctual Geolocation Verification & Privacy
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                We believe in absolute transparency regarding employee location data:
-              </p>
-              <ul className="space-y-2 text-xs sm:text-sm text-[#A9C4D5] list-disc list-inside leading-relaxed pl-1">
-                <li><strong>No Continuous Tracking:</strong> The Smart Attendance System does <strong>NOT</strong> track your movement, monitor routes, or record background location when you are off duty or navigating outside the punch window.</li>
-                <li><strong>Point-in-Time Verification:</strong> Coordinates are collected only when you explicitly press the "Verify GPS & Punch" button to confirm presence within the authorized branch radius.</li>
-                <li><strong>Remote Worker Privacy:</strong> Remote employees who select "Punch as Work From Home" are verified without geographic perimeter enforcement.</li>
-              </ul>
-            </section>
-
-            {/* 4. Data Security & Cryptographic Standards */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuLock size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  4. Enterprise Security & Encryption Architecture
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                Your data is fortified through multi-layered modern enterprise defenses:
-              </p>
-              <div className="space-y-2 text-xs sm:text-sm text-[#A9C4D5]">
-                <div className="flex items-start gap-2">
-                  <span className="text-[#19D8E5] font-bold">•</span>
-                  <span><strong>Bcrypt Password & PIN Hashing:</strong> Passwords and numeric PINs are protected with randomized cryptographic salt rounds. Plaintext credentials are never saved.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#19D8E5] font-bold">•</span>
-                  <span><strong>JWT Authentication Tokens:</strong> REST API communications are verified via JSON Web Tokens with defined expiry windows and cryptographic signatures.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-[#19D8E5] font-bold">•</span>
-                  <span><strong>Strict MySQL Relational Isolation:</strong> Fine-grained Role-Based Access Control (RBAC) ensures employees can only access their personal records, while HR and Admins operate under auditable authorization scopes.</span>
-                </div>
-              </div>
-            </section>
-
-            {/* 5. Employee Data Rights & Self-Service */}
-            <section className="app-card bg-[#082B40] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuCheckCircle2 size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  5. Employee Privacy & Self-Service Rights
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                As a valued workforce member, you maintain full visibility into your records:
-              </p>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-[#A9C4D5] list-disc list-inside leading-relaxed pl-1">
-                <li><strong>Right of Inspection:</strong> Review complete historical attendance punch logs, timecards, and leave balances directly from your employee dashboard.</li>
-                <li><strong>Right of Correction:</strong> Submit attendance adjustments for missed or disputed punches through the official Attendance Correction workflow.</li>
-                <li><strong>Data Export:</strong> Download official monthly payslips and personal attendance statements in standardized PDF and CSV formats.</li>
-              </ul>
-            </section>
-
-            {/* 6. Data Protection Officer Contact */}
-            <section className="app-card bg-[#0B3047] border border-[#24566B] rounded-2xl p-6 sm:p-7 space-y-3 shadow-md">
-              <div className="flex items-center gap-2.5 text-[#00B8B0]">
-                <LuMail size={18} />
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                  6. Data Protection Officer & Privacy Desk
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#A9C4D5] leading-relaxed">
-                To exercise your privacy rights or submit data protection inquiries:
-              </p>
-              <div className="text-xs sm:text-sm text-[#F8FAFC] space-y-1 font-medium pt-1">
-                <div><strong>Office:</strong> Data Protection & Information Security Desk</div>
-                <div><strong>Company:</strong> Smart HRM Enterprise</div>
-                <div><strong>Direct Email:</strong> <a href="mailto:privacy@smartattendance.internal" className="text-[#19D8E5] hover:underline">privacy@smartattendance.internal</a></div>
-                <div><strong>Support Desk:</strong> <a href="mailto:support@smartattendance.internal" className="text-[#19D8E5] hover:underline">support@smartattendance.internal</a></div>
-                <div><strong>Headquarters:</strong> Ahmedabad Technology Park, Gujarat, India</div>
-              </div>
-            </section>
+                )}
+              </section>
+            ))}
           </div>
         )}
 
         {/* Footer Navigation Link */}
         <div className="pt-6 border-t border-[#24566B]/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A9C4D5]">
-          <div>
-            © {new Date().getFullYear()} Smart HRM Enterprise. All rights reserved.
-          </div>
+          <div>© {new Date().getFullYear()} Smart HRM Enterprise. All rights reserved.</div>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setActiveTab('terms')}
-              className={`hover:underline cursor-pointer ${activeTab === 'terms' ? 'text-[#19D8E5] font-bold' : ''}`}
+              className={`hover:underline cursor-pointer ${
+                activeTab === 'terms' ? 'text-[#19D8E5] font-bold' : ''
+              }`}
             >
               Terms of Service
             </button>
             <span>•</span>
             <button
               onClick={() => setActiveTab('privacy')}
-              className={`hover:underline cursor-pointer ${activeTab === 'privacy' ? 'text-[#19D8E5] font-bold' : ''}`}
+              className={`hover:underline cursor-pointer ${
+                activeTab === 'privacy' ? 'text-[#19D8E5] font-bold' : ''
+              }`}
             >
               Privacy Policy
             </button>
@@ -463,4 +409,3 @@ const TermsPrivacyPolicy = ({ initialTab = 'terms' }) => {
 };
 
 export default TermsPrivacyPolicy;
-
