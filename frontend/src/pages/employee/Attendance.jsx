@@ -416,6 +416,7 @@ const Attendance = () => {
       <GPSGeofenceModal
         isOpen={activeModal === 'gps'}
         onClose={() => setActiveModal(null)}
+
         branchData={{
           ...user?.employee?.branch,
           attendance_policy: user?.employee?.attendance_policy,
