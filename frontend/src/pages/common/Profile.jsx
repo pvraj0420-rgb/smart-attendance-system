@@ -149,7 +149,7 @@ const Profile = () => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center bg-slate-100 dark:bg-[#0B3047] p-1 rounded-xl gap-1 text-xs font-bold">
+        <div className="flex items-center bg-slate-100 dark:bg-[#0B3047] p-1 rounded-xl gap-1 text-xs font-bold overflow-x-auto no-scrollbar shrink-0">
           <button
             onClick={() => {
               setActiveTab('overview');

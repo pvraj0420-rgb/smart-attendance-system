@@ -247,6 +247,38 @@ const initDatabase = async () => {
       console.warn('⚠️ [Legal & Support Seed Notice]:', seedErr.message);
     }
 
+    // Synchronize high-water employee sequence counter safely without touching existing records
+    try {
+      const allEmps = await Employee.findAll({ attributes: ['employee_code', 'id'], raw: true });
+      let maxNum = 1000;
+      for (const e of allEmps) {
+        if (e.employee_code) {
+          const match = e.employee_code.match(/(\d+)/);
+          if (match) {
+            const num = parseInt(match[1], 10);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
+          }
+        }
+        if (e.id && e.id > maxNum) maxNum = Math.max(maxNum, e.id);
+      }
+      const [seqSetting, created] = await Setting.findOrCreate({
+        where: { setting_key: 'next_employee_seq' },
+        defaults: {
+          setting_key: 'next_employee_seq',
+          setting_value: String(maxNum),
+          category: 'SYSTEM',
+          description: 'High-water sequence counter for automatic employee code generation'
+        }
+      });
+      if (!created && parseInt(seqSetting.setting_value, 10) < maxNum) {
+        seqSetting.setting_value = String(maxNum);
+        await seqSetting.save();
+      }
+      console.log(`✅ [Sequence Sync]: High-water employee sequence synchronized at ${maxNum}.`);
+    } catch (seqErr) {
+      console.warn('⚠️ [Sequence Sync Notice]:', seqErr.message);
+    }
+
     // Check if initial users exist, if not seed initial records
     const userCount = await User.count();
     if (userCount === 0) {

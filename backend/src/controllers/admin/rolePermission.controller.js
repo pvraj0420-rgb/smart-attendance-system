@@ -1,7 +1,12 @@
 const bcrypt = require('bcryptjs');
-const { Role, Permission, RolePermission, User, Employee, AuditLog } = require('../../models');
+const { Role, Permission, RolePermission, User, Employee, AuditLog, UserPermission, Notification, LoginLog, AttendanceCorrection, Leave, LegalPage, SupportTicket } = require('../../models');
 const permissionService = require('../../services/permissionService');
-const { successResponse, errorResponse } = require('../../utils/response');
+const {
+  successResponse,
+  errorResponse,
+  generateNextEmployeeCode,
+  generateNextRFIDCardNumber
+} = require('../../utils/response');
 
 /**
  * Get all roles with their assigned permissions and user counts
@@ -419,24 +424,34 @@ const deleteUser = async (req, res, next) => {
       return errorResponse(res, 'Root Super Administrator account cannot be deleted', 400);
     }
 
-    const { Employee, UserPermission, Notification, LoginLog } = require('../../models');
-
-    // If user is linked to an Employee record, set employee status to INACTIVE
-    if (targetUser.employee_id) {
-      await Employee.update({ status: 'INACTIVE' }, { where: { id: targetUser.employee_id } }).catch(() => { });
+    // Clean up foreign key references across system tables before deletion to prevent constraint errors
+    if (AuditLog) {
+      await AuditLog.update({ user_id: null }, { where: { user_id: id } }).catch(() => {});
+    }
+    if (AttendanceCorrection) {
+      await AttendanceCorrection.update({ reviewed_by: null }, { where: { reviewed_by: id } }).catch(() => {});
+    }
+    if (Leave) {
+      await Leave.update({ approved_by: null }, { where: { approved_by: id } }).catch(() => {});
+    }
+    if (LegalPage) {
+      await LegalPage.update({ updated_by: null }, { where: { updated_by: id } }).catch(() => {});
+    }
+    if (SupportTicket) {
+      await SupportTicket.update({ user_id: null }, { where: { user_id: id } }).catch(() => {});
     }
 
     // Clean up individual permission overrides
     if (UserPermission) {
-      await UserPermission.destroy({ where: { user_id: id } }).catch(() => { });
+      await UserPermission.destroy({ where: { user_id: id } }).catch(() => {});
     }
 
     // Clean up notifications & login logs
     if (Notification) {
-      await Notification.destroy({ where: { user_id: id } }).catch(() => { });
+      await Notification.destroy({ where: { user_id: id } }).catch(() => {});
     }
     if (LoginLog) {
-      await LoginLog.destroy({ where: { user_id: id } }).catch(() => { });
+      await LoginLog.destroy({ where: { user_id: id } }).catch(() => {});
     }
 
     // Invalidate permission cache
@@ -445,12 +460,7 @@ const deleteUser = async (req, res, next) => {
     const userEmail = targetUser.email;
     const userName = targetUser.name;
 
-    try {
-      await targetUser.destroy();
-    } catch (destroyErr) {
-      console.warn('Hard delete constrained by audit history, deactivating account instead:', destroyErr.message);
-      await targetUser.update({ status: 'INACTIVE' });
-    }
+    await targetUser.destroy();
 
     // Audit Log
     await AuditLog.create({
@@ -458,11 +468,11 @@ const deleteUser = async (req, res, next) => {
       user_name: req.user?.name || 'Administrator',
       action: 'DELETE_USER',
       module: 'USER_ACCESS',
-      description: `Deleted/deactivated user account '${userEmail}' (${userName}, ID: ${id})`,
+      description: `Permanently deleted user account '${userEmail}' (${userName}, ID: ${id})`,
       ip_address: req.ip || '127.0.0.1'
-    }).catch(() => { });
+    }).catch(() => {});
 
-    return successResponse(res, `User account '${userEmail}' removed successfully.`);
+    return successResponse(res, `User account '${userEmail}' permanently removed.`);
   } catch (error) {
     next(error);
   }
@@ -539,10 +549,9 @@ const createUser = async (req, res, next) => {
       const parts = name.trim().split(' ');
       const fName = parts[0] || 'User';
       const lName = parts.slice(1).join(' ') || 'Account';
-      const empCount = await Employee.count();
-      const employeeCode = `EMP-${1001 + empCount}`;
+      const employeeCode = await generateNextEmployeeCode();
       const attendancePin = Math.floor(1000 + Math.random() * 9000).toString();
-      const rfidCardNumber = `RFID-${98000 + empCount + 1}-X`;
+      const rfidCardNumber = generateNextRFIDCardNumber();
 
       const newEmp = await Employee.create({
         employee_code: employeeCode,

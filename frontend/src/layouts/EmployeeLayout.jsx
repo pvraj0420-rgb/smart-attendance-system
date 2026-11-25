@@ -53,14 +53,6 @@ const EmployeeLayout = () => {
 
   return (
     <div className={`authenticated-app-root min-h-screen ${darkMode ? 'dark' : ''}`}>
-      {/* Mobile Backdrop */}
-      {mobileSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-[#061B2C]/75 backdrop-blur-xs z-40 lg:hidden transition-opacity"
-          onClick={() => setMobileSidebarOpen(false)}
-        />
-      )}
-
       {/* Shared Left Sidebar (Employee Mode) */}
       <Sidebar
         isOpen={mobileSidebarOpen}

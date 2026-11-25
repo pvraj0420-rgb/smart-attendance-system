@@ -147,14 +147,14 @@ const Employees = () => {
   };
 
   const handleDeactivate = async (id) => {
-    if (window.confirm('Are you sure you want to deactivate this employee?')) {
+    if (window.confirm('Are you sure you want to permanently delete this employee profile? All exclusively associated records, documents, and credentials will be removed.')) {
       try {
         await deleteEmployee(id);
-        showToast('Employee deactivated successfully!');
+        showToast('Employee profile and associated data deleted successfully!');
         fetchData();
       } catch (err) {
         console.error(err);
-        alert(err.response?.data?.message || 'Failed to deactivate employee');
+        alert(err.response?.data?.message || 'Failed to delete employee profile');
       }
     }
   };
@@ -398,7 +398,7 @@ const Employees = () => {
                         <button
                           onClick={() => handleDeactivate(emp.id)}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
-                          title="Deactivate"
+                          title="Delete Profile"
                         >
                           <LuTrash2 size={15} />
                         </button>

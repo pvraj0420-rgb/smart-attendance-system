@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { EmployeeDocument, Employee } = require('../models');
 const { successResponse, errorResponse } = require('../utils/response');
 
@@ -78,8 +80,21 @@ const deleteDocument = async (req, res, next) => {
     const doc = await EmployeeDocument.findByPk(id);
     if (!doc) return errorResponse(res, 'Document not found', 404);
 
+    // Physically remove exclusively owned file if located on local disk
+    if (doc.file_path && !doc.file_path.startsWith('http')) {
+      const filename = path.basename(doc.file_path);
+      const fullPath = path.join(__dirname, '../../uploads', filename);
+      if (fs.existsSync(fullPath)) {
+        try {
+          fs.unlinkSync(fullPath);
+        } catch (fileErr) {
+          console.warn('Physical file cleanup notice:', fileErr.message);
+        }
+      }
+    }
+
     await doc.destroy();
-    return successResponse(res, 'Document deleted successfully');
+    return successResponse(res, 'Document and associated file deleted successfully');
   } catch (error) {
     next(error);
   }

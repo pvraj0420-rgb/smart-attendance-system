@@ -3,7 +3,8 @@ import { NavLink } from 'react-router-dom';
 import { LuLayoutDashboard, LuClock, LuFileText, LuSettings, LuBot } from 'react-icons/lu';
 
 const MobileBottomNav = ({ role, onOpenAIChat }) => {
-  const basePath = role === 'ADMIN_HR' ? '/admin' : '/employee';
+  const isAdm = role === 'ADMIN_HR' || role === 'admin' || role === 'hr_admin';
+  const basePath = isAdm ? '/admin' : '/employee';
 
   return (
     <nav className="mobile-bottom-nav">
@@ -16,13 +17,13 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         <span>Home</span>
       </NavLink>
 
-      {/* 2. Punch-In */}
+      {/* 2. Punch-In / Attendance */}
       <NavLink
         to={`${basePath}/attendance`}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
         <LuClock size={20} />
-        <span>Punch-In</span>
+        <span>{isAdm ? 'Attendance' : 'Punch-In'}</span>
       </NavLink>
 
       {/* 3. AI Center Floating Bubble */}
@@ -35,22 +36,22 @@ const MobileBottomNav = ({ role, onOpenAIChat }) => {
         <LuBot size={22} color="#ffffff" />
       </button>
 
-      {/* 4. Logs */}
+      {/* 4. Staff / Leaves */}
       <NavLink
-        to={`${basePath}/attendance`}
+        to={isAdm ? '/admin/employees' : '/employee/leaves'}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
         <LuFileText size={20} />
-        <span>Logs</span>
+        <span>{isAdm ? 'Staff' : 'Leaves'}</span>
       </NavLink>
 
-      {/* 5. Settings */}
+      {/* 5. Settings / Profile */}
       <NavLink
-        to={role === 'ADMIN_HR' ? '/admin/settings' : '/employee/profile'}
+        to={isAdm ? '/admin/settings' : '/employee/profile'}
         className={({ isActive }) => `mobile-nav-tab ${isActive ? 'active' : ''}`}
       >
         <LuSettings size={20} />
-        <span>Settings</span>
+        <span>{isAdm ? 'Settings' : 'Profile'}</span>
       </NavLink>
     </nav>
   );

@@ -13,7 +13,12 @@ const {
   RFIDCard
 } = require('../models');
 const permissionService = require('../services/permissionService');
-const { successResponse, errorResponse } = require('../utils/response');
+const {
+  successResponse,
+  errorResponse,
+  generateNextEmployeeCode,
+  generateNextRFIDCardNumber
+} = require('../utils/response');
 
 const generateToken = (user, employee) => {
   return jwt.sign(
@@ -201,11 +206,10 @@ const register = async (req, res, next) => {
       desId = defaultDesig ? defaultDesig.id : 1;
     }
 
-    // Auto-generate employee code, attendance PIN, and RFID badge
-    const empCount = await Employee.count();
-    const employeeCode = `EMP-${1001 + empCount}`;
+    // Auto-generate employee code using sequence generator, attendance PIN, and RFID badge
+    const employeeCode = await generateNextEmployeeCode();
     const attendancePin = req.body.attendance_pin || Math.floor(1000 + Math.random() * 9000).toString();
-    const rfidCardNumber = req.body.rfid_card_number || `RFID-${98000 + empCount + 1}-X`;
+    const rfidCardNumber = req.body.rfid_card_number || generateNextRFIDCardNumber();
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const now = new Date();
@@ -353,10 +357,9 @@ const googleAuth = async (req, res, next) => {
       const defaultShift = await Shift.findOne({ where: { status: 'ACTIVE' } });
       const defaultDesig = await Designation.findOne();
 
-      const empCount = await Employee.count();
-      const employeeCode = `EMP-${1001 + empCount}`;
+      const employeeCode = await generateNextEmployeeCode();
       const attendancePin = Math.floor(1000 + Math.random() * 9000).toString();
-      const rfidCardNumber = `RFID-${98000 + empCount + 1}-X`;
+      const rfidCardNumber = generateNextRFIDCardNumber();
       const randomPassword = await bcrypt.hash(`google_${googleId || Date.now()}`, 10);
       const now = new Date();
 

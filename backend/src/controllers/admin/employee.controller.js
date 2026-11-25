@@ -1,4 +1,7 @@
+const fs = require('fs');
+const path = require('path');
 const {
+  sequelize,
   Employee,
   Department,
   Designation,
@@ -6,10 +9,25 @@ const {
   Shift,
   EmployeeDocument,
   AuditLog,
-  RFIDCard
+  RFIDCard,
+  Attendance,
+  AttendanceLog,
+  AttendanceCorrection,
+  Leave,
+  Payroll,
+  SupportTicket,
+  User,
+  UserPermission,
+  Notification,
+  LoginLog
 } = require('../../models');
 const permissionService = require('../../services/permissionService');
-const { successResponse, errorResponse } = require('../../utils/response');
+const {
+  successResponse,
+  errorResponse,
+  generateNextEmployeeCode,
+  generateNextRFIDCardNumber
+} = require('../../utils/response');
 
 const getAllEmployees = async (req, res, next) => {
   try {
@@ -113,11 +131,9 @@ const createEmployee = async (req, res, next) => {
       return errorResponse(res, 'First name, last name, and email are required', 400);
     }
 
-    // Generate unique code
-    const count = await Employee.count();
-    const employee_code = `EMP-${String(count + 1).padStart(3, '0')}`;
-
-    const rfidCardNumber = req.body.rfid_card_number || `RFID-${Math.floor(1000 + Math.random() * 9000)}-X`;
+    // Generate unique code using persistent sequence counter to prevent reusing deleted IDs
+    const employee_code = await generateNextEmployeeCode();
+    const rfidCardNumber = req.body.rfid_card_number || generateNextRFIDCardNumber();
     const attendancePin = req.body.attendance_pin || Math.floor(1000 + Math.random() * 9000).toString();
 
     const newEmp = await Employee.create({
@@ -198,17 +214,108 @@ const deleteEmployee = async (req, res, next) => {
       return errorResponse(res, 'Employee not found', 404);
     }
 
-    await employee.update({ status: 'INACTIVE' });
+    // Protect root employee (ID 1)
+    if (parseInt(id, 10) === 1) {
+      return errorResponse(res, 'Root Administrator profile cannot be deleted.', 400);
+    }
 
-    await AuditLog.create({
-      user_id: req.user?.id || null,
-      user_name: req.user?.name || 'Admin',
-      action: 'DELETE_EMPLOYEE',
-      module: 'EMPLOYEES',
-      description: `Deactivated employee ${employee.first_name} ${employee.last_name}`
+    const employeeFullName = `${employee.first_name} ${employee.last_name}`;
+    const employeeCode = employee.employee_code;
+
+    // 1. Gather all associated documents to physically delete exclusively owned files
+    const documents = await EmployeeDocument.findAll({ where: { employee_id: id } });
+    for (const doc of documents) {
+      if (doc.file_path && !doc.file_path.startsWith('http')) {
+        const filename = path.basename(doc.file_path);
+        const fullPath = path.join(__dirname, '../../../uploads', filename);
+        if (fs.existsSync(fullPath)) {
+          try {
+            fs.unlinkSync(fullPath);
+          } catch (fileErr) {
+            console.warn('Physical document deletion notice:', fileErr.message);
+          }
+        }
+      }
+    }
+
+    // Gather and delete local avatar image if stored on disk
+    if (employee.photo && !employee.photo.startsWith('http')) {
+      const filename = path.basename(employee.photo);
+      const fullPath = path.join(__dirname, '../../../uploads', filename);
+      if (fs.existsSync(fullPath)) {
+        try {
+          fs.unlinkSync(fullPath);
+        } catch (photoErr) {}
+      }
+    }
+
+    // 2. Perform complete cascade profile cleanup in a transaction
+    await sequelize.transaction(async (t) => {
+      // Unlink subordinate employees
+      await Employee.update(
+        { manager_id: null },
+        { where: { manager_id: id }, transaction: t }
+      );
+
+      // Clean up department manager references
+      try {
+        await Department.update(
+          { manager_id: null },
+          { where: { manager_id: id }, transaction: t }
+        );
+      } catch (deptErr) {}
+
+      // Delete exclusively associated documents
+      await EmployeeDocument.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete assigned RFID cards
+      await RFIDCard.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete attendance corrections
+      await AttendanceCorrection.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete attendance logs
+      await AttendanceLog.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete attendance records
+      await Attendance.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete leaves
+      await Leave.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete payroll
+      await Payroll.destroy({ where: { employee_id: id }, transaction: t });
+
+      // Delete support tickets
+      await SupportTicket.destroy({ where: { employee_id: id }, transaction: t });
+
+      // If user account is linked to this employee, delete user and user-specific data
+      const linkedUser = await User.findOne({ where: { employee_id: id }, transaction: t });
+      if (linkedUser && linkedUser.id !== 1) {
+        await UserPermission.destroy({ where: { user_id: linkedUser.id }, transaction: t });
+        await Notification.destroy({ where: { user_id: linkedUser.id }, transaction: t });
+        await LoginLog.destroy({ where: { user_id: linkedUser.id }, transaction: t });
+        await permissionService.invalidateCache(linkedUser.id);
+        await linkedUser.destroy({ transaction: t });
+      }
+
+      // Delete the employee record itself
+      await employee.destroy({ transaction: t });
     });
 
-    return successResponse(res, 'Employee deactivated successfully');
+    // 3. Audit log the permanent profile deletion
+    await AuditLog.create({
+      user_id: req.user?.id || 1,
+      user_name: req.user?.name || 'Admin',
+      action: 'DELETE_EMPLOYEE_PROFILE',
+      module: 'EMPLOYEES',
+      description: `Permanently deleted employee profile and associated records for ${employeeFullName} (${employeeCode}, ID: ${id})`
+    }).catch(() => {});
+
+    return successResponse(
+      res,
+      `Employee profile '${employeeFullName}' (${employeeCode}) and all exclusively associated records were permanently deleted.`
+    );
   } catch (error) {
     next(error);
   }
@@ -222,7 +329,6 @@ const bulkImportEmployees = async (req, res, next) => {
     }
 
     const createdList = [];
-    let baseCount = await Employee.count();
 
     for (let i = 0; i < records.length; i++) {
       const rec = records[i];
@@ -244,8 +350,10 @@ const bulkImportEmployees = async (req, res, next) => {
         rec['Employee ID'] ||
         rec['Employee Code'] ||
         rec['employee_code'] ||
-        `EMP-${String(baseCount + 1).padStart(3, '0')}`;
-      baseCount++;
+        (await generateNextEmployeeCode());
+
+      const rfidCardNumber = rec.rfid_card_number || generateNextRFIDCardNumber();
+      const attendancePin = rec.attendance_pin || Math.floor(1000 + Math.random() * 9000).toString();
 
       const emp = await Employee.create({
         employee_code,
@@ -262,7 +370,8 @@ const bulkImportEmployees = async (req, res, next) => {
         employment_type: empType,
         emergency_contact: rec.emergency_contact || rec['Emergency Contact'] || null,
         photo: `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName + ' ' + lastName)}&background=2563eb&color=fff`,
-        rfid_card_number: `RFID-${Math.floor(1000 + Math.random() * 9000)}`,
+        rfid_card_number: rfidCardNumber,
+        attendance_pin: attendancePin,
         status: 'ACTIVE'
       });
       createdList.push(emp);
