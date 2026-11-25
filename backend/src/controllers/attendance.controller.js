@@ -1,4 +1,4 @@
-const { attendanceService, calculateDistanceMeters } = require('../services/attendanceService');
+const { attendanceService, calculateDistanceMeters, isInsideIndia } = require('../services/attendanceService');
 const { Branch, QRToken, RFIDCard, Employee, Attendance, AttendanceLog } = require('../models');
 const permissionService = require('../services/permissionService');
 const { successResponse, errorResponse } = require('../utils/response');
@@ -177,28 +177,104 @@ const verifyGPS = async (req, res, next) => {
     const { latitude, longitude, branch_id } = req.body;
     if (!latitude || !longitude) return errorResponse(res, 'Coordinates required', 400);
 
+    const numLat = parseFloat(latitude);
+    const numLng = parseFloat(longitude);
+    if (isNaN(numLat) || isNaN(numLng) || numLat < -90 || numLat > 90 || numLng < -180 || numLng > 180) {
+      return errorResponse(res, 'Invalid GPS coordinates provided', 400);
+    }
+
+    // Determine employee's assigned policy from MySQL
+    let employee = null;
+    if (req.user?.employee_id) {
+      employee = await Employee.findByPk(req.user.employee_id, {
+        include: [{ model: Branch, as: 'branch' }]
+      });
+    }
+
     let branch = null;
     if (branch_id) {
       branch = await Branch.findByPk(branch_id);
+    } else if (employee?.branch) {
+      branch = employee.branch;
     } else {
       branch = await Branch.findOne({ where: { status: 'ACTIVE' } });
     }
-    if (!branch) return errorResponse(res, 'Branch not found', 404);
 
-    const distance = calculateDistanceMeters(
-      parseFloat(latitude),
-      parseFloat(longitude),
-      parseFloat(branch.latitude),
-      parseFloat(branch.longitude)
-    );
-    const radius = branch.geofence_radius || 300;
-    const isInside = distance <= radius;
+    const insideIndia = isInsideIndia(numLat, numLng);
 
-    return successResponse(res, isInside ? 'Inside branch geofence' : 'Outside branch geofence', {
-      isInside,
+    let distance = null;
+    let allowedRadius = branch?.geofence_radius || 250;
+    if (branch && branch.latitude && branch.longitude) {
+      distance = calculateDistanceMeters(
+        numLat,
+        numLng,
+        parseFloat(branch.latitude),
+        parseFloat(branch.longitude)
+      );
+      allowedRadius = branch.geofence_radius || 250;
+    }
+
+    const isInsideOffice = distance !== null && distance <= allowedRadius;
+
+    const rawPolicy = String(employee?.attendance_policy || 'OFFICE').toUpperCase().trim();
+    let policyType = 'OFFICE';
+    if (rawPolicy.includes('ANYWHERE')) policyType = 'ANYWHERE';
+    else if (rawPolicy.includes('HYBRID')) policyType = 'HYBRID';
+
+    const isRemoteAuth = Boolean(employee?.remote_allowed);
+
+    let isAllowed = false;
+    let statusMsg = '';
+
+    if (policyType === 'ANYWHERE') {
+      if (!insideIndia) {
+        isAllowed = false;
+        statusMsg = 'GPS location is outside Indian territory. Anywhere in India policy requires attendance within India.';
+      } else {
+        isAllowed = true;
+        statusMsg = 'Location verified within Indian territory (Anywhere in India policy).';
+      }
+    } else if (policyType === 'OFFICE') {
+      if (isInsideOffice) {
+        isAllowed = true;
+        statusMsg = `Within office geofence (${distance}m away, allowed radius: ${allowedRadius}m).`;
+      } else {
+        isAllowed = false;
+        statusMsg = `Outside office geofence (${distance !== null ? distance + 'm away from ' + (branch?.name || 'office') : 'No branch coordinates'}, allowed radius: ${allowedRadius}m).`;
+      }
+    } else if (policyType === 'HYBRID') {
+      if (isInsideOffice) {
+        isAllowed = true;
+        statusMsg = 'Within office geofence (Office Punch).';
+      } else if (isRemoteAuth) {
+        if (!insideIndia) {
+          isAllowed = false;
+          statusMsg = 'Remote attendance is only permitted within Indian territory.';
+        } else {
+          isAllowed = true;
+          statusMsg = `Approved Remote/Field punch authorized (~${distance}m away from office).`;
+        }
+      } else {
+        isAllowed = false;
+        statusMsg = `Outside office geofence (${distance}m away) without remote work authorization.`;
+      }
+    }
+
+    return successResponse(res, statusMsg, {
+      isAllowed,
+      isInsideGeofence: isInsideOffice,
+      isInsideIndia: insideIndia,
       distanceMeters: distance,
-      allowedRadius: radius,
-      branch: branch.name
+      allowedRadius,
+      policyType,
+      policyApplied: isAllowed
+        ? policyType === 'ANYWHERE'
+          ? 'Anywhere in India'
+          : isInsideOffice
+          ? 'Office Location'
+          : 'Hybrid Attendance (Approved Remote/Field)'
+        : null,
+      branch: branch?.name || 'Main Office'
     });
   } catch (error) {
     next(error);

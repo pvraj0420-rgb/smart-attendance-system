@@ -416,7 +416,11 @@ const Attendance = () => {
       <GPSGeofenceModal
         isOpen={activeModal === 'gps'}
         onClose={() => setActiveModal(null)}
-        branchData={user?.employee?.branch}
+        branchData={{
+          ...user?.employee?.branch,
+          attendance_policy: user?.employee?.attendance_policy,
+          remote_allowed: user?.employee?.remote_allowed,
+        }}
         onPunchSuccess={handlePunchSuccess}
       />
       <QRScannerModal

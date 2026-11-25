@@ -579,12 +579,12 @@ const Dashboard = () => {
         isOpen={activeModal === 'gps'}
         onClose={() => setActiveModal(null)}
         branchData={{
-          name: emp.branch,
-          latitude: emp.branch_latitude,
-          longitude: emp.branch_longitude,
-          geofence_radius: emp.geofence_radius,
-          attendance_policy: emp.attendance_policy,
-          remote_allowed: emp.remote_allowed,
+          name: emp.branch || user?.employee?.branch?.name,
+          latitude: emp.branch_latitude || user?.employee?.branch?.latitude,
+          longitude: emp.branch_longitude || user?.employee?.branch?.longitude,
+          geofence_radius: emp.geofence_radius || user?.employee?.branch?.geofence_radius,
+          attendance_policy: emp.attendance_policy || user?.employee?.attendance_policy,
+          remote_allowed: emp.remote_allowed !== undefined ? emp.remote_allowed : user?.employee?.remote_allowed,
         }}
         onPunchSuccess={handleModalPunchSuccess}
       />

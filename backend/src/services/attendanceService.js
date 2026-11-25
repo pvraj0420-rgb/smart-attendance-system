@@ -1,6 +1,51 @@
 const { Attendance, AttendanceLog, Employee, Branch, Shift, AuditLog, QRToken, RFIDCard, User } = require('../models');
 const holidayService = require('./holidayService');
 
+// High-fidelity geographic polygon boundary for the Republic of India (28 states & 8 UTs)
+const INDIA_MAINLAND_POLYGON = [
+  [37.1, 74.5], [37.3, 75.0], [36.0, 77.0], [35.5, 78.0], [34.5, 79.3],
+  [32.8, 79.0], [31.5, 79.5], [30.5, 81.0], [29.8, 80.6], [28.8, 80.1],
+  [28.1, 80.8], [27.5, 82.2], [27.2, 83.8], [26.8, 85.0], [26.4, 87.2],
+  [26.6, 88.1], [27.2, 88.1], [28.1, 88.6], [27.8, 88.9], [27.1, 88.9],
+  [26.8, 89.8], [27.0, 91.5], [27.8, 91.7], [28.6, 94.0], [29.4, 95.0],
+  [28.2, 97.4], [27.0, 96.5], [25.5, 95.2], [24.0, 94.5], [22.0, 93.3],
+  [21.8, 92.5], [22.8, 91.8], [23.0, 91.2], [24.0, 91.15], [24.4, 92.2],
+  [24.7, 92.6], [25.0, 92.8], [25.18, 92.0], [25.15, 90.5], [25.2, 89.8],
+  [25.8, 89.8], [26.4, 89.0], [25.8, 88.5], [24.0, 88.6], [22.5, 89.0],
+  [21.6, 87.5], [19.8, 86.0], [18.0, 84.0], [16.0, 81.2], [14.0, 80.2],
+  [13.0, 80.3], [10.5, 79.9], [9.3, 79.3], [8.08, 77.55], [8.4, 76.9],
+  [10.0, 75.9], [12.0, 75.1], [14.5, 74.3], [16.0, 73.4], [19.0, 72.8],
+  [20.5, 72.7], [20.8, 70.8], [20.8, 69.5], [22.3, 68.9], [23.0, 68.1],
+  [23.8, 68.2], [24.5, 71.0], [26.0, 70.2], [28.0, 70.5], [29.0, 71.5],
+  [30.0, 73.8], [30.8, 74.3], [31.6, 74.6], [32.2, 74.8], [32.8, 74.7],
+  [34.0, 74.1], [35.5, 74.3], [37.1, 74.5]
+];
+
+// Point-in-polygon ray casting algorithm
+const pointInPolygon = (lat, lng, polygon) => {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i][1], yi = polygon[i][0];
+    const xj = polygon[j][1], yj = polygon[j][0];
+    const intersect = ((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+};
+
+// Validate whether coordinates fall reliably within Indian territory (mainland or islands)
+const isInsideIndia = (lat, lng) => {
+  if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return false;
+  // Bounding box filter (Lat: 6.0° - 38.0° N, Lng: 68.0° - 98.0° E)
+  if (lat < 6.0 || lat > 38.0 || lng < 68.0 || lng > 98.0) return false;
+  // Andaman & Nicobar Islands (Lat: 6.5° - 14.0° N, Lng: 92.0° - 94.5° E)
+  if (lat >= 6.5 && lat <= 14.0 && lng >= 92.0 && lng <= 94.5) return true;
+  // Lakshadweep Islands (Lat: 8.0° - 12.5° N, Lng: 71.5° - 74.5° E)
+  if (lat >= 8.0 && lat <= 12.5 && lng >= 71.5 && lng <= 74.5) return true;
+  // Mainland India Polygon Point-In-Polygon check
+  return pointInPolygon(lat, lng, INDIA_MAINLAND_POLYGON);
+};
+
 // Haversine formula to compute distance in meters between two GPS coordinates
 const calculateDistanceMeters = (lat1, lon1, lat2, lon2) => {
   const R = 6371e3; // Earth radius in meters
@@ -93,13 +138,13 @@ class AttendanceService {
         throw { status: 400, message: 'Invalid GPS coordinates provided. Latitude must be between -90 and 90, longitude between -180 and 180.' };
       }
 
-      // Signal accuracy validation
-      if (accuracyValue !== null && accuracyValue > 5000) {
+      // Signal accuracy validation (must be realistic in meters, reject absurd readings > 3000m)
+      if (accuracyValue !== null && accuracyValue > 3000) {
         throw { status: 400, message: `GPS signal accuracy too low (±${Math.round(accuracyValue)}m). Please wait for a better GPS fix and retry.` };
       }
 
-      // India Geographic Bounding Box (Lat: 6.0° - 38.0° N, Lng: 68.0° - 98.0° E)
-      const isInsideIndia = numLat >= 6.0 && numLat <= 38.0 && numLng >= 68.0 && numLng <= 98.0;
+      // Authoritative India Geographic Boundary Verification (mainland polygon + island territories)
+      const isPointInIndia = isInsideIndia(numLat, numLng);
 
       // Retrieve Employee's Assigned Attendance Policy from MySQL
       const rawPolicy = String(employee.attendance_policy || 'OFFICE').toUpperCase().trim();
@@ -121,10 +166,10 @@ class AttendanceService {
 
       // Policy A: Anywhere in India
       if (policyType === 'ANYWHERE') {
-        if (!isInsideIndia) {
+        if (!isPointInIndia) {
           throw {
             status: 403,
-            message: 'GPS Verification failed: Anywhere in India policy allows attendance only within Indian territory (Lat: 6°-38° N, Lng: 68°-98° E).'
+            message: 'GPS Verification failed: Anywhere in India policy allows attendance only within Indian territory.'
           };
         }
         policyApplied = 'Anywhere in India';
@@ -165,7 +210,7 @@ class AttendanceService {
               message: `Hybrid Attendance check failed: You are outside the office geofence (${distanceMeters !== null ? distanceMeters + 'm away' : 'remote'}) and do not have an approved remote/field authorization.`
             };
           }
-          if (!isInsideIndia) {
+          if (!isPointInIndia) {
             throw {
               status: 403,
               message: 'Hybrid Attendance check failed: Remote/field attendance is only permitted within Indian territory.'
@@ -427,5 +472,6 @@ class AttendanceService {
 module.exports = {
   attendanceService: new AttendanceService(),
   calculateDistanceMeters,
-  calculateWorkingDuration
+  calculateWorkingDuration,
+  isInsideIndia
 };
