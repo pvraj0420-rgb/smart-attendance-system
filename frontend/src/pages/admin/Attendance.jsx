@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LuClock, LuQrCode, LuMapPin, LuRadio, LuSearch, LuPlus, LuZap, LuCircleCheck as LuCheckCircle2, LuX, LuDownload, LuPen as LuEdit2, LuTrash2, LuCloudUpload as LuUploadCloud, LuFileSpreadsheet } from 'react-icons/lu';
+import { LuClock, LuQrCode, LuMapPin, LuRadio, LuSearch, LuPlus, LuZap, LuCircleCheck as LuCheckCircle2, LuX, LuDownload, LuCopy, LuPen as LuEdit2, LuTrash2, LuCloudUpload as LuUploadCloud, LuFileSpreadsheet } from 'react-icons/lu';
 import {
   getAttendance,
   getQRCodeToken,
@@ -609,6 +609,34 @@ const Attendance = () => {
               />
               <div className="mt-3 text-xs text-emerald-500 font-bold">
                 ● Active Token (Valid for 5 mins)
+              </div>
+
+              <div className="flex items-center justify-center gap-2 mt-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (qrData.token) {
+                      navigator.clipboard.writeText(qrData.token);
+                      showToast('QR token copied to clipboard!');
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#00B8B0]/10 hover:bg-[#00B8B0]/20 text-[#00B8B0] flex items-center gap-1.5 transition"
+                  title="Copy QR token string"
+                >
+                  <LuCopy size={13} />
+                  <span>Copy Token</span>
+                </button>
+                {qrData.qrDataUrl && (
+                  <a
+                    href={qrData.qrDataUrl}
+                    download="office-attendance-qr.png"
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition"
+                    title="Download QR code image"
+                  >
+                    <LuDownload size={13} />
+                    <span>Download PNG</span>
+                  </a>
+                )}
               </div>
             </div>
 
