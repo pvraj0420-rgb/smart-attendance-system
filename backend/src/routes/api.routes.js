@@ -162,9 +162,9 @@ router.put('/rfid/:id', verifyToken, checkPermission('attendance.manual.override
 router.delete('/rfid/:id', verifyToken, checkPermission('attendance.manual.override'), rfidController.deleteCard);
 router.put('/rfid/:id/status', verifyToken, checkPermission('attendance.manual.override'), rfidController.updateCardStatus);
 
-// 17. QR Management
-router.post('/qr/generate', verifyToken, checkPermission('attendance.view'), qrController.generateQR);
-router.get('/qr/active', verifyToken, checkPermission('attendance.view'), qrController.getActiveQR);
+// 17. QR Management (Accessible to authenticated staff and administrators)
+router.post('/qr/generate', verifyToken, qrController.generateQR);
+router.get('/qr/active', verifyToken, qrController.getActiveQR);
 router.post('/qr/verify', verifyToken, qrController.verifyQRToken);
 router.delete('/qr/:id', verifyToken, checkPermission('attendance.manual.override'), qrController.deleteQR);
 

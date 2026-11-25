@@ -16,6 +16,8 @@ import {
   LuDownload,
   LuCheck,
   LuCircleAlert as LuAlertCircle,
+  LuTimer,
+  LuClock,
 } from 'react-icons/lu';
 import api from '../services/api';
 
@@ -25,7 +27,7 @@ import api from '../services/api';
  * 1. Camera Scanning (Live preview & BarcodeDetector auto-detect)
  * 2. QR Image Upload (File picker & local decoding)
  * 3. Copy/Paste QR Image (Ctrl+V paste event & clipboard image decoding)
- * 4. Office QR Generator (Display, Copy, Download, and Token Refresh)
+ * 4. Office QR Generator with Live 10-Minute Countdown Timer & Strict Expiration Enforcement
  * 5. Floating window dragging, viewport boundary clamping, minimize, restore, and close
  */
 const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
@@ -38,6 +40,11 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   const [token, setToken] = useState('');
   const [qrImage, setQrImage] = useState('');
   const [branchName, setBranchName] = useState('Office Branch');
+  const [generatedAt, setGeneratedAt] = useState(null);
+  const [expiresAt, setExpiresAt] = useState(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(600);
+  const [isExpired, setIsExpired] = useState(false);
+
   const [manualToken, setManualToken] = useState('');
   const [punching, setPunching] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -158,7 +165,41 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
     });
   };
 
-  // Fetch active daily QR code from backend
+  // Helper to parse backend QR item and initialize 10-minute timer state
+  const updateQRStateFromItem = (item) => {
+    const rawToken = item.token || item.qr_token || '';
+    setToken(rawToken);
+    setManualToken(rawToken);
+    if (item.qr_image) {
+      setQrImage(item.qr_image);
+    }
+    if (item.branch?.name) {
+      setBranchName(item.branch.name);
+    } else if (item.branch_name) {
+      setBranchName(item.branch_name);
+    }
+
+    const gen = item.generated_at
+      ? new Date(item.generated_at)
+      : item.created_at
+      ? new Date(item.created_at)
+      : new Date();
+    setGeneratedAt(gen);
+
+    let exp = null;
+    if (item.expires_at) {
+      exp = new Date(item.expires_at);
+    } else {
+      exp = new Date(gen.getTime() + 10 * 60 * 1000); // 10 minutes default
+    }
+    setExpiresAt(exp);
+
+    const diffSec = Math.max(0, Math.floor((exp.getTime() - Date.now()) / 1000));
+    setRemainingSeconds(diffSec);
+    setIsExpired(diffSec <= 0);
+  };
+
+  // Fetch active QR code from backend
   const fetchActiveQR = async () => {
     setLoading(true);
     setFeedback(null);
@@ -166,17 +207,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
       const res = await api.get('/qr/active');
       const list = Array.isArray(res.data?.data) ? res.data.data : [];
       if (list.length > 0) {
-        const item = list[0];
-        setToken(item.token || '');
-        if (!manualToken) {
-          setManualToken(item.token || '');
-        }
-        if (item.qr_image) {
-          setQrImage(item.qr_image);
-        }
-        if (item.branch?.name) {
-          setBranchName(item.branch.name);
-        }
+        updateQRStateFromItem(list[0]);
       }
     } catch (err) {
       console.error('Failed to fetch active QR token', err);
@@ -184,6 +215,67 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Generate a brand new 10-minute QR code with immediate countdown reset
+  const handleGenerateNewQR = async () => {
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const res = await api.post('/qr/generate');
+      const data = res.data?.data;
+      if (data) {
+        updateQRStateFromItem(data);
+        setFeedback({ error: false, text: 'Fresh 10-minute QR Code generated successfully!' });
+      } else {
+        await fetchActiveQR();
+      }
+    } catch (err) {
+      console.error('Failed to generate new QR token', err);
+      setFeedback({
+        error: true,
+        text: err?.response?.data?.message || 'Failed to generate new QR code. Please try again.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Live countdown timer ticking every second
+  useEffect(() => {
+    if (!expiresAt) return;
+
+    const tick = () => {
+      const now = Date.now();
+      const expMs = expiresAt.getTime();
+      const diffSec = Math.max(0, Math.floor((expMs - now) / 1000));
+      setRemainingSeconds(diffSec);
+      if (diffSec <= 0) {
+        setIsExpired(true);
+      } else {
+        setIsExpired(false);
+      }
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [expiresAt]);
+
+  const formatCountdown = (totalSec) => {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  const formatClockTime = (dateObj) => {
+    if (!dateObj) return '--:--:--';
+    return dateObj.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
   };
 
   // Center window on initial open and handle camera startup
@@ -497,6 +589,15 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
   const handlePunch = async (overrideToken) => {
     const finalToken = overrideToken || manualToken || token;
     if (!finalToken.trim()) return;
+
+    // Prevent punch if user is punching active office QR and it has expired
+    if ((finalToken === token || !overrideToken) && isExpired) {
+      setFeedback({
+        error: true,
+        text: 'This QR code has expired (10-minute validity exceeded). Please click Refresh / New QR to get an active QR code.',
+      });
+      return;
+    }
 
     setPunching(true);
     try {
@@ -863,21 +964,41 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           {/* TAB 2: OFFICE QR GENERATOR & DISPLAY */}
           {activeTab === 'generator' && (
             <div className="space-y-3">
-              {/* Branch indicator */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#0B3047] text-xs font-semibold text-[#082B40] dark:text-white border border-[#D2E4EE] dark:border-[#24566B]">
-                <LuBuilding2 size={13} className="text-[#00B8B0]" />
-                <span>
-                  Active Terminal: <strong>{branchName}</strong>
-                </span>
+              {/* Header Info Badges: Active Terminal & Status Badge */}
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#0B3047] text-[11px] font-semibold text-[#082B40] dark:text-white border border-[#D2E4EE] dark:border-[#24566B] truncate max-w-[200px]">
+                  <LuBuilding2 size={13} className="text-[#00B8B0] shrink-0" />
+                  <span className="truncate">{branchName}</span>
+                </div>
+
+                {/* Status Badge */}
+                <div
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+                    isExpired
+                      ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
+                      : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isExpired ? 'bg-rose-500' : 'bg-emerald-400 animate-pulse'
+                    }`}
+                  />
+                  <span>{isExpired ? 'EXPIRED' : 'ACTIVE'}</span>
+                </div>
               </div>
 
-              {/* Viewfinder displaying official QR image */}
-              <div className="qr-scanner-frame relative mx-auto w-[250px] h-[250px] bg-slate-900/95 rounded-2xl flex items-center justify-center overflow-hidden border-2 border-emerald-500/40 shadow-inner">
-                <div className="qr-laser-line animating"></div>
-                <div className="scanner-corners corner-tl"></div>
-                <div className="scanner-corners corner-tr"></div>
-                <div className="scanner-corners corner-bl"></div>
-                <div className="scanner-corners corner-br"></div>
+              {/* Viewfinder displaying official high-resolution QR image */}
+              <div
+                className={`qr-scanner-frame relative mx-auto w-[250px] h-[250px] bg-slate-900/95 rounded-2xl flex items-center justify-center overflow-hidden border-2 shadow-inner transition-colors ${
+                  isExpired ? 'border-rose-500/60' : 'border-emerald-500/40'
+                }`}
+              >
+                {!isExpired && <div className="qr-laser-line animating"></div>}
+                <div className={`scanner-corners corner-tl ${isExpired ? '!border-rose-500' : ''}`}></div>
+                <div className={`scanner-corners corner-tr ${isExpired ? '!border-rose-500' : ''}`}></div>
+                <div className={`scanner-corners corner-bl ${isExpired ? '!border-rose-500' : ''}`}></div>
+                <div className={`scanner-corners corner-br ${isExpired ? '!border-rose-500' : ''}`}></div>
 
                 <div className="p-3 text-center flex flex-col items-center justify-center z-10 w-full h-full">
                   {loading ? (
@@ -886,16 +1007,39 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                       <span className="text-xs font-semibold mt-2">Loading Daily QR Code...</span>
                     </div>
                   ) : qrImage ? (
-                    <div className="flex flex-col items-center">
+                    <div className="relative flex flex-col items-center">
                       <img
                         src={qrImage}
-                        alt="Active Office QR Code"
-                        className="w-40 h-40 object-contain rounded-xl bg-white p-2 shadow-lg"
+                        alt="Active Office Attendance QR Code"
+                        className={`w-40 h-40 object-contain rounded-xl bg-white p-2 shadow-lg transition duration-200 ${
+                          isExpired ? 'opacity-30 grayscale' : ''
+                        }`}
                       />
-                      <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
-                        <LuShieldCheck size={13} />
-                        <span>Dynamic Live QR Active</span>
-                      </div>
+
+                      {/* Expired Overlay Banner */}
+                      {isExpired ? (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center p-2 rounded-xl bg-slate-950/85 text-white animate-fade-in">
+                          <LuAlertCircle size={28} className="text-rose-400 mb-1" />
+                          <span className="text-xs font-extrabold text-rose-300">
+                            QR Code Expired
+                          </span>
+                          <span className="text-[10px] text-slate-300 text-center leading-tight mt-0.5">
+                            10-min validity elapsed
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleGenerateNewQR}
+                            className="mt-2 px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold rounded-lg text-[10px] shadow-sm transition flex items-center gap-1 cursor-pointer"
+                          >
+                            <LuRefreshCw size={11} /> Generate New QR
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mt-2 flex items-center gap-1 text-[11px] font-bold text-emerald-400">
+                          <LuShieldCheck size={13} />
+                          <span>10-Minute Security Token</span>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-2 text-slate-300">
@@ -909,12 +1053,70 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                 </div>
               </div>
 
-              {/* Generator Actions: Copy QR Token / Download PNG / Refresh */}
-              <div className="flex items-center justify-center gap-2 pt-1">
+              {/* LIVE 10-MINUTE COUNTDOWN TIMER BOX */}
+              <div
+                className={`p-2.5 rounded-xl border text-center transition-all ${
+                  isExpired
+                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-500 dark:text-rose-400'
+                    : remainingSeconds <= 60
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
+                    : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <div className="flex items-center gap-1.5">
+                    <LuTimer
+                      size={15}
+                      className={!isExpired && remainingSeconds <= 60 ? 'animate-bounce' : ''}
+                    />
+                    <span>
+                      {isExpired
+                        ? 'Validity Expired'
+                        : `Valid for: ${formatCountdown(remainingSeconds)}`}
+                    </span>
+                  </div>
+
+                  <span className="text-xs font-mono font-extrabold tracking-wider">
+                    {isExpired ? '00:00' : formatCountdown(remainingSeconds)}
+                  </span>
+                </div>
+
+                {/* Progress bar visual indicator */}
+                <div className="w-full bg-slate-200 dark:bg-slate-700/60 h-1.5 rounded-full mt-2 overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-1000 ${
+                      isExpired
+                        ? 'bg-rose-500 w-0'
+                        : remainingSeconds <= 60
+                        ? 'bg-amber-500'
+                        : 'bg-gradient-to-r from-teal-500 to-emerald-500'
+                    }`}
+                    style={{
+                      width: isExpired
+                        ? '0%'
+                        : `${Math.min(100, Math.max(0, (remainingSeconds / 600) * 100))}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Generated & Expiration Timestamp Details */}
+                <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-[#A9C4D5] mt-1.5 pt-1 border-t border-slate-200/50 dark:border-white/10 font-medium">
+                  <span className="flex items-center gap-1">
+                    <LuClock size={10} /> Gen: {formatClockTime(generatedAt)}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <LuClock size={10} /> Exp: {formatClockTime(expiresAt)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Generator Actions: Copy QR Token / Download PNG / Generate New QR */}
+              <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">
                 <button
                   type="button"
                   onClick={handleCopyQR}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold text-[#00B8B0] bg-[#00B8B0]/10 hover:bg-[#00B8B0]/20 transition"
+                  disabled={loading || !token}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-[#00B8B0] bg-[#00B8B0]/10 hover:bg-[#00B8B0]/20 transition disabled:opacity-50 cursor-pointer"
                   title="Copy QR token to clipboard"
                 >
                   {copiedToast ? <LuCheck size={13} className="text-emerald-500" /> : <LuCopy size={13} />}
@@ -925,7 +1127,8 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
                   <button
                     type="button"
                     onClick={handleDownloadQR}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition"
+                    disabled={loading}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
                     title="Download QR code image as PNG"
                   >
                     <LuDownload size={13} />
@@ -935,12 +1138,13 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={fetchActiveQR}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition"
-                  title="Generate or refresh token"
+                  onClick={handleGenerateNewQR}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition cursor-pointer"
+                  title="Generate fresh 10-minute QR code"
                 >
-                  <LuRefreshCw size={13} />
-                  <span>Refresh</span>
+                  <LuRefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+                  <span>Refresh / New QR</span>
                 </button>
               </div>
             </div>
@@ -955,7 +1159,7 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
               <button
                 type="button"
                 onClick={fetchActiveQR}
-                className="text-[11px] font-semibold text-[#00B8B0] hover:underline flex items-center gap-1"
+                className="text-[11px] font-semibold text-[#00B8B0] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <LuRefreshCw size={11} /> Sync
               </button>
@@ -991,12 +1195,24 @@ const QRScannerModal = ({ isOpen, onClose, onScanSuccess }) => {
           </button>
           <button
             type="button"
-            disabled={loading || punching || (!manualToken && !token)}
+            disabled={
+              loading ||
+              punching ||
+              (!manualToken && !token) ||
+              (activeTab === 'generator' && isExpired) ||
+              (manualToken === token && isExpired)
+            }
             onClick={() => handlePunch()}
-            className="btn-primary flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
+            className="btn-primary flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2.5 px-5 rounded-xl shadow-md text-xs sm:text-sm"
           >
             <LuZap size={15} />
-            <span>{punching ? 'Recording Punch...' : 'Scan & Punch Now'}</span>
+            <span>
+              {punching
+                ? 'Recording Punch...'
+                : (activeTab === 'generator' && isExpired) || (manualToken === token && isExpired)
+                ? 'QR Expired (Refresh First)'
+                : 'Scan & Punch Now'}
+            </span>
           </button>
         </div>
       </div>

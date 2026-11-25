@@ -3,16 +3,16 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SidebarProvider } from './context/SidebarContext';
 import AppRoutes from './routes/AppRoutes';
-import { LuChevronUp, LuChevronDown } from 'react-icons/lu';
+import { LuChevronUp } from 'react-icons/lu';
 
 /**
- * Global Floating Up/Down Scroll Arrows
+ * Global Floating Single Up Scroll Arrow
  * Automatically monitors page scroll positions across ALL website pages.
- * Displays smooth-scroll arrows on the right side using blue-to-green gradient circular design.
+ * Displays smooth-scroll to top arrow on the right side using blue-to-green gradient circular design.
+ * Automatically hidden when at the top or when the page has no vertical scroll.
  */
 const GlobalScrollArrows = () => {
   const [showUp, setShowUp] = useState(false);
-  const [showDown, setShowDown] = useState(false);
   const location = useLocation();
   const activeContainerRef = useRef(null);
 
@@ -74,15 +74,11 @@ const GlobalScrollArrows = () => {
 
     if (!hasOverflow) {
       setShowUp(false);
-      setShowDown(false);
       return;
     }
 
-    // Show Up Arrow when scrolled down past 60px
+    // Show Up Arrow only when scrolled down past 60px
     setShowUp(scrollTop > 60);
-
-    // Show Down Arrow when more than 60px above the bottom
-    setShowDown(scrollTop + clientHeight < scrollHeight - 60);
   }, [getPrimaryScrollContainer]);
 
   useEffect(() => {
@@ -127,20 +123,7 @@ const GlobalScrollArrows = () => {
     }
   };
 
-  const scrollToBottom = () => {
-    const container = activeContainerRef.current || getPrimaryScrollContainer();
-    if (container === window) {
-      const maxScroll = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight
-      );
-      window.scrollTo({ top: maxScroll, behavior: 'smooth' });
-    } else if (container) {
-      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-    }
-  };
-
-  if (!showUp && !showDown) return null;
+  if (!showUp) return null;
 
   // Responsive safe-zone placement: avoids overlapping floating AI bot and mobile bottom nav
   const isAuthOrLegal = [
@@ -159,33 +142,17 @@ const GlobalScrollArrows = () => {
     <div
       className={`fixed ${bottomClass} z-40 flex flex-col items-center gap-2 select-none transition-all duration-300 pointer-events-none`}
       role="region"
-      aria-label="Page navigation scroll arrows"
+      aria-label="Scroll to top navigation"
     >
-      {/* Up Arrow */}
-      {showUp && (
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg shadow-[#00B8B0]/30 hover:shadow-xl hover:shadow-[#00B8B0]/50 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center border border-white/25 focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/50 animate-pop-in cursor-pointer"
-          title="Scroll to top"
-          aria-label="Scroll to top"
-        >
-          <LuChevronUp size={20} className="stroke-[2.5]" />
-        </button>
-      )}
-
-      {/* Down Arrow */}
-      {showDown && (
-        <button
-          type="button"
-          onClick={scrollToBottom}
-          className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg shadow-[#00B8B0]/30 hover:shadow-xl hover:shadow-[#00B8B0]/50 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center border border-white/25 focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/50 animate-pop-in cursor-pointer"
-          title="Scroll to bottom"
-          aria-label="Scroll to bottom"
-        >
-          <LuChevronDown size={20} className="stroke-[2.5]" />
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-[#00B8B0] to-[#19D8E5] text-white shadow-lg shadow-[#00B8B0]/30 hover:shadow-xl hover:shadow-[#00B8B0]/50 hover:scale-110 active:scale-95 transition-all duration-200 flex items-center justify-center border border-white/25 focus:outline-none focus:ring-2 focus:ring-[#00B8B0]/50 animate-pop-in cursor-pointer"
+        title="Scroll to top"
+        aria-label="Scroll to top"
+      >
+        <LuChevronUp size={20} className="stroke-[2.5]" />
+      </button>
     </div>
   );
 };

@@ -136,12 +136,28 @@ const verifyQR = async (req, res, next) => {
     const { qr_token, branch_id } = req.body;
     if (!qr_token) return errorResponse(res, 'QR token is required', 400);
 
-    const record = await QRToken.findOne({ where: { token: qr_token, status: 'ACTIVE' } });
-    if (!record || new Date(record.expires_at) < new Date()) {
-      return errorResponse(res, 'QR Code is expired or invalid', 400);
+    let lookupToken = String(qr_token).trim();
+    try {
+      const parsed = JSON.parse(lookupToken);
+      if (parsed && parsed.token) lookupToken = String(parsed.token).trim();
+    } catch (e) {}
+
+    const now = new Date();
+    const record = await QRToken.findOne({ where: { token: lookupToken, status: 'ACTIVE' } });
+    if (!record || new Date(record.expires_at) <= now) {
+      if (record) {
+        record.status = 'EXPIRED';
+        await record.save();
+      }
+      return errorResponse(res, 'QR Code is expired or invalid. Please scan an active 10-minute QR code.', 400);
     }
 
-    return successResponse(res, 'QR Code verified successfully', { valid: true, branch_id: record.branch_id });
+    return successResponse(res, 'QR Code verified successfully', {
+      valid: true,
+      branch_id: record.branch_id,
+      expires_at: record.expires_at,
+      remaining_seconds: Math.max(0, Math.round((new Date(record.expires_at) - now) / 1000))
+    });
   } catch (error) {
     next(error);
   }

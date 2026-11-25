@@ -178,15 +178,24 @@ class AttendanceService {
           }
         }
       }
-    } else if (attendanceMethod === 'qr') {
+    } else if (attendanceMethod === 'qr' || attendanceMethod === 'qr_code') {
       if (!qrToken) {
         throw { status: 400, message: 'QR token is required for QR attendance.' };
       }
-      const tokenRecord = await QRToken.findOne({ where: { token: qrToken, status: 'ACTIVE' } });
-      if (tokenRecord && new Date(tokenRecord.expires_at) < now) {
+      let lookupToken = String(qrToken).trim();
+      try {
+        const parsed = JSON.parse(lookupToken);
+        if (parsed && parsed.token) lookupToken = String(parsed.token).trim();
+      } catch (e) {}
+
+      const tokenRecord = await QRToken.findOne({ where: { token: lookupToken, status: 'ACTIVE' } });
+      if (!tokenRecord) {
+        throw { status: 400, message: 'Invalid or inactive QR code token. Please scan a valid active QR code.' };
+      }
+      if (new Date(tokenRecord.expires_at) <= now) {
         tokenRecord.status = 'EXPIRED';
         await tokenRecord.save();
-        throw { status: 400, message: 'QR Code has expired. Please scan a refreshed QR code.' };
+        throw { status: 400, message: 'QR Code has expired (10-minute validity exceeded). Please refresh or generate a new QR code.' };
       }
     } else if (attendanceMethod === 'rfid') {
       const cardUid = rfidCard || employee.rfid_card_number;
